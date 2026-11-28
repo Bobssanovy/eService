@@ -260,12 +260,13 @@ async function boot(){
     if(!window.__call){
       try{await liff.init({liffId:LIFF_ID})}catch(x){throw new Error('เริ่ม LIFF ไม่สำเร็จ: '+(x.message||x))}
       if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
-      idToken=liff.getIDToken()||'';if(!idToken){try{liff.logout()}catch(_){}liff.login({redirectUri:location.href});return}
+      idToken=liff.getIDToken()||'';let dec=null;try{dec=liff.getDecodedIDToken()}catch(_){}if(!idToken||(dec&&dec.exp*1000<Date.now()+60000)){try{liff.logout()}catch(_){}liff.login({redirectUri:location.href});return}
     }
-    const r=await call('boMe');ME=r.me;CFG={statuses:r.statuses,departments:r.departments};
+    const r=await call('boMe');try{sessionStorage.removeItem('relog')}catch(_){}ME=r.me;CFG={statuses:r.statuses,departments:r.departments};
     $('#who').textContent=ME.name+(ME.department?' • '+ME.department:'');$('#roleBadge').textContent=ROLE[ME.role]||ME.role;
     buildNav();go(ME.role==='STAFF'?'mine':'dash');
   }catch(e){
+    try{if(/ยืนยันบัญชี|หมดอายุ|Rich Menu/.test(e.message)&&!window.__call&&!sessionStorage.getItem('relog')){sessionStorage.setItem('relog','1');try{liff.logout()}catch(_){}liff.login({redirectUri:location.href});return}}catch(_){}
     $('#main').innerHTML=`<div class="card center"><h3 class="err">เข้าใช้งานไม่ได้</h3><p>${esc(e.message)}</p><p class="mut">หากท่านเป็นเจ้าหน้าที่ กรุณาให้ผู้ดูแลระบบกำหนดสิทธิ์ให้บัญชี LINE ของท่าน (ต้องลงทะเบียนใช้งานในแชท eService ก่อน)</p></div>`;$('#who').textContent='ไม่มีสิทธิ์เข้าใช้งาน';
   }
 }
