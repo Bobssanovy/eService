@@ -58,7 +58,7 @@ a{color:var(--g)}
 </style>
 </head>
 <body>
-<header><div class="logo">e</div><div><b>eService หลังบ้าน</b><small id="who">กำลังเข้าสู่ระบบ…</small></div><span class="badge-role" id="roleBadge"></span></header>
+<header><div class="logo" id="brandLogo">e</div><div><b id="brandName">eService หลังบ้าน</b><small id="who">กำลังเข้าสู่ระบบ…</small></div><span class="badge-role" id="roleBadge"></span></header>
 <nav id="nav" hidden></nav>
 <main id="main"><div class="center"><div class="spin"></div>กำลังตรวจสอบสิทธิ์…</div></main>
 <dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
@@ -272,5 +272,6 @@ async function boot(){
 }
 boot();
 </script>
+<script src="staff-ui.js"></script>
 </body>
 </html>
