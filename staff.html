@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>eService — ระบบหลังบ้านเจ้าหน้าที่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--g:#176B43;--g2:#2E8B57;--lg:#E7F5EA;--bg:#F5F8F5;--w:#fff;--warn:#E6A23C;--danger:#DC4C4C;--info:#3984C6;--ink:#17301f;--mut:#5d6f64;--line:#dbe6de}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font:15px/1.55 Sarabun,system-ui,"Noto Sans Thai",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--g);display:grid;place-items:center;font:700 22px/1 Sarabun}
+header b{display:block;font-size:17px;line-height:1.2}header small{opacity:.85;font-size:12px}
+.badge-role{margin-left:auto;background:#ffffff26;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.shell{display:block}
+nav#nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+nav#nav button{flex:1 0 auto;min-width:68px;border:0;background:none;padding:6px 8px;font-size:11.5px;color:var(--mut);font-weight:600;border-radius:10px}
+nav#nav button i{display:block;font-style:normal;font-size:20px}nav#nav button.on{color:var(--g);background:var(--lg)}
+main{padding:14px 14px 96px;max-width:1240px;margin:auto}
+h2{margin:6px 0 12px;font-size:21px}h3{margin:0 0 8px;font-size:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}.kpis{grid-template-columns:repeat(2,1fr)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;border-left:5px solid var(--g2)}
+.kpi:hover{box-shadow:0 6px 18px #17301f14}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi.red{border-left-color:var(--danger)}.kpi.amber{border-left-color:var(--warn)}.kpi.blue{border-left-color:var(--info)}.kpi.plain{cursor:default}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.filters .wide{grid-column:1/-1}
+input,select,textarea{width:100%;border:1px solid #bcd0c3;border-radius:10px;padding:9px 11px;background:#fff}
+label{font-size:13px;color:var(--mut);font-weight:600;display:block;margin:0 0 3px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--g);color:#fff}
+.btn.sec{background:#fff;color:var(--g);border:1px solid #9bbfa9}.btn.danger{background:var(--danger)}.btn.warn{background:var(--warn);color:#3b2a00}.btn:disabled{opacity:.5}.btn.sm{padding:5px 10px;font-size:13px}
+.tk{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--g2);border-radius:12px;padding:11px 13px;margin-bottom:9px;cursor:pointer}
+.tk.overdue{border-left-color:var(--danger)}.tk.near{border-left-color:var(--warn)}.tk.done{border-left-color:#9aa}
+.tk .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tk b.id{font-size:13.5px;color:var(--g)}.tk h4{margin:3px 0;font-size:15.5px}.tk p{margin:0;color:var(--mut);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:#e9eef0;color:#40545d}
+.pill.ok,.pill.met{background:#e3f4e8;color:#14683e}.pill.near{background:#fdf0d5;color:#8a5a00}.pill.overdue,.pill.late{background:#fde5e5;color:#a12727}.pill.paused{background:#e8e8f4;color:#3d3d7a}.pill.st{background:#e5f0fa;color:#245f93}.pill.urgent{background:#fde5e5;color:#a12727}
+.bar{height:8px;background:#e7ece8;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g2)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--lg);font-weight:600}
+.tw{overflow-x:auto}.mut{color:var(--mut)}.right{text-align:right}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+dialog{border:0;border-radius:18px;padding:0;width:min(96vw,720px);max-height:92vh;box-shadow:0 30px 90px #0006}dialog::backdrop{background:#0a1d1299}
+.dl{padding:16px 18px;overflow:auto;max-height:92vh}.x{float:right;border:0;background:#edf3ee;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px;margin:8px 0}.kv dt{color:var(--mut)}.kv dd{margin:0;word-break:break-word}
+.tl{border-left:2px solid #b7d1c4;margin:8px 6px;padding-left:14px}.tl div{margin:0 0 10px;font-size:13.5px}.tl small{color:var(--mut);display:block}
+.act{background:var(--lg);border-radius:12px;padding:12px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#17301f;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%}.toast.show{opacity:1}
+.err{color:var(--danger)}.center{text-align:center;padding:40px 16px}.spin{width:38px;height:38px;border:4px solid #d7e8dd;border-top-color:var(--g);border-radius:50%;animation:s .8s linear infinite;margin:0 auto 10px}@keyframes s{to{transform:rotate(360deg)}}
+.note{background:#fff7e0;color:#664500;border-radius:10px;padding:9px 12px;font-size:13px}
+a{color:var(--g)}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}.filters{grid-template-columns:repeat(4,1fr)}.filters .wide{grid-column:span 2}}
+@media(min-width:960px){
+ nav#nav{position:fixed;top:60px;bottom:0;left:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+ nav#nav button{display:flex;align-items:center;gap:10px;text-align:left;font-size:14.5px;padding:10px 12px;min-width:0;flex:0 0 auto}nav#nav button i{display:inline;font-size:18px}
+ main{margin-left:200px;padding:20px 24px 40px;max-width:none}.kpis{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+<body>
+<header><div class="logo">e</div><div><b>eService หลังบ้าน</b><small id="who">กำลังเข้าสู่ระบบ…</small></div><span class="badge-role" id="roleBadge"></span></header>
+<nav id="nav" hidden></nav>
+<main id="main"><div class="center"><div class="spin"></div>กำลังตรวจสอบสิทธิ์…</div></main>
+<dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const LIFF_ID='2012836433-XVlbBsHy';
+const GAS_URL='https://script.google.com/macros/s/AKfycbzJ6ten1I3_fyftGXAZ0iCaLRvkpHMDPw3fJAkUTL9ru6yfEXWBkrr6cVyu951mafZP3w/exec';
+const $=s=>document.querySelector(s);
+const ROLE={ADMIN:'ผู้ดูแลระบบ',EXEC:'ผู้บริหาร',HEAD:'หัวหน้ากอง',STAFF:'เจ้าหน้าที่',USER:'ประชาชน'};
+const SVC={sos:'แจ้งเหตุเร่งด่วน',request:'ขอรับบริการ',report:'แจ้งปัญหา/ร้องเรียน',permit:'ขออนุญาต',payment:'ภาษี/ชำระเงิน',default:'ทั่วไป (ค่าเริ่มต้น)'};
+const SLAT={ok:'ปกติ',near:'ใกล้ครบกำหนด',overdue:'เกินกำหนด',paused:'หยุดเวลา',met:'ทันกำหนด',late:'ปิดล่าช้า',na:'-'};
+const MOVE={RECEIVED:'รับเรื่อง',VERIFYING:'เริ่มตรวจสอบ',WAITING_DOCUMENT:'ขอเอกสารเพิ่ม/พักงาน',ASSIGNED:'มอบหมาย / ส่งต่อ',IN_PROGRESS:'เริ่ม/กลับไปดำเนินการ',WAITING_APPROVAL:'ส่งหัวหน้าตรวจสอบ',COMPLETED:'อนุมัติปิดงาน',REJECTED:'ปฏิเสธ',CANCELLED:'ยกเลิก'};
+const ACT={CREATE:'รับเรื่อง',UPDATE:'แก้ไขข้อมูล',STATUS:'เปลี่ยนสถานะ',ASSIGN:'มอบหมาย/ส่งต่อ',APPROVE:'อนุมัติปิดงาน',SEND_BACK:'ส่งกลับแก้ไข',PROGRESS:'ความคืบหน้า',ATTACH:'แนบไฟล์'};
+const pipe=v=>esc(String(v??'').replace(/\|/g,' • '));
+const NEEDR={REJECTED:1,CANCELLED:1,WAITING_DOCUMENT:1};
+const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+let ME=null,CFG=null,idToken='',view='',nav=[],lastTickets=[],tf={};
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const fmt=v=>{if(!v)return'-';const d=new Date(v);return isNaN(d)?'-':new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short'}).format(d)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),3000)};
+const uuid=()=>{try{return crypto.randomUUID()}catch(_){return'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}};
+function jsonp(params){return new Promise((resolve,reject)=>{const cb='cb_'+Date.now()+Math.random().toString(36).slice(2),s=document.createElement('script'),timer=setTimeout(()=>done(new Error('หมดเวลารอระบบ')),20000);function done(err,data){clearTimeout(timer);delete window[cb];s.remove();err?reject(err):resolve(data)}window[cb]=d=>done(null,d);s.onerror=()=>done(new Error('เชื่อมต่อระบบไม่ได้'));s.src=GAS_URL+'?'+new URLSearchParams({...params,callback:cb});document.head.appendChild(s)})}
+async function call(action,payload={}){
+  if(window.__call)return window.__call(action,payload);
+  const requestId=uuid(),body=JSON.stringify({action,requestId,idToken,...payload});
+  try{const res=await fetch(GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body,redirect:'follow'});const r=await res.json();if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}
+  catch(err){if(!(err instanceof TypeError)&&!(err&&err.name==='SyntaxError'))throw err}
+  await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain;charset=utf-8'},body});
+  for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,800));const r=await jsonp({action:'result',requestId});if(!r.pending){if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}}
+  throw new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่');
+}
+const busy=(el,on)=>{if(el)el.disabled=on};
+const monthLabel=m=>{const[y,mo]=m.split('-');return MONTHS[+mo-1]+' '+String((+y+543)%100).padStart(2,'0')};
+const slaPill=t=>`<span class="pill ${t.slaState}">${SLAT[t.slaState]||''}</span>`;
+const opts=(arr,sel,blank)=>(blank!==undefined?`<option value="">${esc(blank)}</option>`:'')+arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`}).join('');
+const deptOpts=(sel,blank)=>opts(CFG.departments,sel,blank);
+const canAdmin=()=>ME.role==='ADMIN';
+
+/* ---------- navigation ---------- */
+function buildNav(){
+  const r=ME.role;nav=[];
+  if(r==='STAFF')nav.push(['mine','📋','งานของฉัน']);
+  if(r!=='STAFF')nav.push(['dash','📊','ภาพรวม']);
+  if(r==='STAFF')nav.push(['dash','📊','สรุปของฉัน']);
+  nav.push(['tickets','🗂','คำร้อง']);
+  if(r==='ADMIN'||r==='HEAD')nav.push(['users','👥',r==='ADMIN'?'ผู้ใช้/บุคลากร':'เจ้าหน้าที่']);
+  if(r==='ADMIN')nav.push(['depts','🏢','กอง/หน่วยงาน']);
+  if(r==='ADMIN'||r==='EXEC')nav.push(['settings','⏱','SLA/วันหยุด']);
+  if(r==='ADMIN')nav.push(['audit','🔎','Audit Log']);
+  const n=$('#nav');n.hidden=false;n.innerHTML=nav.map(x=>`<button data-v="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('');
+  n.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+}
+function go(v,params){view=v;if(params)tf=params;else if(v==='tickets'||v==='mine')tf=v==='mine'?{mine:true,group:'open'}:{};
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='mine'&&b.dataset.v==='mine')||(v==='tickets'&&b.dataset.v==='tickets'&&!tf.mine)));
+  const f={dash:vDash,tickets:vTickets,mine:vTickets,users:vUsers,depts:vDepts,settings:vSettings,audit:vAudit}[v];$('#main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);f().catch(e=>{$('#main').innerHTML=`<div class="card err">${esc(e.message)}</div>`})}
+
+/* ---------- dashboard ---------- */
+let df={from:'',to:'',department:'',service:''};
+async function vDash(){
+  const r=await call('boKpi',df),k=r.kpi;
+  const kp=(n,l,cls,grp)=>`<button class="kpi ${cls||''}" ${grp?`data-grp="${grp}"`:'data-x="1"'}><b>${n}</b><span>${l}</span></button>`;
+  const max=Math.max(1,...r.monthly.map(m=>Math.max(m.created,m.completed)));
+  const bw=600/r.monthly.length,bars=r.monthly.map((m,i)=>{const h1=m.created/max*130,h2=m.completed/max*130,x=i*bw+6;return`<rect x="${x}" y="${150-h1}" width="${bw/2-6}" height="${h1}" fill="#2E8B57"><title>${monthLabel(m.month)} รับ ${m.created}</title></rect><rect x="${x+bw/2-4}" y="${150-h2}" width="${bw/2-6}" height="${h2}" fill="#3984C6"><title>${monthLabel(m.month)} เสร็จ ${m.completed}</title></rect><text x="${x+bw/2-4}" y="168" font-size="10" text-anchor="middle" fill="#5d6f64">${monthLabel(m.month)}</text>`}).join('');
+  const total=Math.max(1,k.total),st=Object.entries(r.byStatus).map(([c,n])=>`<div style="margin:6px 0"><div class="row"><span>${esc(CFG.statuses[c]||c)}</span><span class="sp"></span><b>${n}</b></div><div class="bar"><i style="width:${n/total*100}%"></i></div></div>`).join('')||'<p class="mut">ยังไม่มีข้อมูล</p>';
+  $('#main').innerHTML=`<h2>${view==='dash'&&ME.role==='STAFF'?'สรุปงานของฉัน':'ภาพรวมการให้บริการ'} <small class="mut" style="font-size:13px">ขอบเขต: ${esc(r.scope)}</small></h2>
+  <form class="filters card" id="dform"><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="${df.from}"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="${df.to}"></div>
+  ${ME.role==='ADMIN'||ME.role==='EXEC'?`<div><label>กอง/หน่วยงาน</label><select name="department">${deptOpts(df.department,'ทั้งหมด')}</select></div>`:''}
+  <div><label>ประเภทบริการ</label><select name="service">${opts(Object.entries(SVC).filter(x=>x[0]!=='default'),df.service,'ทั้งหมด')}</select></div><div class="row wide"><button class="btn">กรองข้อมูล</button><button type="button" class="btn sec" id="dreset">ล้างตัวกรอง</button><span class="mut" style="font-size:12.5px">คลิกตัวเลข KPI เพื่อดูรายการต้นทาง</span></div></form>
+  <div class="grid kpis">${kp(k.total,'คำร้องทั้งหมด','blue','all')}${kp(k.completed,'ปิดงานแล้ว','', 'closed')}${kp(k.inProgress,'กำลังดำเนินการ','','progress')}${kp(k.waitingApproval,'รอตรวจสอบ/อนุมัติ','amber','approval')}${kp(k.overdue,'เกินกำหนด SLA','red','overdue')}${kp(k.unassigned,'ยังไม่มอบหมาย','amber','unassigned')}
+  ${kp(k.closedRate+'%','อัตราปิดงาน','plain')}${kp(k.slaRate+'%','อัตราตรง SLA','plain')}${kp(k.near,'ใกล้ครบกำหนด','amber','near')}${kp(k.avgHours,'เวลาเฉลี่ย (ชม.)','plain')}${kp(k.open,'งานค้าง','','open')}${kp(k.rejected+k.cancelled,'ปฏิเสธ/ยกเลิก','plain')}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px"><div class="card"><h3>แนวโน้มรายเดือน <small class="mut">(<span style="color:#2E8B57">■</span> รับเรื่อง <span style="color:#3984C6">■</span> ปิดงาน)</small></h3><svg viewBox="0 0 600 175" style="width:100%">${bars}</svg></div><div class="card"><h3>สัดส่วนตามสถานะ</h3>${st}</div></div>
+  ${ME.role==='ADMIN'||ME.role==='EXEC'?`<div class="card"><h3>เปรียบเทียบรายกอง</h3><div class="tw"><table><tr><th>กอง/หน่วยงาน</th><th class="right">รับ</th><th class="right">ปิด</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th></tr>${r.departments.map(d=>`<tr data-dept="${esc(d.department)}" style="cursor:pointer"><td><a href="#">${esc(d.department)}</a></td><td class="right">${d.total}</td><td class="right">${d.completed}</td><td class="right">${d.open}</td><td class="right ${d.overdue?'err':''}">${d.overdue}</td><td class="right">${d.slaRate}%</td><td class="right">${d.avgHours}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">ยังไม่มีข้อมูล</td></tr>'}</table></div></div>`:''}
+  <div class="card"><h3>งานเร่งด่วนที่ต้องสั่งการ</h3>${r.urgent.map(u=>`<button class="tk ${u.state}" data-id="${esc(u.ticketId)}"><div class="r1"><b class="id">${esc(u.ticketId)}</b><span class="pill st">${esc(u.status)}</span>${u.state==='overdue'?'<span class="pill overdue">เกินกำหนด</span>':''}${u.priority==='ด่วน'?'<span class="pill urgent">ด่วน</span>':''}<span class="mut sp" style="text-align:right;font-size:12.5px">กำหนด ${fmt(u.due)}</span></div><h4>${esc(u.subject)}</h4><p>${esc(u.department)}</p></button>`).join('')||'<p class="mut">ไม่มีงานเร่งด่วน</p>'}</div>
+  <p class="note">ข้อมูลทั้งหมดคำนวณจากฐานข้อมูลจริงตามสูตร: อัตราปิดงาน = ปิดงาน ÷ (ทั้งหมด − ยกเลิก); ตรง SLA = ปิดทันกำหนด ÷ ปิดทั้งหมด; เกินกำหนด = งานที่ยังไม่ปิดและเลยเวลา SLA (ไม่นับช่วงรอเอกสาร)</p>`;
+  $('#dform').onsubmit=e=>{e.preventDefault();df=Object.fromEntries(new FormData(e.target));go('dash')};
+  $('#dreset').onclick=()=>{df={from:'',to:'',department:'',service:''};go('dash')};
+  $('#main').querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>go('tickets',{group:b.dataset.grp==='all'?'':b.dataset.grp,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'}));
+  $('#main').querySelectorAll('[data-dept]').forEach(b=>b.onclick=ev=>{ev.preventDefault();go('tickets',{department:b.dataset.dept,from:df.from,to:df.to,service:df.service})});
+  $('#main').querySelectorAll('.tk[data-id]').forEach(b=>b.onclick=()=>openTicket(b.dataset.id));
+}
+
+/* ---------- tickets ---------- */
+const GROUPS=[['','ทุกสถานะ/กลุ่ม'],['open','งานค้าง (ยังไม่ปิด)'],['overdue','เกินกำหนด SLA'],['near','ใกล้ครบกำหนด'],['approval','รอตรวจสอบ/อนุมัติ'],['unassigned','ยังไม่มอบหมาย'],['progress','กำลังดำเนินการ'],['closed','ปิดงานแล้ว']];
+async function vTickets(){
+  const r=await call('boTickets',tf);lastTickets=r.tickets;
+  const stOpts=Object.entries(CFG.statuses);
+  $('#main').innerHTML=`<h2>${tf.mine?'งานของฉัน':'รายการคำร้อง'}</h2>
+  <form class="filters card" id="tform"><div class="wide"><label>ค้นหา (เลขที่/เรื่อง/ชื่อ/สถานที่)</label><input name="q" value="${esc(tf.q||'')}" placeholder="เช่น TK69-00001"></div>
+  <div><label>กลุ่มงาน</label><select name="group">${opts(GROUPS,tf.group||'')}</select></div><div><label>สถานะ</label><select name="status">${opts(stOpts,tf.status||'','ทั้งหมด')}</select></div>
+  ${ME.role==='ADMIN'||ME.role==='EXEC'?`<div><label>กอง/หน่วยงาน</label><select name="department">${deptOpts(tf.department||'','ทั้งหมด')}</select></div>`:''}
+  <div><label>ประเภทบริการ</label><select name="service">${opts(Object.entries(SVC).filter(x=>x[0]!=='default'),tf.service||'','ทั้งหมด')}</select></div>
+  <div><label>ตั้งแต่</label><input type="date" name="from" value="${tf.from||''}"></div><div><label>ถึง</label><input type="date" name="to" value="${tf.to||''}"></div>
+  ${ME.role!=='STAFF'?`<div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" name="mine" value="1" style="width:auto"${tf.mine?' checked':''}> เฉพาะที่มอบหมายให้ฉัน</label></div>`:''}
+  <div class="row wide"><button class="btn">ค้นหา</button><button type="button" class="btn sec" id="treset">ล้าง</button></div></form>
+  <p class="mut">พบ ${r.total} รายการ${r.total>r.tickets.length?` (แสดง ${r.tickets.length} รายการล่าสุด)`:''}</p>
+  <div id="tlist">${r.tickets.map(tkCard).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>'}</div>`;
+  $('#tform').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));o.mine=!!o.mine||ME.role==='STAFF';Object.keys(o).forEach(k=>{if(o[k]===''||o[k]===false)delete o[k]});tf=o;go(view,o)};
+  $('#treset').onclick=()=>go(view==='mine'?'mine':'tickets');
+  $('#tlist').onclick=e=>{const b=e.target.closest('.tk');if(b)openTicket(b.dataset.id)};
+}
+function tkCard(t){const done=['COMPLETED','REJECTED','CANCELLED'].includes(t.statusCode);
+  return`<button class="tk ${done?'done':t.slaState}" data-id="${esc(t.ticketId)}"><div class="r1"><b class="id">${esc(t.ticketId)}</b><span class="pill st">${esc(t.status)}</span>${slaPill(t)}${t.priority==='ด่วน'?'<span class="pill urgent">ด่วน</span>':''}<span class="sp"></span><span class="mut" style="font-size:12px">${fmt(t.createdAt)}</span></div><h4>${esc(t.subject)}</h4><p>${esc(SVC[t.service]||t.service)} • ${esc(t.department||'ยังไม่ระบุกอง')} • ผู้รับผิดชอบ: ${esc(t.assignedTo||'ยังไม่มอบหมาย')}${done?'':` • กำหนด ${fmt(t.due)}`}</p><div class="bar"><i style="width:${t.progress}%"></i></div></button>`}
+
+/* ---------- ticket detail ---------- */
+const dlg=$('#dlg');
+function closeDlg(){dlg.close&&dlg.close()}
+if(typeof dlg.showModal!=='function'){dlg.showModal=function(){this.setAttribute('open','');this.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;z-index:50'};dlg.close=function(){this.removeAttribute('open')}}
+const mapLink=l=>{const m=String(l||'').match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);return m?` <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${m[1]},${m[2]}">เปิดแผนที่</a>`:''};
+const ICON={image:'🖼 รูปภาพ',video:'🎞 วิดีโอ',audio:'🎙 ข้อความเสียง',file:'📎 ไฟล์',location:'📍 ตำแหน่ง',staff_before:'📷 รูปก่อนดำเนินงาน',staff_after:'📷 รูปหลังดำเนินงาน',staff_doc:'📎 เอกสารแนบ',text:'💬 ข้อความ'};
+async function openTicket(id){
+  dlg.showModal();$('#dlgBody').innerHTML='<div class="center"><div class="spin"></div></div>';
+  try{renderTicket(await call('boTicket',{ticketId:id}))}catch(e){$('#dlgBody').innerHTML=`<button class="x" onclick="closeDlg()">×</button><p class="err">${esc(e.message)}</p>`}
+}
+function renderTicket(r){
+  const t=r.ticket,att=r.attachments;
+  const canWork=r.moves.some(m=>['IN_PROGRESS','WAITING_APPROVAL','WAITING_DOCUMENT'].includes(m))||(t.statusCode==='IN_PROGRESS'&&r.moves.length>0);
+  $('#dlgBody').innerHTML=`<button class="x" onclick="closeDlg()" aria-label="ปิด">×</button><h3 style="font-size:18px">${esc(t.ticketId)} <span class="pill st">${esc(t.status)}</span> ${slaPill(t)}</h3><b>${esc(t.subject)}</b>
+  <dl class="kv"><dt>ผู้แจ้ง</dt><dd>${esc(t.requesterName||'-')}</dd><dt>โทรศัพท์</dt><dd>${esc(t.phone||(ME.role==='EXEC'?'(ซ่อนตามสิทธิ์)':'-'))}</dd><dt>ประเภท</dt><dd>${esc(SVC[t.service]||t.service)} — ${esc(t.category||'')}</dd><dt>สถานที่</dt><dd>${esc(t.location||'-')}${mapLink(t.location)}</dd>
+  <dt>กอง/ผู้รับผิดชอบ</dt><dd>${esc(t.department||'-')} / ${esc(t.assignedTo||'ยังไม่มอบหมาย')}</dd><dt>รับเรื่อง</dt><dd>${fmt(t.createdAt)}</dd><dt>ครบกำหนด</dt><dd>${fmt(t.due)}${t.paused?' (หยุดเวลาระหว่างรอเอกสาร)':''}</dd><dt>ความคืบหน้า</dt><dd>${t.progress}%<div class="bar"><i style="width:${t.progress}%"></i></div></dd></dl>
+  <div class="card" style="background:#f6f9f6"><b>รายละเอียด</b><div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(t.description)}</div></div>
+  ${att.length?`<h3>ไฟล์/ข้อความที่แนบ</h3><ul style="padding-left:18px;margin:4px 0 10px">${att.map(a=>`<li>${esc(ICON[a.type]||a.type)}${a.fileUrl?` — <a target="_blank" rel="noopener" href="${esc(a.fileUrl)}">เปิดไฟล์</a>`:''}${a.text?` ${esc(a.text)}`:''}${a.latitude?` — <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${esc(a.latitude)},${esc(a.longitude)}">แผนที่</a>`:''} <small class="mut">${fmt(a.createdAt)}</small></li>`).join('')}</ul>`:''}
+  <div id="actArea"></div>
+  <h3>ประวัติการดำเนินงาน</h3><div class="tl">${r.activity.slice().reverse().map(a=>`<div><b>${esc(ACT[a.action]||a.action)}</b> — ${esc(a.actorName||'')}${a.fromValue||a.toValue?`<br><span class="mut">${pipe(a.fromValue)} → ${pipe(a.toValue)}</span>`:''}${a.note?`<br>${esc(a.note)}`:''}<small>${fmt(a.createdAt)}</small></div>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>'}</div>`;
+  const area=$('#actArea');
+  if(r.moves.length||(t.statusCode==='IN_PROGRESS'&&canWork)){
+    area.innerHTML=`<div class="act"><b>ดำเนินการ</b><div class="row" style="margin-top:8px">${r.moves.map(m=>`<button class="btn ${m==='REJECTED'||m==='CANCELLED'?'danger':m==='WAITING_DOCUMENT'?'warn':''} sm" data-mv="${m}">${MOVE[m]||m}</button>`).join('')}</div><div id="mvForm"></div></div>
+    ${t.statusCode==='IN_PROGRESS'&&canWork?`<div class="act"><b>เพิ่มความคืบหน้า</b><form id="pgForm"><label>เปอร์เซ็นต์ความคืบหน้า: <span id="pgv">${Math.min(99,t.progress)}</span>%</label><input type="range" min="0" max="99" value="${Math.min(99,t.progress)}" name="progress" oninput="pgv.textContent=this.value"><label>รายละเอียดความคืบหน้า (ส่งแจ้งประชาชนทาง LINE)</label><textarea name="note" rows="2" required></textarea><button class="btn sm" style="margin-top:8px">บันทึกความคืบหน้า</button></form></div>`:''}
+    <div class="act"><b>แนบรูป/เอกสาร</b><div class="row" style="margin-top:6px"><select id="akind" style="width:auto"><option value="before">รูปก่อนดำเนินงาน</option><option value="after">รูปหลังดำเนินงาน</option><option value="doc">เอกสาร/ไฟล์อื่น</option></select><input type="file" id="afile" accept="image/*,application/pdf" style="width:auto;flex:1"><button class="btn sm" id="aup">อัปโหลด</button></div></div>`;
+    area.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>moveForm(r,b.dataset.mv));
+    const pg=$('#pgForm');if(pg)pg.onsubmit=async e=>{e.preventDefault();const bt=e.submitter||pg.querySelector('button');busy(bt,1);try{await call('boProgress',{ticketId:t.ticketId,...Object.fromEntries(new FormData(pg))});toast('บันทึกความคืบหน้าแล้ว');renderTicket(await call('boTicket',{ticketId:t.ticketId}));refreshList()}catch(x){toast(x.message)}busy(bt,0)};
+    $('#aup').onclick=()=>upload(t.ticketId);
+  }else area.innerHTML=`<p class="mut" style="margin:8px 0">${['COMPLETED','REJECTED','CANCELLED'].includes(t.statusCode)?'งานนี้ปิดแล้ว':'ท่านไม่มีสิทธิ์ดำเนินการในสถานะนี้ (ดูข้อมูลได้อย่างเดียว)'}</p>`;
+}
+function moveForm(r,to){
+  const t=r.ticket,send=t.statusCode==='WAITING_APPROVAL'&&to==='IN_PROGRESS',need=NEEDR[to]||send;
+  let extra='';
+  if(to==='ASSIGNED'){extra=(r.canAssignDept?`<label>กอง/หน่วยงาน</label><select name="department" id="mvDept">${deptOpts(t.department)}</select>`:`<input type="hidden" name="department" value="${esc(t.department)}">`)+`<label>มอบหมายเจ้าหน้าที่${r.canAssignDept?' (เลือกกองใหม่แล้วบันทึก เพื่อให้หัวหน้ากองมอบหมายต่อ)':''}</label><select name="assignedToId"><option value="">— ไม่ระบุ (ให้หัวหน้ากองมอบหมายต่อ) —</option>${r.staff.map(s=>`<option value="${esc(s.id)}"${s.id===t.assignedToId?' selected':''}>${esc(s.name)}${s.position?' ('+esc(s.position)+')':''}${s.role==='HEAD'?' [หัวหน้า]':''}</option>`).join('')}</select>`}
+  $('#mvForm').innerHTML=`<form id="mf" style="margin-top:10px"><b>${MOVE[to]||to}</b>${extra}<label>${need?'เหตุผล/รายละเอียด (จำเป็น'+(to==='WAITING_DOCUMENT'?' — ระบุเอกสารที่ต้องการ ระบบแจ้งประชาชนผ่าน LINE':'')+')':'หมายเหตุ (ไม่บังคับ)'}</label><textarea name="reason" rows="2" ${need?'required':''}></textarea><div class="row" style="margin-top:8px"><button class="btn sm">ยืนยัน</button><button type="button" class="btn sec sm" id="mfc">ยกเลิก</button></div></form>`;
+  $('#mfc').onclick=()=>$('#mvForm').innerHTML='';
+  $('#mf').onsubmit=async e=>{e.preventDefault();const bt=e.submitter||$('#mf button');busy(bt,1);try{await call('boTransition',{ticketId:t.ticketId,to,...Object.fromEntries(new FormData(e.target))});toast('บันทึกแล้ว และแจ้งผู้เกี่ยวข้องทาง LINE');renderTicket(await call('boTicket',{ticketId:t.ticketId}));refreshList()}catch(x){toast(x.message);busy(bt,0)}};
+}
+function resizeImg(file,max=1600){return new Promise((res,rej)=>{const img=new Image,u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82).split(',')[1])};img.onerror=()=>rej(new Error('อ่านรูปภาพไม่ได้'));img.src=u})}
+function readB64(file){return new Promise((res,rej)=>{const r=new FileReader;r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('อ่านไฟล์ไม่ได้'));r.readAsDataURL(file)})}
+async function upload(id){
+  const f=$('#afile').files[0];if(!f)return toast('กรุณาเลือกไฟล์ก่อน');const bt=$('#aup');busy(bt,1);
+  try{let data,mime;if(f.type==='application/pdf'){if(f.size>3.5e6)throw new Error('ไฟล์ PDF ใหญ่เกิน 3.5 MB');data=await readB64(f);mime=f.type}else if(/^image\//.test(f.type)){data=await resizeImg(f);mime='image/jpeg'}else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
+    await call('boAttach',{ticketId:id,kind:$('#akind').value,mime,data});toast('อัปโหลดแล้ว');renderTicket(await call('boTicket',{ticketId:id}))}catch(e){toast(e.message)}busy(bt,0)}
+function refreshList(){if(view==='tickets'||view==='mine'){call('boTickets',tf).then(r=>{lastTickets=r.tickets;const l=$('#tlist');if(l)l.innerHTML=r.tickets.map(tkCard).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>'}).catch(()=>{})}}
+
+/* ---------- users ---------- */
+let uq={q:'',role:''};
+async function vUsers(){
+  const r=await call('boUsers',uq);
+  $('#main').innerHTML=`<h2>${canAdmin()?'ผู้ใช้และบุคลากร':'เจ้าหน้าที่ในกอง '+esc(ME.department)}</h2>${canAdmin()?'<p class="note">ผู้ที่ลงทะเบียนผ่าน LINE แล้วจะปรากฏที่นี่ — กำหนดบทบาท/กอง เพื่อให้เป็นเจ้าหน้าที่ หัวหน้ากอง หรือผู้บริหาร (ระงับบัญชีได้โดยปิดสถานะใช้งาน)</p>':''}
+  <form class="filters card" id="uform"><div class="wide"><label>ค้นหาชื่อ/โทรศัพท์</label><input name="q" value="${esc(uq.q)}"></div><div><label>บทบาท</label><select name="role">${opts(Object.entries(ROLE),uq.role,'ทั้งหมด')}</select></div><div class="row"><button class="btn" style="margin-top:18px">ค้นหา</button></div></form>
+  <div class="card tw"><table><tr><th>ชื่อ</th><th>บทบาท</th><th>กอง</th><th>ตำแหน่ง</th><th>สถานะ</th>${canAdmin()?'<th></th>':''}</tr>${r.users.map(u=>`<tr><td>${esc(u.name)}<br><small class="mut">${esc(u.phone||'')}</small></td><td>${esc(ROLE[u.role]||u.role)}</td><td>${esc(u.department||'-')}</td><td>${esc(u.position||'-')}</td><td>${u.active?'<span class="pill ok">ใช้งาน</span>':'<span class="pill overdue">ระงับ</span>'}</td>${canAdmin()?`<td><button class="btn sm sec" data-u="${esc(u.id)}">แก้ไข</button></td>`:''}</tr>`).join('')||'<tr><td colspan="6" class="mut">ไม่พบผู้ใช้</td></tr>'}</table></div>`;
+  $('#uform').onsubmit=e=>{e.preventDefault();uq=Object.fromEntries(new FormData(e.target));go('users')};
+  $('#main').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>userDlg(r.users.find(u=>u.id===b.dataset.u)));
+}
+function userDlg(u){
+  dlg.showModal();$('#dlgBody').innerHTML=`<button class="x" onclick="closeDlg()">×</button><h3>แก้ไขผู้ใช้: ${esc(u.name)}</h3><form id="uf"><label>บทบาท</label><select name="role">${opts(Object.entries(ROLE),u.role)}</select><label>กอง/หน่วยงาน (จำเป็นสำหรับหัวหน้า/เจ้าหน้าที่)</label><select name="department">${deptOpts(u.department,'— ไม่ระบุ —')}</select><label>ตำแหน่ง</label><input name="position" value="${esc(u.position)}" maxlength="80"><label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" name="active" value="1" style="width:auto"${u.active?' checked':''}> เปิดใช้งานบัญชี (ยกเลิกเพื่อระงับ)</label><div class="row" style="margin-top:12px"><button class="btn">บันทึก</button></div></form>`;
+  $('#uf').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const bt=e.submitter;busy(bt,1);try{await call('boSetUser',{userId:u.id,role:f.role,department:f.department,position:f.position,active:!!f.active});toast('บันทึกแล้ว');closeDlg();go('users')}catch(x){toast(x.message);busy(bt,0)}};
+}
+
+/* ---------- departments ---------- */
+async function vDepts(){
+  const r=await call('boDepartments');
+  $('#main').innerHTML=`<h2>กอง/หน่วยงาน</h2><form class="card row" id="df2"><input name="name" placeholder="ชื่อกอง/สำนัก/งานใหม่" style="flex:1;min-width:200px" required><button class="btn">เพิ่ม</button></form><div class="card tw"><table><tr><th>รหัส</th><th>ชื่อ</th><th>สถานะ</th><th></th></tr>${r.departments.map(d=>`<tr><td>${esc(d.id)}</td><td>${esc(d.name)}</td><td>${d.active?'<span class="pill ok">ใช้งาน</span>':'<span class="pill overdue">ปิด</span>'}</td><td><button class="btn sm sec" data-d="${esc(d.id)}" data-a="${d.active?0:1}">${d.active?'ปิดใช้งาน':'เปิดใช้งาน'}</button></td></tr>`).join('')}</table></div><p class="note">การปิดกองจะซ่อนกองจากรายการเลือก (ข้อมูลเก่ายังคงอยู่) กำหนดหัวหน้ากองได้ที่เมนูผู้ใช้/บุคลากร โดยเลือกบทบาท "หัวหน้ากอง" และกองนั้น</p>`;
+  $('#df2').onsubmit=async e=>{e.preventDefault();try{const n=await call('boSaveDepartment',{name:new FormData(e.target).get('name')});CFG.departments=n.departments.filter(d=>d.active).map(d=>d.name);toast('เพิ่มกองแล้ว');go('depts')}catch(x){toast(x.message)}};
+  $('#main').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{try{const n=await call('boSaveDepartment',{id:b.dataset.d,active:b.dataset.a==='1'});CFG.departments=n.departments.filter(d=>d.active).map(d=>d.name);go('depts')}catch(x){toast(x.message)}});
+}
+
+/* ---------- SLA / holidays ---------- */
+async function vSettings(){
+  const r=await call('boSettings'),ed=canAdmin();
+  const row=(s,i)=>`<tr data-i="${i}"><td><input value="${esc(s.service)}" name="service" ${ed?'':'disabled'} style="min-width:90px"></td><td><input value="${esc(s.category)}" name="category" ${ed?'':'disabled'} placeholder="(ทุกหมวด)"></td><td><input type="number" min="1" value="${s.hours}" name="hours" ${ed?'':'disabled'} style="width:80px"></td><td><select name="mode" ${ed?'':'disabled'}><option value="working"${s.mode==='working'?' selected':''}>เฉพาะวันทำการ</option><option value="calendar"${s.mode==='calendar'?' selected':''}>ทุกวัน 24 ชม.</option></select></td><td><input type="number" min="0" value="${s.warnHours}" name="warnHours" ${ed?'':'disabled'} style="width:80px"></td></tr>`;
+  $('#main').innerHTML=`<h2>ตั้งค่า SLA และวันหยุด</h2><div class="card"><h3>SLA ตามประเภทบริการ</h3><p class="mut" style="margin-top:0">ชื่อบริการ: sos, request, report, permit, payment และ default (ใช้เมื่อไม่ตรงข้อใด) • "เฉพาะวันทำการ" ไม่นับเสาร์-อาทิตย์และวันหยุด • ช่วงรอเอกสารจากประชาชนจะหยุดเวลาให้อัตโนมัติ</p><div class="tw"><table id="slat"><tr><th>บริการ</th><th>หมวด (ไม่บังคับ)</th><th>เวลา (ชม.)</th><th>นับเวลา</th><th>เตือนก่อน (ชม.)</th></tr>${r.sla.map(row).join('')}</table></div>${ed?'<div class="row" style="margin-top:8px"><button class="btn sec sm" id="sadd">+ เพิ่มแถว</button><button class="btn sm" id="ssave">บันทึก SLA</button></div>':''}</div>
+  <div class="card"><h3>วันหยุด (ไม่นับเวลา SLA)</h3><div class="tw"><table id="holt"><tr><th>วันที่ (ปปปป-ดด-วว ค.ศ.)</th><th>ชื่อวันหยุด</th></tr>${r.holidays.map(h=>`<tr><td><input value="${esc(h.date)}" name="date" ${ed?'':'disabled'}></td><td><input value="${esc(h.name)}" name="name" ${ed?'':'disabled'}></td></tr>`).join('')}</table></div>${ed?'<div class="row" style="margin-top:8px"><button class="btn sec sm" id="hadd">+ เพิ่มวันหยุด</button><button class="btn sm" id="hsave">บันทึกวันหยุด</button></div>':''}</div>`;
+  if(!ed)return;
+  const rows=sel=>[...document.querySelectorAll(sel+' tr')].slice(1).map(tr=>Object.fromEntries([...tr.querySelectorAll('input,select')].map(i=>[i.name,i.value])));
+  $('#sadd').onclick=()=>{$('#slat').insertAdjacentHTML('beforeend',row({service:'',category:'',hours:72,mode:'working',warnHours:24},99))};
+  $('#hadd').onclick=()=>{$('#holt').insertAdjacentHTML('beforeend','<tr><td><input name="date" placeholder="2026-12-10"></td><td><input name="name"></td></tr>')};
+  $('#ssave').onclick=async()=>{try{await call('boSaveSla',{rows:rows('#slat').filter(x=>x.service)});toast('บันทึก SLA แล้ว')}catch(x){toast(x.message)}};
+  $('#hsave').onclick=async()=>{try{await call('boSaveHolidays',{rows:rows('#holt').filter(x=>x.date)});toast('บันทึกวันหยุดแล้ว')}catch(x){toast(x.message)}};
+}
+
+/* ---------- audit ---------- */
+let aq={q:'',act:''};
+async function vAudit(){
+  const r=await call('boAudit',aq);
+  $('#main').innerHTML=`<h2>Audit Log <small class="mut" style="font-size:13px">ทั้งหมด ${r.total} รายการ (แสดง ${r.rows.length} ล่าสุด)</small></h2><form class="filters card" id="aform"><div class="wide"><label>ค้นหา (ผู้กระทำ/เลขที่คำร้อง/ข้อความ)</label><input name="q" value="${esc(aq.q)}"></div><div><label>ประเภทการกระทำ</label><select name="act">${opts(['LOGIN','VIEW_TICKET','STATUS','ASSIGN','APPROVE','SEND_BACK','PROGRESS','ATTACH','SET_USER','SET_DEPARTMENT','ADD_DEPARTMENT','SAVE_SLA','SAVE_HOLIDAYS','CREATE','UPDATE'],aq.act,'ทั้งหมด')}</select></div><div class="row"><button class="btn" style="margin-top:18px">ค้นหา</button></div></form><div class="card tw"><table><tr><th>เวลา</th><th>ผู้กระทำ</th><th>การกระทำ</th><th>เป้าหมาย</th><th>ก่อน</th><th>หลัง</th></tr>${r.rows.map(a=>`<tr><td>${fmt(a.at)}</td><td>${esc(a.actorName)}<br><small class="mut">${esc(ROLE[a.role]||a.role||'')}</small></td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.before)}</td><td>${esc(a.after)}</td></tr>`).join('')}</table></div>`;
+  $('#aform').onsubmit=e=>{e.preventDefault();aq=Object.fromEntries(new FormData(e.target));go('audit')};
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  try{
+    if(!window.__call){
+      try{await liff.init({liffId:LIFF_ID})}catch(x){throw new Error('เริ่ม LIFF ไม่สำเร็จ: '+(x.message||x))}
+      if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+      idToken=liff.getIDToken()||'';if(!idToken){try{liff.logout()}catch(_){}liff.login({redirectUri:location.href});return}
+    }
+    const r=await call('boMe');ME=r.me;CFG={statuses:r.statuses,departments:r.departments};
+    $('#who').textContent=ME.name+(ME.department?' • '+ME.department:'');$('#roleBadge').textContent=ROLE[ME.role]||ME.role;
+    buildNav();go(ME.role==='STAFF'?'mine':'dash');
+  }catch(e){
+    $('#main').innerHTML=`<div class="card center"><h3 class="err">เข้าใช้งานไม่ได้</h3><p>${esc(e.message)}</p><p class="mut">หากท่านเป็นเจ้าหน้าที่ กรุณาให้ผู้ดูแลระบบกำหนดสิทธิ์ให้บัญชี LINE ของท่าน (ต้องลงทะเบียนใช้งานในแชท eService ก่อน)</p></div>`;$('#who').textContent='ไม่มีสิทธิ์เข้าใช้งาน';
+  }
+}
+boot();
+</script>
+</body>
+</html>
