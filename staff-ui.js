@@ -57,7 +57,7 @@ function applyBrand(b){
 }
 var _call=window.call;
 window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.4';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.5';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
   var h=document.querySelector('header');if(!h||document.getElementById('acct'))return;
@@ -84,12 +84,12 @@ function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenE
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 (function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f);var x=document.createElement('button');x.id='fsExit';x.type='button';x.title='ออกจากเต็มหน้าจอ (Esc)';x.textContent='✕';x.onclick=toggleFs;document.body.appendChild(x)})();
 function logout(){
-  try{sessionStorage.removeItem('relog')}catch(e){}
+  try{sessionStorage.removeItem('relog')}catch(e){}try{if(window.__fbUser)firebase.auth().signOut()}catch(e){}
   try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
   var n=document.getElementById('nav');if(n)n.hidden=true;var a=document.getElementById('acct');if(a)a.remove();
   var w=document.getElementById('who');if(w)w.textContent='ออกจากระบบแล้ว';
   document.getElementById('main').innerHTML='<div class="card center" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:42px">👋</div><h3>ออกจากระบบแล้ว</h3><p class="mut">ขอบคุณที่ใช้งาน ปิดหน้านี้ หรือเข้าสู่ระบบอีกครั้งได้</p><button class="btn" id="relogin">เข้าสู่ระบบอีกครั้ง</button></div>';
-  document.getElementById('relogin').onclick=function(){try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
+  document.getElementById('relogin').onclick=function(){if(window.__fbUser){location.href='index.html';return}try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
 }
 (function(){var e=document.getElementById('brandName');if(e)e.textContent='eService'})();
 (function(){var n=0,t=setInterval(function(){n++;try{if(typeof ME!=='undefined'&&ME){clearInterval(t);if(!document.getElementById('acct'))initAcct(ME)}}catch(e){}if(n>40)clearInterval(t)},150)})();
