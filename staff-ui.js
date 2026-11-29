@@ -38,6 +38,8 @@ css.textContent+='#roleBadge{display:none!important}#acct{margin-left:auto;displ
 '#appfoot{font-weight:300;font-size:11.5px;line-height:1.55;color:#8a9a90;text-align:center;padding:14px 0 84px}'+
 'nav#nav button.navc{margin-top:auto}'+
 '#tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}#tabs button{border:1px solid #d5e2d8;background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}#tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}'+
+'body.isfs header,body.isfs nav#nav,body.isfs #appfoot,body.isfs .chips,body.isfs .filters{display:none!important}body.isfs main{margin-left:0!important;max-width:none!important;padding:16px 24px!important}'+
+'#fsExit{display:none}body.isfs #fsExit{display:block;position:fixed;top:10px;right:12px;z-index:70;border:0;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;width:34px;height:34px;font-size:15px;cursor:pointer;opacity:.35}body.isfs #fsExit:hover{opacity:1}'+
 '@media(max-width:560px){#acctBtn .rl{display:none}#acctBtn{padding:3px}}'+
 '@media(min-width:960px){#appfoot{position:fixed;left:0;bottom:0;width:200px;box-sizing:border-box;text-align:left;padding:8px 16px 12px;background:#fff;border-right:1px solid var(--line);z-index:21}nav#nav{bottom:58px!important}}';
 document.head.appendChild(css);
@@ -78,9 +80,9 @@ function initAcct(me){
 function contactAdmin(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADMIN_OA))}
 function toggleFs(){var d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
   try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;var r=f.call(e);if(r&&r.catch)r.catch(function(){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')})}}catch(x){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')}}
-function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}}
+function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}document.body.classList.toggle('isfs',!!on)}
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-(function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f)})();
+(function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f);var x=document.createElement('button');x.id='fsExit';x.type='button';x.title='ออกจากเต็มหน้าจอ (Esc)';x.textContent='✕';x.onclick=toggleFs;document.body.appendChild(x)})();
 function logout(){
   try{sessionStorage.removeItem('relog')}catch(e){}
   try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
