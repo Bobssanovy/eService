@@ -34,7 +34,12 @@ css.textContent+='#roleBadge{display:none!important}#acct{margin-left:auto;displ
 '#acctMenu .who{display:flex;gap:10px;align-items:center;margin-bottom:10px}#acctMenu .who .av{width:48px;height:48px;border-radius:50%;background:var(--lg);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}#acctMenu .who .av img{width:100%;height:100%;object-fit:cover}'+
 '#acctMenu .ok{display:inline-block;font-size:12px;background:#DCFCE7;color:#166534;border-radius:99px;padding:2px 10px;margin-top:3px}'+
 '#acctMenu button.mi{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;background:#f4f8f5;border-radius:10px;padding:10px 12px;margin-top:8px;font:inherit;font-size:14px;cursor:pointer}#acctMenu button.mi:hover{background:var(--lg)}#acctMenu button.out{background:#fef2f2;color:#b91c1c}'+
-'@media(max-width:560px){#contactBtn .t,#acctBtn .rl{display:none}#acctBtn{padding:3px}}';
+'#fsBtn{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:99px;width:36px;height:36px;font-size:18px;cursor:pointer;line-height:1;padding:0}'+
+'#appfoot{font-weight:300;font-size:11.5px;line-height:1.55;color:#8a9a90;text-align:center;padding:14px 0 84px}'+
+'nav#nav button.navc{margin-top:auto}'+
+'#tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}#tabs button{border:1px solid #d5e2d8;background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}#tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}'+
+'@media(max-width:560px){#acctBtn .rl{display:none}#acctBtn{padding:3px}}'+
+'@media(min-width:960px){#appfoot{position:fixed;left:0;bottom:0;width:200px;box-sizing:border-box;text-align:left;padding:8px 16px 12px;background:#fff;border-right:1px solid var(--line);z-index:21}nav#nav{bottom:58px!important}}';
 document.head.appendChild(css);
 
 /* ---- apply brand ---- */
@@ -50,27 +55,32 @@ function applyBrand(b){
 }
 var _call=window.call;
 window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.4';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
   var h=document.querySelector('header');if(!h||document.getElementById('acct'))return;
   var el=document.createElement('div');el.id='acct';
   var ini=esc((me.name||'?').trim().charAt(0));
-  el.innerHTML='<button id="contactBtn" type="button" title="ติดต่อผู้ดูแลระบบ">💬<span class="t"> ติดต่อ Admin</span></button><button id="acctBtn" type="button"><span class="av" id="avTop">'+ini+'</span><span class="rl">'+esc(ROLE[me.role]||me.role)+'</span></button><div id="acctMenu" hidden></div>';
+  el.innerHTML='<button id="fsBtn" type="button" title="เต็มหน้าจอ (สำหรับนำเสนอ)">⛶</button><button id="acctBtn" type="button"><span class="av" id="avTop">'+ini+'</span><span class="rl">'+esc(ROLE[me.role]||me.role)+'</span></button><div id="acctMenu" hidden></div>';
   h.appendChild(el);
   var menu=document.getElementById('acctMenu');
   function pic(){return window.__pic||''}
   function fill(){menu.innerHTML='<div class="who"><span class="av" id="avMenu">'+ini+'</span><div><b>'+esc(me.name)+'</b><div class="mut" style="font-size:13px">'+esc(ROLE[me.role]||me.role)+(me.department?' · '+esc(me.department):'')+'</div><span class="ok">✓ ลงทะเบียนแล้ว</span></div></div>'+
-    '<button class="mi" type="button" id="miReg">📝 ลงทะเบียน / แก้ไขข้อมูลของฉัน<br></button><button class="mi" type="button" id="miContact">💬 ติดต่อผู้ดูแลระบบ (LINE '+ADMIN_OA+')</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
+    '<button class="mi" type="button" id="miReg">📝 แก้ไขข้อมูลของฉัน</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
     if(pic()){var im='<img alt="" src="'+pic()+'">';document.getElementById('avMenu').innerHTML=im}
     document.getElementById('miReg').onclick=function(){openUrl('https://line.me/R/oaMessage/'+encodeURIComponent(REG_OA)+'/?'+encodeURIComponent('ลงทะเบียน'))};
-    document.getElementById('miContact').onclick=contact;document.getElementById('miOut').onclick=logout}
-  function contact(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADMIN_OA))}
-  document.getElementById('contactBtn').onclick=contact;
+    document.getElementById('miOut').onclick=logout}
+  document.getElementById('fsBtn').onclick=toggleFs;
   document.getElementById('acctBtn').onclick=function(e){e.stopPropagation();if(menu.hidden)fill();menu.hidden=!menu.hidden};
   document.addEventListener('click',function(e){if(!menu.hidden&&!el.contains(e.target))menu.hidden=true});
   try{if(window.liff&&!window.__call&&liff.getProfile)liff.getProfile().then(function(p){if(p&&p.pictureUrl){window.__pic=p.pictureUrl;document.getElementById('avTop').innerHTML='<img alt="" src="'+p.pictureUrl+'">'}}).catch(function(){})}catch(e){}
 }
+function contactAdmin(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADMIN_OA))}
+function toggleFs(){var d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
+  try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;var r=f.call(e);if(r&&r.catch)r.catch(function(){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')})}}catch(x){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')}}
+function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}}
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+(function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f)})();
 function logout(){
   try{sessionStorage.removeItem('relog')}catch(e){}
   try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
@@ -88,13 +98,19 @@ var _nav=window.buildNav;
 window.buildNav=function(){_nav();if(!ME)return;
   var at=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(at<0)at=nav.length;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
-  if(ME.role==='ADMIN')nav.push(['brand','🎨','ธีม/โลโก้']);
-  var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')};
+  nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
+  var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 var _go=window.go;
+function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;
+  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button><button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button></div>');
+  document.getElementById('tabs').onclick=function(e){var b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.t)}}
+function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
-  var X={brand:vBrand,perf:vPerf,report:vReport};
+  if(v==='contact'){contactAdmin();return}
+  var X={brand:showBrand,perf:vPerf,report:vReport};
+  if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings')})};
   if(!X[v])return _go(v,params);
-  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||(v==='brand'&&b.dataset.v==='settings'))});
   document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
@@ -162,7 +178,7 @@ async function vBrand(){
   var f=Object.assign({},BRAND),main=document.getElementById('main');
   function pv(){var p=HEX.test(f.primary)?f.primary:'#176B43',a=HEX.test(f.accent)?f.accent:'#2E8B57';
     document.getElementById('pv').innerHTML='<div style="background:linear-gradient(135deg,'+p+','+a+');color:#fff;padding:16px;display:flex;gap:12px;align-items:center"><div style="width:52px;height:52px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:'+p+';font-weight:800;font-size:24px">'+(f.logo?'<img alt="" style="width:100%;height:100%;object-fit:contain" src="'+f.logo+'">':'e')+'</div><div><b style="font-size:18px">'+esc(f.orgName||'ชื่อหน่วยงานของท่าน')+'</b><div style="opacity:.92;font-size:13px">'+esc(f.orgSub||'คำอธิบายใต้ชื่อ')+'</div></div></div><div style="padding:12px;display:flex;gap:8px;background:#fff"><span style="background:'+p+';color:#fff;border-radius:99px;padding:6px 14px;font-size:13px">ปุ่มหลัก</span><span style="background:'+mix(p,.9)+';color:'+p+';border-radius:99px;padding:6px 14px;font-size:13px">ป้ายสถานะ</span><span style="border:1px solid '+a+';color:'+a+';border-radius:99px;padding:6px 14px;font-size:13px">สีรอง</span></div>'}
-  main.innerHTML='<h2>🎨 ธีม / โลโก้ / ชื่อหน่วยงาน</h2><div class="card"><label>ชื่อหน่วยงาน</label><input id="bn" maxlength="80" placeholder="เช่น เทศบาลตำบล…" value="'+esc(f.orgName)+'"><label style="margin-top:8px">ข้อความรอง (จังหวัด/สโลแกน)</label><input id="bs" maxlength="120" value="'+esc(f.orgSub)+'">'+
+  main.innerHTML='<h2>ตั้งค่า</h2><div class="card"><label>ชื่อหน่วยงาน</label><input id="bn" maxlength="80" placeholder="เช่น เทศบาลตำบล…" value="'+esc(f.orgName)+'"><label style="margin-top:8px">ข้อความรอง (จังหวัด/สโลแกน)</label><input id="bs" maxlength="120" value="'+esc(f.orgSub)+'">'+
   '<label style="margin-top:12px">ชุดสีสำเร็จรูป</label><div class="sw" id="sw">'+PRESETS.map(function(p,i){return'<button type="button" data-i="'+i+'" title="'+p[0]+'" style="background:linear-gradient(135deg,'+p[1]+' 50%,'+p[2]+' 50%)"></button>'}).join('')+'</div>'+
   '<div class="row2" style="margin-top:10px"><div><label>สีหลัก</label><div class="cp"><input type="color" id="cp1" value="'+f.primary+'"><code id="ch1">'+f.primary+'</code></div></div><div><label>สีรอง</label><div class="cp"><input type="color" id="cp2" value="'+f.accent+'"><code id="ch2">'+f.accent+'</code></div></div></div>'+
   '<label style="margin-top:12px">โลโก้ (PNG/JPG — ระบบย่อให้อัตโนมัติ)</label><div class="row"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp"><button type="button" class="btn sec" id="lc">ลบโลโก้</button></div></div>'+
@@ -174,8 +190,8 @@ async function vBrand(){
   document.getElementById('cp1').oninput=function(e){setC(e.target.value,f.accent)};document.getElementById('cp2').oninput=function(e){setC(f.primary,e.target.value)};
   document.getElementById('lf').onchange=async function(e){var fl=e.target.files[0];if(!fl)return;try{f.logo=await resizeLogo(fl);pv()}catch(x){toast(x.message)}};
   document.getElementById('lc').onclick=function(){f.logo='';document.getElementById('lf').value='';pv()};
-  document.getElementById('brev').onclick=function(){vBrand()};
-  document.getElementById('bsave').onclick=async function(e){var b=e.target;busy(b,true);try{var r=await call('boSaveBranding',{orgName:f.orgName,orgSub:f.orgSub,primary:f.primary,accent:f.accent,logo:f.logo});applyBrand(r.brand);toast('บันทึกแล้ว');vBrand()}catch(x){toast(x.message)}busy(b,false)};
+  document.getElementById('brev').onclick=function(){showBrand()};
+  document.getElementById('bsave').onclick=async function(e){var b=e.target;busy(b,true);try{var r=await call('boSaveBranding',{orgName:f.orgName,orgSub:f.orgSub,primary:f.primary,accent:f.accent,logo:f.logo});applyBrand(r.brand);toast('บันทึกแล้ว');showBrand()}catch(x){toast(x.message)}busy(b,false)};
   pv();
 }
 
