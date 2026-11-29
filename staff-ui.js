@@ -57,7 +57,7 @@ function applyBrand(b){
 }
 var _call=window.call;
 window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.5';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.6';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
   var h=document.querySelector('header');if(!h||document.getElementById('acct'))return;
@@ -104,15 +104,20 @@ window.buildNav=function(){_nav();if(!ME)return;
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 var _go=window.go;
 function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;
-  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button><button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button></div>');
+  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button><button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button><button type="button" data-t="msgs"'+(active==='msgs'?' class="on"':'')+'>💬 ข้อความตอบกลับ</button></div>');
   document.getElementById('tabs').onclick=function(e){var b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.t)}}
+function showMsgs(){return window.call('boMessages').then(function(r){var m=document.getElementById('main');
+  m.innerHTML='<div class="card"><h3>💬 ข้อความตอบกลับของบอท LINE</h3><p class="mut">แก้ไขข้อความที่บอทตอบอัตโนมัติ มีผลทันทีหลังบันทึก กด “คืนค่าเดิม” เพื่อใช้ข้อความมาตรฐาน ตัวแปรที่ใช้ได้: {municipality} = ชื่อเทศบาล (ตั้งที่ ธีม / โลโก้)</p>'+r.items.map(function(x){return '<label style="margin-top:14px;display:block"><b>'+esc(x.label)+'</b></label><textarea data-k="'+esc(x.key)+'" rows="4" style="width:100%">'+esc(x.text)+'</textarea><button type="button" class="btn ghost" data-r="'+esc(x.key)+'" style="margin-top:4px">คืนค่าเดิม</button>'}).join('')+'<div style="margin-top:16px"><button class="btn" id="msgSave" type="button">บันทึก</button></div></div>';
+  m.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var d=r.items.filter(function(x){return x.key===b.dataset.r})[0];m.querySelector('textarea[data-k="'+b.dataset.r+'"]').value=d.def}});
+  document.getElementById('msgSave').onclick=function(){var items=[].map.call(m.querySelectorAll('textarea[data-k]'),function(t){return{key:t.dataset.k,text:t.value}});window.call('boSaveMessages',{items:JSON.stringify(items)}).then(function(){toast('บันทึกข้อความแล้ว')}).catch(function(e){toast(e.message)})};
+  addTabs('msgs')})}
 function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport};
+  var X={brand:showBrand,perf:vPerf,report:vReport};if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings')})};
   if(!X[v])return _go(v,params);
-  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||(v==='brand'&&b.dataset.v==='settings'))});
+  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs')&&b.dataset.v==='settings'))});
   document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
