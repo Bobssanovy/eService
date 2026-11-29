@@ -24,6 +24,7 @@ var css=document.createElement('style');css.textContent=
 '.dstack{margin:10px 0;cursor:pointer}.dstack .t{display:flex;font-size:13.5px;gap:8px}.dstack .t b{margin-left:auto}.dstack .bx{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef3ef;margin-top:4px}'+
 '.pv{border:1px dashed #cbd9ce;border-radius:16px;padding:0;overflow:hidden}.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{border:2px solid #fff;outline:1px solid #cdd8cf;width:38px;height:38px;border-radius:50%;cursor:pointer}'+
 '.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cp{display:flex;gap:8px;align-items:center}.cp input[type=color]{width:46px;height:38px;padding:0;border:1px solid #cdd8cf;border-radius:8px;background:#fff}';
+css.textContent+='@media print{header,nav,.noprint,.filters,#rform,.toast{display:none!important}body{background:#fff!important}main{padding:0!important;margin:0!important}.card{box-shadow:none!important;border:0!important}table{font-size:10px}.tw{overflow:visible!important}@page{size:A4 landscape;margin:10mm}}';
 document.head.appendChild(css);
 
 /* ---- apply brand ---- */
@@ -43,12 +44,18 @@ window.applyBrand=applyBrand;
 
 /* ---- nav + go ---- */
 var _nav=window.buildNav;
-window.buildNav=function(){_nav();if(ME&&ME.role==='ADMIN'){nav.push(['brand','🎨','ธีม/โลโก้']);var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')}};
+window.buildNav=function(){_nav();if(!ME)return;
+  var at=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(at<0)at=nav.length;
+  var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
+  if(ME.role==='ADMIN')nav.push(['brand','🎨','ธีม/โลโก้']);
+  var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')};
 var _go=window.go;
 window.go=function(v,params){
-  if(v!=='brand')return _go(v,params);
-  view='brand';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='brand')});
-  scrollTo(0,0);vBrand();
+  var X={brand:vBrand,perf:vPerf,report:vReport};
+  if(!X[v])return _go(v,params);
+  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
+  X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
 
 /* ---- charts ---- */
@@ -130,5 +137,48 @@ async function vBrand(){
   document.getElementById('brev').onclick=function(){vBrand()};
   document.getElementById('bsave').onclick=async function(e){var b=e.target;busy(b,true);try{var r=await call('boSaveBranding',{orgName:f.orgName,orgSub:f.orgSub,primary:f.primary,accent:f.accent,logo:f.logo});applyBrand(r.brand);toast('บันทึกแล้ว');vBrand()}catch(x){toast(x.message)}busy(b,false)};
   pv();
+}
+
+/* ---- ผลงาน / ความพึงพอใจ ---- */
+var pf={from:'',to:'',department:''};
+function scoreCls(n){return n>=80?'#16A34A':n>=60?'#F59E0B':'#DC2626'}
+function stars(n){if(n==null)return'-';var f=Math.round(n);return'<span style="color:#F59E0B">'+'★'.repeat(f)+'</span><span style="color:#d6dfd8">'+'★'.repeat(5-f)+'</span> '+n}
+async function vPerf(){
+  var r=await call('boPerf',pf),sa=r.satisfaction,big=ME.role==='ADMIN'||ME.role==='EXEC',max=Math.max(1,Math.max.apply(null,sa.dist));
+  var dist=sa.dist.map(function(n,i){return'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px"><span style="width:54px">'+(i+1)+' ดาว</span><div style="flex:1;height:12px;background:#eef3ef;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:'+n/max*100+'%;background:#F59E0B"></i></div><b style="width:30px;text-align:right">'+n+'</b></div>'}).reverse().join('');
+  var rows=r.staff.map(function(p,i){return'<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b><div class="mut" style="font-size:12px">'+esc(p.department)+(p.lowData?' · ข้อมูลน้อย':'')+'</div></td><td class="right">'+p.total+'</td><td class="right">'+p.completed+'</td><td class="right">'+p.open+'</td><td class="right '+(p.overdue?'err':'')+'">'+p.overdue+'</td><td class="right">'+(p.slaRate==null?'-':p.slaRate+'%')+'</td><td class="right">'+p.avgHours+'</td><td class="right">'+(p.avgScore==null?'-':p.avgScore+' ('+p.ratings+')')+'</td><td class="right"><b style="display:inline-block;min-width:42px;padding:3px 8px;border-radius:99px;color:#fff;background:'+scoreCls(p.score)+'">'+p.score+'</b></td></tr>'}).join('')||'<tr><td colspan="10" class="mut">ยังไม่มีงานที่มอบหมายให้เจ้าหน้าที่ในช่วงนี้</td></tr>';
+  document.getElementById('main').innerHTML='<h2>⭐ ผลงาน/ความพึงพอใจ <small class="mut" style="font-size:13px">ขอบเขต: '+esc(r.scope)+'</small></h2>'+
+  '<form class="filters card" id="pform"><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="'+pf.from+'"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="'+pf.to+'"></div>'+(big?'<div><label>กอง/หน่วยงาน</label><select name="department">'+deptOpts(pf.department,'ทั้งหมด')+'</select></div>':'')+'<div class="row wide"><button class="btn">กรอง</button><button type="button" class="btn sec" id="preset">ล้าง</button></div></form>'+
+  '<div class="panel"><div class="card"><h3>ความพึงพอใจของประชาชน</h3><div style="text-align:center;margin-bottom:6px"><b style="font-size:34px">'+(sa.avg==null?'-':sa.avg)+'</b><span class="mut"> / 5</span><div style="font-size:20px">'+stars(sa.avg)+'</div><div class="mut" style="font-size:12.5px">ตอบแล้ว '+sa.count+' จากงานที่เสร็จ '+sa.completed+' เรื่อง ('+sa.rate+'%)</div></div>'+dist+'</div>'+
+  (big?'<div class="card"><h3>คะแนนเฉลี่ยรายกอง</h3>'+(r.byDept.map(function(d){return'<div style="display:flex;gap:8px;margin:8px 0;font-size:13.5px"><span>'+esc(d.department)+'</span><span style="margin-left:auto">'+(d.avg==null?'<span class="mut">ยังไม่มีผู้ประเมิน</span>':stars(d.avg)+' <span class="mut">('+d.count+')</span>')+'</span></div>'}).join('')||'<p class="mut">ยังไม่มีข้อมูล</p>')+'</div>':'')+'</div>'+
+  '<div class="card" style="margin-top:12px"><h3>คะแนนผลงานเจ้าหน้าที่</h3><div class="tw"><table><tr><th>#</th><th>เจ้าหน้าที่</th><th class="right">รับงาน</th><th class="right">เสร็จ</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th><th class="right">ความพึงพอใจ</th><th class="right">คะแนน</th></tr>'+rows+'</table></div></div>'+
+  '<p class="note">คะแนนรวม 0–100 = ถ่วงน้ำหนัก: ปิดงานได้ 30% · ตรง SLA 30% · ความพึงพอใจ 25% · ไม่มีงานเกินกำหนด 15% (ส่วนที่ยังไม่มีข้อมูลจะถูกตัดออกแล้วคิดสัดส่วนใหม่) ใช้เป็นข้อมูลประกอบการพิจารณา ไม่ควรใช้ตัดสินเพียงลำพัง โดยเฉพาะผู้ที่มีข้อมูลน้อย</p>';
+  document.getElementById('pform').onsubmit=function(e){e.preventDefault();pf=Object.fromEntries(new FormData(e.target));vPerf().catch(function(x){toast(x.message)})};
+  document.getElementById('preset').onclick=function(){pf={from:'',to:'',department:''};vPerf()};
+}
+
+/* ---- รายงาน ---- */
+var rf={from:'',to:'',department:'',service:'',status:''},RROWS=null,RMETA=null;
+var RCOLS=[['ticketId','เลขที่'],['createdAt','วันที่รับ'],['service','ประเภท'],['subject','เรื่อง'],['department','กอง'],['assignedTo','ผู้รับผิดชอบ'],['status','สถานะ'],['sla','SLA'],['due','กำหนดเสร็จ'],['closedAt','วันที่ปิด'],['score','คะแนนประเมิน']];
+function rv(x,k){var v=x[k];if(k==='service')return SVC[v]||v||'';if(k==='sla')return SLAT[v]||v||'';return v==null?'':v}
+function csvCell(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+function dlCsv(){
+  var lines=[RCOLS.map(function(c){return csvCell(c[1])}).join(',')].concat(RROWS.map(function(x){return RCOLS.map(function(c){return csvCell(rv(x,c[0]))}).join(',')}));
+  var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eService-report-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+async function vReport(){
+  var big=ME.role==='ADMIN'||ME.role==='EXEC';
+  document.getElementById('main').innerHTML='<h2>📄 รายงาน</h2><form class="filters card" id="rform"><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="'+rf.from+'"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="'+rf.to+'"></div>'+(big?'<div><label>กอง/หน่วยงาน</label><select name="department">'+deptOpts(rf.department,'ทั้งหมด')+'</select></div>':'')+'<div><label>ประเภทบริการ</label><select name="service">'+opts(Object.entries(SVC).filter(function(x){return x[0]!=='default'}),rf.service,'ทั้งหมด')+'</select></div><div><label>สถานะ</label><select name="status">'+opts(Object.entries(CFG.statuses),rf.status,'ทั้งหมด')+'</select></div><div class="row wide"><button class="btn">สร้างรายงาน</button></div></form><div id="rout"><p class="mut">เลือกเงื่อนไขแล้วกด "สร้างรายงาน"</p></div>';
+  document.getElementById('rform').onsubmit=async function(e){e.preventDefault();rf=Object.fromEntries(new FormData(e.target));var o=document.getElementById('rout');o.innerHTML='<div class="center"><div class="spin"></div></div>';
+    try{var r=await call('boReport',rf);RROWS=r.rows;RMETA=r;showReport()}catch(x){o.innerHTML='<div class="card err">'+esc(x.message)+'</div>'}};
+  if(RROWS)showReport();
+}
+function showReport(){
+  var o=document.getElementById('rout'),r=RMETA,rows=RROWS,done=rows.filter(function(x){return/เสร็จ/.test(x.status)}).length,late=rows.filter(function(x){return x.sla==='overdue'||x.sla==='late'}).length,sc=rows.filter(function(x){return x.score}),avg=sc.length?(sc.reduce(function(a,x){return a+Number(x.score)},0)/sc.length).toFixed(1):'-';
+  o.innerHTML='<div class="card" id="rprint"><div class="rhead"><h3 style="margin:0">รายงานคำร้อง — '+esc(BRAND.orgName||'eService')+'</h3><div class="mut" style="font-size:13px">ขอบเขต: '+esc(r.scope)+' · ช่วงวันที่: '+esc(rf.from||'เริ่มต้น')+' ถึง '+esc(rf.to||'ปัจจุบัน')+' · สร้างเมื่อ '+esc(r.generatedAt)+'</div></div>'+
+  '<p style="margin:10px 0"><b>'+rows.length+'</b> เรื่อง · เสร็จสิ้น <b>'+done+'</b> · เกิน/ล่าช้า SLA <b>'+late+'</b> · คะแนนประเมินเฉลี่ย <b>'+avg+'</b>'+(r.truncated?' <span class="err">(แสดง 5,000 รายการแรก)</span>':'')+'</p>'+
+  '<div class="row noprint" style="margin-bottom:10px"><button class="btn" id="rcsv">⬇ ดาวน์โหลด CSV (เปิดใน Excel ได้)</button><button class="btn sec" id="rpdf">🖨 พิมพ์ / บันทึก PDF</button></div>'+
+  '<div class="tw"><table><tr>'+RCOLS.map(function(c){return'<th>'+c[1]+'</th>'}).join('')+'</tr>'+rows.map(function(x){return'<tr>'+RCOLS.map(function(c){return'<td>'+esc(rv(x,c[0]))+'</td>'}).join('')+'</tr>'}).join('')+(rows.length?'':'<tr><td colspan="'+RCOLS.length+'" class="mut">ไม่พบข้อมูล</td></tr>')+'</table></div></div>';
+  document.getElementById('rcsv').onclick=dlCsv;document.getElementById('rpdf').onclick=function(){window.print()};
 }
 })();
