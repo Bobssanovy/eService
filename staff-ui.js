@@ -25,6 +25,16 @@ var css=document.createElement('style');css.textContent=
 '.pv{border:1px dashed #cbd9ce;border-radius:16px;padding:0;overflow:hidden}.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{border:2px solid #fff;outline:1px solid #cdd8cf;width:38px;height:38px;border-radius:50%;cursor:pointer}'+
 '.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cp{display:flex;gap:8px;align-items:center}.cp input[type=color]{width:46px;height:38px;padding:0;border:1px solid #cdd8cf;border-radius:8px;background:#fff}';
 css.textContent+='@media print{header,nav,.noprint,.filters,#rform,.toast{display:none!important}body{background:#fff!important}main{padding:0!important;margin:0!important}.card{box-shadow:none!important;border:0!important}table{font-size:10px}.tw{overflow:visible!important}@page{size:A4 landscape;margin:10mm}}';
+css.textContent+='#roleBadge{display:none!important}#acct{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative}'+
+'#contactBtn{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}'+
+'#acctBtn{display:flex;align-items:center;gap:8px;border:0;background:rgba(255,255,255,.16);border-radius:99px;padding:3px 12px 3px 3px;cursor:pointer;color:#fff;font:inherit}'+
+'#acctBtn .av{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex:none}#acctBtn .av img{width:100%;height:100%;object-fit:cover}'+
+'#acctBtn .rl{font-size:12.5px;font-weight:700}'+
+'#acctMenu{position:absolute;right:0;top:48px;width:290px;max-width:88vw;background:#fff;color:#1f2d25;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px;z-index:60}'+
+'#acctMenu .who{display:flex;gap:10px;align-items:center;margin-bottom:10px}#acctMenu .who .av{width:48px;height:48px;border-radius:50%;background:var(--lg);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}#acctMenu .who .av img{width:100%;height:100%;object-fit:cover}'+
+'#acctMenu .ok{display:inline-block;font-size:12px;background:#DCFCE7;color:#166534;border-radius:99px;padding:2px 10px;margin-top:3px}'+
+'#acctMenu button.mi{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;background:#f4f8f5;border-radius:10px;padding:10px 12px;margin-top:8px;font:inherit;font-size:14px;cursor:pointer}#acctMenu button.mi:hover{background:var(--lg)}#acctMenu button.out{background:#fef2f2;color:#b91c1c}'+
+'@media(max-width:560px){#contactBtn .t,#acctBtn .rl{display:none}#acctBtn{padding:3px}}';
 document.head.appendChild(css);
 
 /* ---- apply brand ---- */
@@ -33,13 +43,44 @@ function applyBrand(b){
   var p=HEX.test(BRAND.primary)?BRAND.primary:'#176B43',a=HEX.test(BRAND.accent)?BRAND.accent:'#2E8B57',r=document.documentElement.style;
   r.setProperty('--g',p);r.setProperty('--g2',a);r.setProperty('--lg',mix(p,.9));r.setProperty('--bg',mix(p,.96));
   var name=BRAND.orgName||'eService',el=document.getElementById('brandName'),lg=document.getElementById('brandLogo');
-  if(el)el.textContent=name+' หลังบ้าน';
+  if(el)el.textContent=name;
   if(lg)lg.innerHTML=BRAND.logo?'<img alt="" src="'+BRAND.logo+'">':'e';
-  document.title=name+' หลังบ้าน';
+  document.title=name;
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=p;
 }
 var _call=window.call;
-window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r&&r.brand)applyBrand(r.brand);return r};
+window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww';
+function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
+function initAcct(me){
+  var h=document.querySelector('header');if(!h||document.getElementById('acct'))return;
+  var el=document.createElement('div');el.id='acct';
+  var ini=esc((me.name||'?').trim().charAt(0));
+  el.innerHTML='<button id="contactBtn" type="button" title="ติดต่อผู้ดูแลระบบ">💬<span class="t"> ติดต่อ Admin</span></button><button id="acctBtn" type="button"><span class="av" id="avTop">'+ini+'</span><span class="rl">'+esc(ROLE[me.role]||me.role)+'</span></button><div id="acctMenu" hidden></div>';
+  h.appendChild(el);
+  var menu=document.getElementById('acctMenu');
+  function pic(){return window.__pic||''}
+  function fill(){menu.innerHTML='<div class="who"><span class="av" id="avMenu">'+ini+'</span><div><b>'+esc(me.name)+'</b><div class="mut" style="font-size:13px">'+esc(ROLE[me.role]||me.role)+(me.department?' · '+esc(me.department):'')+'</div><span class="ok">✓ ลงทะเบียนแล้ว</span></div></div>'+
+    '<button class="mi" type="button" id="miReg">📝 ลงทะเบียน / แก้ไขข้อมูลของฉัน<br></button><button class="mi" type="button" id="miContact">💬 ติดต่อผู้ดูแลระบบ (LINE '+ADMIN_OA+')</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
+    if(pic()){var im='<img alt="" src="'+pic()+'">';document.getElementById('avMenu').innerHTML=im}
+    document.getElementById('miReg').onclick=function(){openUrl('https://line.me/R/oaMessage/'+encodeURIComponent(REG_OA)+'/?'+encodeURIComponent('ลงทะเบียน'))};
+    document.getElementById('miContact').onclick=contact;document.getElementById('miOut').onclick=logout}
+  function contact(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADMIN_OA))}
+  document.getElementById('contactBtn').onclick=contact;
+  document.getElementById('acctBtn').onclick=function(e){e.stopPropagation();if(menu.hidden)fill();menu.hidden=!menu.hidden};
+  document.addEventListener('click',function(e){if(!menu.hidden&&!el.contains(e.target))menu.hidden=true});
+  try{if(window.liff&&!window.__call&&liff.getProfile)liff.getProfile().then(function(p){if(p&&p.pictureUrl){window.__pic=p.pictureUrl;document.getElementById('avTop').innerHTML='<img alt="" src="'+p.pictureUrl+'">'}}).catch(function(){})}catch(e){}
+}
+function logout(){
+  try{sessionStorage.removeItem('relog')}catch(e){}
+  try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
+  var n=document.getElementById('nav');if(n)n.hidden=true;var a=document.getElementById('acct');if(a)a.remove();
+  var w=document.getElementById('who');if(w)w.textContent='ออกจากระบบแล้ว';
+  document.getElementById('main').innerHTML='<div class="card center" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:42px">👋</div><h3>ออกจากระบบแล้ว</h3><p class="mut">ขอบคุณที่ใช้งาน ปิดหน้านี้ หรือเข้าสู่ระบบอีกครั้งได้</p><button class="btn" id="relogin">เข้าสู่ระบบอีกครั้ง</button></div>';
+  document.getElementById('relogin').onclick=function(){try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
+}
+(function(){var e=document.getElementById('brandName');if(e)e.textContent='eService'})();
+(function(){var n=0,t=setInterval(function(){n++;try{if(typeof ME!=='undefined'&&ME){clearInterval(t);if(!document.getElementById('acct'))initAcct(ME)}}catch(e){}if(n>40)clearInterval(t)},150)})();
 window.applyBrand=applyBrand;
 
 /* ---- nav + go ---- */
@@ -88,9 +129,8 @@ window.vDash=async function vDash(){
   function kc(n,l,ic,bg,grp){return'<button class="kcard" '+(grp?'data-grp="'+grp+'"':'data-x="1"')+'><span class="ic" style="background:'+bg+'">'+ic+'</span><div><b>'+n+'</b><span>'+l+'</span></div></button>'}
   var big=ME.role==='ADMIN'||ME.role==='EXEC';
   var dep=r.departments.map(function(d){var t=Math.max(1,d.total),ov=Math.min(d.overdue,d.open),op=d.open-ov;return'<div class="dstack" data-dept="'+esc(d.department)+'"><div class="t"><span>'+esc(d.department)+'</span><b>'+d.total+'</b></div><div class="bx"><i style="width:'+d.completed/t*100+'%;background:#16A34A"></i><i style="width:'+op/t*100+'%;background:#3B82F6"></i><i style="width:'+ov/t*100+'%;background:#DC2626"></i></div></div>'}).join('');
-  var hello=ME&&ME.name?('สวัสดี '+esc(ME.name)):'สวัสดี';
   document.getElementById('main').innerHTML=
-  '<div class="hero"><div class="hl">'+(BRAND.logo?'<img alt="" src="'+BRAND.logo+'">':'e')+'</div><div><h2>'+esc(BRAND.orgName||'eService')+'</h2><p>'+esc(BRAND.orgSub||'ระบบบริการประชาชนออนไลน์')+'</p><p>'+hello+' · '+new Intl.DateTimeFormat('th-TH',{dateStyle:'full'}).format(now)+' · ขอบเขต: '+esc(r.scope)+'</p></div></div>'+
+  '<div class="hero"><div class="hl">'+(BRAND.logo?'<img alt="" src="'+BRAND.logo+'">':'e')+'</div><div><h2>'+esc(BRAND.orgName||'eService')+'</h2><p>'+esc(BRAND.orgSub||'ระบบบริการประชาชนออนไลน์')+'</p></div></div>'+
   '<div class="chips" id="chips">'+[['all','ทั้งหมด'],['7','7 วัน'],['30','30 วัน'],['y','ปีนี้']].map(function(c){return'<button data-p="'+c[0]+'" class="'+(preset===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'<button data-p="c" class="'+(preset==='c'?'on':'')+'">กำหนดเอง</button></div>'+
   '<form class="filters card" id="dform" '+(preset==='c'||df.department||df.service?'':'hidden')+'><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="'+df.from+'"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="'+df.to+'"></div>'+(big?'<div><label>กอง/หน่วยงาน</label><select name="department">'+deptOpts(df.department,'ทั้งหมด')+'</select></div>':'')+'<div><label>ประเภทบริการ</label><select name="service">'+opts(Object.entries(SVC).filter(function(x){return x[0]!=='default'}),df.service,'ทั้งหมด')+'</select></div><div class="row wide"><button class="btn">กรองข้อมูล</button><button type="button" class="btn sec" id="dreset">ล้างตัวกรอง</button></div></form>'+
   '<div class="kc">'+kc(k.total,'คำร้องทั้งหมด','📥','#E0F2FE','all')+kc(k.completed,'ปิดงานแล้ว','✅','#DCFCE7','closed')+kc(k.inProgress,'กำลังดำเนินการ','🛠','#DBEAFE','progress')+kc(k.waitingApproval,'รอตรวจสอบ/อนุมัติ','📝','#FFEDD5','approval')+kc(k.overdue,'เกินกำหนด SLA','⏰','#FEE2E2','overdue')+kc(k.unassigned,'ยังไม่มอบหมาย','👤','#FEF3C7','unassigned')+kc(k.near,'ใกล้ครบกำหนด','⚠️','#FEF9C3','near')+kc(k.avgHours,'เวลาเฉลี่ย (ชม.)','⏱','#F1F5F9')+'</div>'+
