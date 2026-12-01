@@ -56,7 +56,7 @@ function applyBrand(b){
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=p;
 }
 var _call=window.call;
-window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
 var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.6';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
