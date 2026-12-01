@@ -51,19 +51,20 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const GAS_URL='https://script.google.com/macros/s/AKfycbzJ6ten1I3_fyftGXAZ0iCaLRvkpHMDPw3fJAkUTL9ru6yfEXWBkrr6cVyu951mafZP3w/exec';
+const TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 firebase.initializeApp({apiKey:"AIzaSyDSG6uFKTgtewsqoZELr0eSX7HtBxR9pzM",authDomain:"eservice-tadagroup.firebaseapp.com",projectId:"eservice-tadagroup",appId:"1:312542240471:web:7ef7f4089a34a5d1b0da92"});
 const auth=firebase.auth();auth.languageCode='th';
 const $=s=>document.querySelector(s),show=id=>{['vLogin','vProfile','vPend'].forEach(v=>$('#'+v).hidden=v!==id)};
 function msg(t,k){const m=$('#msg');m.className='msg '+(k||'err');m.textContent=t||'';if(!t)m.className='msg'}
 const ERR={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบบัญชีนี้ กด “ลงทะเบียน” เพื่อสมัครใหม่','auth/email-already-in-use':'อีเมลนี้ลงทะเบียนแล้ว ให้เข้าสู่ระบบหรือกด “ลืมรหัสผ่าน”','auth/weak-password':'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/too-many-requests':'ลองหลายครั้งเกินไป กรุณารอสักครู่','auth/invalid-phone-number':'เบอร์โทรไม่ถูกต้อง','auth/invalid-verification-code':'รหัส OTP ไม่ถูกต้อง','auth/code-expired':'รหัส OTP หมดอายุ กรุณาขอใหม่','auth/popup-closed-by-user':'ยกเลิกการเข้าสู่ระบบ','auth/cancelled-popup-request':'ยกเลิกการเข้าสู่ระบบ','auth/network-request-failed':'เชื่อมต่อเครือข่ายไม่ได้','auth/quota-exceeded':'โควตา SMS วันนี้เต็ม กรุณาใช้ Google หรืออีเมล'};
 const emsg=e=>ERR[e&&e.code]||(e&&e.message)||'เกิดข้อผิดพลาด';
-async function api(action,p){const body=JSON.stringify({action,requestId:crypto.randomUUID?crypto.randomUUID():'r'+Date.now()+Math.random().toString(36).slice(2),fbToken:await auth.currentUser.getIdToken(),...p});
+async function api(action,p){const body=JSON.stringify({action,requestId:crypto.randomUUID?crypto.randomUUID():'r'+Date.now()+Math.random().toString(36).slice(2),fbToken:await auth.currentUser.getIdToken(),tenant:TENANT,...p});
  try{const r=await (await fetch(GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body,redirect:'follow'})).json();if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}catch(e){if(!(e instanceof TypeError))throw e}
  const id=JSON.parse(body).requestId;await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain;charset=utf-8'},body});
  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,900));const r=await new Promise(res=>{const cb='cb'+Date.now(),s=document.createElement('script');window[cb]=d=>{res(d);s.remove();delete window[cb]};s.onerror=()=>res({pending:true});s.src=GAS_URL+'?action=result&requestId='+id+'&callback='+cb;document.head.appendChild(s)});if(!r.pending){if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}}
  throw new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่')}
 async function route(){msg('');try{const r=await api('authStatus');
- if(r.approved){location.replace('staff.html');return}
+ if(r.approved){location.replace('staff.html'+(TENANT?'?t='+TENANT:''));return}
  if(!r.registered){const n=(auth.currentUser.displayName||'').split(/\s+/);$('#fn').value=n[0]||'';$('#ln').value=n.slice(1).join(' ');$('#ph2').value=auth.currentUser.phoneNumber?auth.currentUser.phoneNumber.replace('+66','0'):'';show('vProfile');return}
  $('#pendTx').textContent=(r.role==='USER'?'บัญชีของ '+r.name+' อยู่ระหว่างรอผู้ดูแลระบบกำหนดสิทธิ์ ':'บัญชีนี้ถูกปิดการใช้งาน ')+'หากเร่งด่วนติดต่อ Admin ทาง LINE';show('vPend')}
  catch(e){msg(e.message);show('vLogin')}}
