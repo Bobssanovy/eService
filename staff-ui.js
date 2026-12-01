@@ -55,8 +55,9 @@ function applyBrand(b){
   document.title=name;
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=p;
 }
+var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
-window.call=async function(action,payload){var r=await _call(action,payload);if(action==='boMe'&&r){try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
 var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.6';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
@@ -89,7 +90,7 @@ function logout(){
   var n=document.getElementById('nav');if(n)n.hidden=true;var a=document.getElementById('acct');if(a)a.remove();
   var w=document.getElementById('who');if(w)w.textContent='ออกจากระบบแล้ว';
   document.getElementById('main').innerHTML='<div class="card center" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:42px">👋</div><h3>ออกจากระบบแล้ว</h3><p class="mut">ขอบคุณที่ใช้งาน ปิดหน้านี้ หรือเข้าสู่ระบบอีกครั้งได้</p><button class="btn" id="relogin">เข้าสู่ระบบอีกครั้ง</button></div>';
-  document.getElementById('relogin').onclick=function(){if(window.__fbUser){location.href='index.html';return}try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
+  document.getElementById('relogin').onclick=function(){if(window.__fbUser){location.href='index.html'+(TENANT?'?t='+TENANT:'');return}try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
 }
 (function(){var e=document.getElementById('brandName');if(e)e.textContent='eService'})();
 (function(){var n=0,t=setInterval(function(){n++;try{if(typeof ME!=='undefined'&&ME){clearInterval(t);if(!document.getElementById('acct'))initAcct(ME)}}catch(e){}if(n>40)clearInterval(t)},150)})();
@@ -101,7 +102,70 @@ window.buildNav=function(){_nav();if(!ME)return;
   var at=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(at<0)at=nav.length;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
+  if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
+/* ---- platform (Super Admin): customers / tenants ---- */
+function pEl(id){return document.getElementById(id)}
+function pDlg(html){var d=pEl('dlg');pEl('dlgBody').innerHTML='<button class="x" type="button" id="pX">×</button>'+html;try{d.showModal()}catch(e){d.setAttribute('open','')}pEl('pX').onclick=function(){pClose()}}
+function pClose(){var d=pEl('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+function pCopy(t){try{navigator.clipboard.writeText(t).then(function(){toast('คัดลอกแล้ว')},function(){toast('คัดลอกไม่สำเร็จ')})}catch(e){toast('คัดลอกไม่สำเร็จ')}}
+function pKpi(n,l,c){return'<div class="kpi plain '+(c||'')+'"><b>'+n+'</b><span>'+l+'</span></div>'}
+async function vPlatform(){
+  var showDel=!!window.__pDel,r=await call('paTenants',{showDeleted:showDel}),s=r.summary,T=r.tenants,main=pEl('main');
+  var chip=function(ok,t){return'<span class="pill '+(ok?'ok':'overdue')+'">'+(ok?'✓ ':'✗ ')+t+'</span>'};
+  var st={active:['ok','ใช้งาน'],suspended:['overdue','ระงับ'],deleted:['paused','ลบแล้ว']};
+  main.innerHTML='<h2>🏛 แพลตฟอร์ม — ลูกค้าทั้งหมด</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'
+  +'<div class="row" style="margin:12px 0"><button class="btn" id="pAdd">＋ เพิ่มลูกค้า</button><span class="sp"></span><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="pDel" style="width:auto"'+(showDel?' checked':'')+'> แสดงที่ลบแล้ว ('+s.deleted+')</label></div>'
+  +T.map(function(t){var m=st[t.status]||['','?'],ex=t.expiresAt?('หมดอายุ '+esc(t.expiresAt)+(t.daysLeft!=null?(t.daysLeft<0?' (เลยกำหนด '+(-t.daysLeft)+' วัน)':' (อีก '+t.daysLeft+' วัน)'):'')):'ไม่กำหนดวันหมดอายุ';
+    return'<div class="card" data-t="'+esc(t.tenantId)+'"><div class="row"><h3 style="margin:0">'+esc(t.name)+'</h3><span class="pill '+m[0]+'">'+m[1]+'</span>'+(t.isDefault?'<span class="pill st">ระบบหลัก</span>':'')+'<span class="sp"></span><span class="mut">รหัส: '+esc(t.tenantId)+'</span></div>'
+    +'<p class="mut" style="margin:6px 0">แพ็กเกจ: <b>'+esc(t.packageId||'-')+'</b> · '+ex+(t.expiring?' <span class="pill near">ใกล้หมดอายุ</span>':'')+'</p>'
+    +(t.status==='deleted'?'':'<p style="margin:6px 0">เจ้าหน้าที่ <b>'+t.staff+'</b> · ผู้ใช้ทั้งหมด <b>'+t.users+'</b> · คำร้องเดือนนี้ <b>'+t.month+'</b> · ทั้งหมด <b>'+t.tickets+'</b>'+(t.statsError?' <span class="err">(อ่านชีตไม่ได้)</span>':'')+'</p>'
+      +'<p style="margin:6px 0">'+chip(t.lineTokenSet,'LINE token')+' '+chip(t.loginChannelSet,'Login channel')+(t.isDefault?'':' '+chip(!!t.liffId,'LIFF'))+'</p>')
+    +(t.ownerEmail?'<p class="mut" style="margin:4px 0;font-size:13px">เจ้าขององค์กร: '+esc(t.ownerEmail)+'</p>':'')+(t.note?'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(t.note)+'</p>':'')
+    +'<div class="row" style="margin-top:8px">'+(t.status==='deleted'?'<button class="btn sm sec" data-a="restore">กู้คืน</button>':
+      (t.isDefault?'<button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button><button class="btn sm sec" data-a="links">ลิงก์</button>'
+      +(t.status==='active'?'<button class="btn sm warn" data-a="suspend">ระงับ</button>':'<button class="btn sm" data-a="activate">เปิดใช้งาน</button>')+'<button class="btn sm danger" data-a="del">ลบ</button>'))+'</div></div>'}).join('')
+  +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
+  var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
+  pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
+  pEl('pAdd').onclick=function(){pForm(null)};
+  main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
+    if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
+    else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
+}
+function pForm(t){var e=!!t;
+  pDlg('<h3>'+(e?'แก้ไขลูกค้า: '+esc(t.name):'เพิ่มลูกค้าใหม่')+'</h3><form id="pF"><label>ชื่อองค์กร</label><input name="name" required maxlength="120" value="'+esc(e?t.name:'')+'" placeholder="เช่น เทศบาลตำบลตัวอย่าง">'
+  +'<label style="margin-top:8px">รหัสองค์กร (a-z 0-9 - _ ใช้ในลิงก์ เปลี่ยนไม่ได้ภายหลัง)</label><input name="tenantId" required maxlength="24" pattern="[a-z0-9][a-z0-9_\\-]{1,23}" value="'+esc(e?t.tenantId:'')+'"'+(e?' disabled':'')+' placeholder="เช่น tasao">'
+  +'<label style="margin-top:8px">แพ็กเกจ</label><input name="packageId" maxlength="30" value="'+esc(e?t.packageId:'standard')+'" placeholder="basic / standard / pro">'
+  +'<label style="margin-top:8px">วันหมดอายุ (ว่าง = ไม่กำหนด)</label><input type="date" name="expiresAt" value="'+esc(e?t.expiresAt:'')+'">'
+  +'<label style="margin-top:8px">อีเมลเจ้าขององค์กร (Google ที่ยืนยันแล้ว เข้าระบบครั้งแรกจะได้สิทธิ์ผู้ดูแล)</label><input type="email" name="ownerEmail" maxlength="120" value="'+esc(e?t.ownerEmail:'')+'">'
+  +'<label style="margin-top:8px">หมายเหตุ</label><input name="note" maxlength="300" value="'+esc(e?t.note:'')+'">'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="pSave" type="submit">'+(e?'บันทึก':'สร้างลูกค้า')+'</button><button class="btn sec" type="button" id="pCancel">ยกเลิก</button></div>'+(e?'':'<p class="mut" style="font-size:13px">ระบบจะสร้างชีตข้อมูลของลูกค้า คัดลอกหัวข้อบริการ (Topics) จากระบบหลัก และตั้งกองเริ่มต้น ใช้เวลาไม่กี่วินาที</p>')+'</form>');
+  pEl('pCancel').onclick=pClose;
+  pEl('pF').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,b=pEl('pSave'),o={};['name','packageId','expiresAt','ownerEmail','note'].forEach(function(k){o[k]=f.elements[k].value.trim()});o.tenantId=e?t.tenantId:f.elements.tenantId.value.trim().toLowerCase();
+    b.disabled=true;b.textContent=e?'กำลังบันทึก…':'กำลังสร้าง…';try{var r=await call('paSaveTenant',o);pClose();toast(r.created?'สร้างลูกค้าแล้ว ต่อไปตั้งค่า LINE ของลูกค้า':'บันทึกแล้ว');go('platform')}catch(x){toast(x.message);b.disabled=false;b.textContent=e?'บันทึก':'สร้างลูกค้า'}};
+}
+function pLine(t){
+  pDlg('<h3>ตั้งค่า LINE: '+esc(t.name)+'</h3><p class="mut" style="margin-top:0">กรอกเฉพาะช่องที่ต้องการตั้งหรือเปลี่ยน ช่องที่เว้นว่างจะไม่ถูกแก้ ค่าที่บันทึกแล้วจะไม่ถูกแสดงกลับ</p>'
+  +'<form id="pL" autocomplete="off"><label>Channel access token (Messaging API) '+(t.lineTokenSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="lineToken" type="password" autocomplete="new-password" placeholder="ยาวประมาณ 170 ตัวอักษร">'
+  +'<label style="margin-top:8px">LINE Login channel ID '+(t.loginChannelSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="loginChannelId" inputmode="numeric" placeholder="ตัวเลข 10 หลัก">'
+  +'<label style="margin-top:8px">LIFF ID '+(t.liffId?'<span class="pill ok">'+esc(t.liffId)+'</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="liffId" placeholder="1234567890-AbCdEfGh">'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="pLs" type="submit">บันทึก</button><button class="btn sec" type="button" id="pLc">ปิด</button></div></form>');
+  pEl('pLc').onclick=pClose;
+  pEl('pL').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,o={tenantId:t.tenantId,lineToken:f.elements.lineToken.value.trim(),loginChannelId:f.elements.loginChannelId.value.trim(),liffId:f.elements.liffId.value.trim()},b=pEl('pLs');
+    b.disabled=true;try{var r=await call('paSetSecrets',o);pClose();toast('บันทึกแล้ว: '+r.saved.join(', '));go('platform')}catch(x){toast(x.message);b.disabled=false}};
+}
+function pLinks(t){var rows=[['Webhook URL (ตั้งใน LINE Developers → Messaging API)',t.webhookUrl],['ลิงก์เข้าระบบเจ้าหน้าที่ (ล็อกอิน)',t.loginUrl],['ลิงก์หลังบ้าน',t.staffUrl]];
+  pDlg('<h3>ลิงก์ของ '+esc(t.name)+'</h3>'+rows.map(function(x,i){return'<label style="margin-top:8px">'+esc(x[0])+'</label><div class="row"><input readonly value="'+esc(x[1])+'" style="flex:1"><button class="btn sm sec" type="button" data-c="'+i+'">คัดลอก</button></div>'}).join('')+'<div class="row" style="margin-top:12px"><button class="btn sec" type="button" id="pKc">ปิด</button></div>');
+  pEl('pKc').onclick=pClose;pEl('pX').parentNode.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){pCopy(rows[+b.dataset.c][1])}});}
+function pStatus(t,st){var lab={suspended:'ระงับ',active:'เปิดใช้งาน'}[st];
+  pDlg('<h3>'+lab+'ลูกค้า: '+esc(t.name)+'?</h3><p>'+(st==='suspended'?'ผู้ใช้และบอท LINE ขององค์กรนี้จะใช้งานไม่ได้จนกว่าจะเปิดใช้งานอีกครั้ง (ข้อมูลไม่หาย)':'องค์กรนี้จะกลับมาใช้งานได้ตามปกติ')+'</p><div class="row"><button class="btn '+(st==='suspended'?'warn':'')+'" id="pOk">ยืนยัน'+lab+'</button><button class="btn sec" id="pNo">ยกเลิก</button></div>');
+  pEl('pNo').onclick=pClose;pEl('pOk').onclick=async function(){this.disabled=true;try{await call('paSetStatus',{tenantId:t.tenantId,status:st});pClose();toast('ดำเนินการแล้ว');go('platform')}catch(x){toast(x.message);this.disabled=false}};}
+function pDelete(t){
+  pDlg('<h3>ลบลูกค้า: '+esc(t.name)+'</h3><p>องค์กรนี้จะหยุดให้บริการและถูกซ่อนจากรายการ ข้อมูลในชีตยังอยู่และกู้คืนได้ พิมพ์รหัสองค์กร <b>'+esc(t.tenantId)+'</b> เพื่อยืนยัน</p><input id="pCf" placeholder="'+esc(t.tenantId)+'" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn danger" id="pOk" disabled>ลบ</button><button class="btn sec" id="pNo">ยกเลิก</button></div>');
+  pEl('pNo').onclick=pClose;pEl('pCf').oninput=function(){pEl('pOk').disabled=this.value.trim().toLowerCase()!==t.tenantId};
+  pEl('pOk').onclick=async function(){this.disabled=true;try{await call('paSetStatus',{tenantId:t.tenantId,status:'deleted',confirm:pEl('pCf').value.trim()});pClose();toast('ลบ (ซ่อน) แล้ว');go('platform')}catch(x){toast(x.message);this.disabled=false}};}
+
 var _go=window.go;
 function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;
   m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button><button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button><button type="button" data-t="msgs"'+(active==='msgs'?' class="on"':'')+'>💬 ข้อความตอบกลับ</button></div>');
@@ -114,7 +178,7 @@ function showMsgs(){return window.call('boMessages').then(function(r){var m=docu
 function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport};if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
+  var X={brand:showBrand,perf:vPerf,report:vReport};if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings')})};
   if(!X[v])return _go(v,params);
   view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs')&&b.dataset.v==='settings'))});
