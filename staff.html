@@ -264,6 +264,7 @@ async function fbInit(){const ld=s=>new Promise((o,e)=>{const x=document.createE
 async function boot(){
   try{
     if(!window.__call&&!(await fbInit())){
+      {const tq=new URLSearchParams(location.search).get('t');if(tq){location.replace('index.html?t='+encodeURIComponent(tq));return}}
       try{await liff.init({liffId:LIFF_ID})}catch(x){throw new Error('เริ่ม LIFF ไม่สำเร็จ: '+(x.message||x))}
       if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
       idToken=liff.getIDToken()||'';let dec=null;try{dec=liff.getDecodedIDToken()}catch(_){}if(!idToken||(dec&&dec.exp*1000<Date.now()+60000)){try{liff.logout()}catch(_){}liff.login({redirectUri:location.href});return}
