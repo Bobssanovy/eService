@@ -57,7 +57,7 @@ function applyBrand(b){
 }
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
-window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
 var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.6';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function initAcct(me){
@@ -102,8 +102,12 @@ window.buildNav=function(){_nav();if(!ME)return;
   var at=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(at<0)at=nav.length;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
+  var F=window.__features||{};for(var i=nav.length-1;i>=0;i--){var k=nav[i][0];if((k==='perf'&&F.perf===false)||(k==='report'&&F.report===false)||(k==='audit'&&F.audit===false))nav.splice(i,1)}
   if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
+function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();var d=r&&r.daysLeft;if(d==null||d>14||!r.me||r.me.role!=='ADMIN')return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
+  var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px';
+  b.textContent='⚠️ บริการขององค์กรนี้จะหมดอายุ'+(d<=0?'วันนี้':'ในอีก '+d+' วัน (วันที่ '+r.expiresAt+')')+' กรุณาติดต่อผู้ดูแลระบบเพื่อต่ออายุ';m.parentNode.insertBefore(b,m)}
 /* ---- platform (Super Admin): customers / tenants ---- */
 function pEl(id){return document.getElementById(id)}
 function pDlg(html){var d=pEl('dlg');pEl('dlgBody').innerHTML='<button class="x" type="button" id="pX">×</button>'+html;try{d.showModal()}catch(e){d.setAttribute('open','')}pEl('pX').onclick=function(){pClose()}}
@@ -114,11 +118,11 @@ async function vPlatform(){
   var showDel=!!window.__pDel,r=await call('paTenants',{showDeleted:showDel}),s=r.summary,T=r.tenants,main=pEl('main');
   var chip=function(ok,t){return'<span class="pill '+(ok?'ok':'overdue')+'">'+(ok?'✓ ':'✗ ')+t+'</span>'};
   var st={active:['ok','ใช้งาน'],suspended:['overdue','ระงับ'],deleted:['paused','ลบแล้ว']};
-  main.innerHTML='<h2>🏛 แพลตฟอร์ม — ลูกค้าทั้งหมด</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'
-  +'<div class="row" style="margin:12px 0"><button class="btn" id="pAdd">＋ เพิ่มลูกค้า</button><span class="sp"></span><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="pDel" style="width:auto"'+(showDel?' checked':'')+'> แสดงที่ลบแล้ว ('+s.deleted+')</label></div>'
-  +T.map(function(t){var m=st[t.status]||['','?'],ex=t.expiresAt?('หมดอายุ '+esc(t.expiresAt)+(t.daysLeft!=null?(t.daysLeft<0?' (เลยกำหนด '+(-t.daysLeft)+' วัน)':' (อีก '+t.daysLeft+' วัน)'):'')):'ไม่กำหนดวันหมดอายุ';
+  main.innerHTML='<h2>🏛 แพลตฟอร์ม — ลูกค้าทั้งหมด</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expired||0,'หมดอายุแล้ว','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'
+  +'<div class="row" style="margin:12px 0"><button class="btn" id="pAdd">＋ เพิ่มลูกค้า</button><button class="btn sec" id="pPk" style="margin-left:6px">📦 จัดการแพ็กเกจ</button><span class="sp"></span><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="pDel" style="width:auto"'+(showDel?' checked':'')+'> แสดงที่ลบแล้ว ('+s.deleted+')</label></div>'
+  +T.map(function(t){var m=(t.expired?['overdue','หมดอายุ']:st[t.status])||['','?'],ex=t.expiresAt?('หมดอายุ '+esc(t.expiresAt)+(t.daysLeft!=null?(t.daysLeft<0?' (เลยกำหนด '+(-t.daysLeft)+' วัน)':' (อีก '+t.daysLeft+' วัน)'):'')):'ไม่กำหนดวันหมดอายุ';
     return'<div class="card" data-t="'+esc(t.tenantId)+'"><div class="row"><h3 style="margin:0">'+esc(t.name)+'</h3><span class="pill '+m[0]+'">'+m[1]+'</span>'+(t.isDefault?'<span class="pill st">ระบบหลัก</span>':'')+'<span class="sp"></span><span class="mut">รหัส: '+esc(t.tenantId)+'</span></div>'
-    +'<p class="mut" style="margin:6px 0">แพ็กเกจ: <b>'+esc(t.packageId||'-')+'</b> · '+ex+(t.expiring?' <span class="pill near">ใกล้หมดอายุ</span>':'')+'</p>'
+    +'<p class="mut" style="margin:6px 0">แพ็กเกจ: <b>'+esc(t.packageName||t.packageId||'-')+'</b>'+(t.packageKnown?'':' <span class="pill overdue">ไม่รู้จักแพ็กเกจ</span>')+' · '+ex+(t.expiring?' <span class="pill near">ใกล้หมดอายุ</span>':'')+'</p>'
     +(t.status==='deleted'?'':'<p style="margin:6px 0">เจ้าหน้าที่ <b>'+t.staff+'</b> · ผู้ใช้ทั้งหมด <b>'+t.users+'</b> · คำร้องเดือนนี้ <b>'+t.month+'</b> · ทั้งหมด <b>'+t.tickets+'</b>'+(t.statsError?' <span class="err">(อ่านชีตไม่ได้)</span>':'')+'</p>'
       +'<p style="margin:6px 0">'+chip(t.lineTokenSet,'LINE token')+' '+chip(t.loginChannelSet,'Login channel')+(t.isDefault?'':' '+chip(!!t.liffId,'LIFF'))+'</p>')
     +(t.ownerEmail?'<p class="mut" style="margin:4px 0;font-size:13px">เจ้าขององค์กร: '+esc(t.ownerEmail)+'</p>':'')+(t.note?'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(t.note)+'</p>':'')
@@ -128,15 +132,16 @@ async function vPlatform(){
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
-  pEl('pAdd').onclick=function(){pForm(null)};
+  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
     if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
 }
-function pForm(t){var e=!!t;
+async function pForm(t){var e=!!t,pk;try{pk=(await call('paPackages')).packages}catch(x){toast(x.message);return}
+  var cur=e&&pk.some(function(p){return p.packageId===t.packageId})?t.packageId:'standard';
   pDlg('<h3>'+(e?'แก้ไขลูกค้า: '+esc(t.name):'เพิ่มลูกค้าใหม่')+'</h3><form id="pF"><label>ชื่อองค์กร</label><input name="name" required maxlength="120" value="'+esc(e?t.name:'')+'" placeholder="เช่น เทศบาลตำบลตัวอย่าง">'
   +'<label style="margin-top:8px">รหัสองค์กร (a-z 0-9 - _ ใช้ในลิงก์ เปลี่ยนไม่ได้ภายหลัง)</label><input name="tenantId" required maxlength="24" pattern="[a-z0-9][a-z0-9_\\-]{1,23}" value="'+esc(e?t.tenantId:'')+'"'+(e?' disabled':'')+' placeholder="เช่น tasao">'
-  +'<label style="margin-top:8px">แพ็กเกจ</label><input name="packageId" maxlength="30" value="'+esc(e?t.packageId:'standard')+'" placeholder="basic / standard / pro">'
+  +'<label style="margin-top:8px">แพ็กเกจ</label><select name="packageId">'+pk.map(function(p){return'<option value="'+esc(p.packageId)+'"'+(p.packageId===cur?' selected':'')+'>'+esc(p.name)+' ('+esc(p.packageId)+')</option>'}).join('')+'</select>'
   +'<label style="margin-top:8px">วันหมดอายุ (ว่าง = ไม่กำหนด)</label><input type="date" name="expiresAt" value="'+esc(e?t.expiresAt:'')+'">'
   +'<label style="margin-top:8px">อีเมลเจ้าขององค์กร (Google ที่ยืนยันแล้ว เข้าระบบครั้งแรกจะได้สิทธิ์ผู้ดูแล)</label><input type="email" name="ownerEmail" maxlength="120" value="'+esc(e?t.ownerEmail:'')+'">'
   +'<label style="margin-top:8px">หมายเหตุ</label><input name="note" maxlength="300" value="'+esc(e?t.note:'')+'">'
@@ -145,6 +150,18 @@ function pForm(t){var e=!!t;
   pEl('pF').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,b=pEl('pSave'),o={};['name','packageId','expiresAt','ownerEmail','note'].forEach(function(k){o[k]=f.elements[k].value.trim()});o.tenantId=e?t.tenantId:f.elements.tenantId.value.trim().toLowerCase();
     b.disabled=true;b.textContent=e?'กำลังบันทึก…':'กำลังสร้าง…';try{var r=await call('paSaveTenant',o);pClose();toast(r.created?'สร้างลูกค้าแล้ว ต่อไปตั้งค่า LINE ของลูกค้า':'บันทึกแล้ว');go('platform')}catch(x){toast(x.message);b.disabled=false;b.textContent=e?'บันทึก':'สร้างลูกค้า'}};
 }
+async function pPkgs(){var r;try{r=await call('paPackages')}catch(x){toast(x.message);return}
+  var fs=r.features;
+  var blk=function(p,isNew){return'<div class="card" data-p="'+esc(p.packageId)+'" style="margin:8px 0"><div class="row"><b>'+(isNew?'แพ็กเกจใหม่':esc(p.name)+' <span class="mut">('+esc(p.packageId)+')</span>')+'</b><span class="sp"></span>'+(isNew?'':'<span class="mut">ใช้อยู่ '+p.used+' ราย</span>')+'</div>'
+    +(isNew?'<label>รหัส (a-z 0-9 - _)</label><input data-f="id" maxlength="20" placeholder="เช่น gold">':'')+'<label style="margin-top:6px">ชื่อแพ็กเกจ</label><input data-f="name" maxlength="60" value="'+esc(isNew?'':p.name)+'">'
+    +'<div style="margin:8px 0">'+fs.map(function(f){return'<label style="display:flex;gap:6px;align-items:center;font-weight:500;margin:2px 0"><input type="checkbox" data-ft="'+f.key+'" style="width:auto"'+(p.features.indexOf(f.key)>=0?' checked':'')+'> '+esc(f.label)+'</label>'}).join('')+'</div>'
+    +'<div class="row"><button class="btn sm" type="button" data-s="1">บันทึก</button>'+(isNew?'':'<button class="btn sm sec" type="button" data-d="1">'+(p.builtin?'คืนค่ามาตรฐาน':'ลบ')+'</button>')+'</div></div>'};
+  pDlg('<h3>📦 จัดการแพ็กเกจ</h3><p class="mut" style="margin-top:0">ติ๊กฟีเจอร์ที่แต่ละแพ็กเกจเปิดให้ใช้ มีผลกับทุกองค์กรที่ใช้แพ็กเกจนั้นทันที ส่วนพื้นฐาน (คำร้อง ผู้ใช้ กอง ตั้งค่า SLA) เปิดให้ทุกแพ็กเกจ</p>'+r.packages.map(function(p){return blk(p,false)}).join('')+blk({packageId:'',name:'',features:[],used:0},true)+'<div class="row" style="margin-top:12px"><button class="btn sec" type="button" id="pPc">ปิด</button></div>');
+  pEl('pPc').onclick=function(){pClose();go('platform')};
+  pEl('dlg').querySelectorAll('[data-p]').forEach(function(c){
+    c.querySelector('[data-s]').onclick=async function(){var id=c.dataset.p||c.querySelector('[data-f=id]').value.trim().toLowerCase(),ft=[].map.call(c.querySelectorAll('[data-ft]:checked'),function(i){return i.dataset.ft});
+      try{await call('paSavePackage',{packageId:id,name:c.querySelector('[data-f=name]').value.trim(),features:ft});toast('บันทึกแพ็กเกจแล้ว');pPkgs()}catch(x){toast(x.message)}};
+    var d=c.querySelector('[data-d]');if(d)d.onclick=async function(){try{await call('paDeletePackage',{packageId:c.dataset.p});toast('ดำเนินการแล้ว');pPkgs()}catch(x){toast(x.message)}}})}
 function pLine(t){
   pDlg('<h3>ตั้งค่า LINE: '+esc(t.name)+'</h3><p class="mut" style="margin-top:0">กรอกเฉพาะช่องที่ต้องการตั้งหรือเปลี่ยน ช่องที่เว้นว่างจะไม่ถูกแก้ ค่าที่บันทึกแล้วจะไม่ถูกแสดงกลับ</p>'
   +'<form id="pL" autocomplete="off"><label>Channel access token (Messaging API) '+(t.lineTokenSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="lineToken" type="password" autocomplete="new-password" placeholder="ยาวประมาณ 170 ตัวอักษร">'
@@ -168,7 +185,7 @@ function pDelete(t){
 
 var _go=window.go;
 function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;
-  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button><button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button><button type="button" data-t="msgs"'+(active==='msgs'?' class="on"':'')+'>💬 ข้อความตอบกลับ</button></div>');
+  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button>'+((window.__features||{}).branding===false?'':'<button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button>')+((window.__features||{}).msgs===false?'':'<button type="button" data-t="msgs"'+(active==='msgs'?' class="on"':'')+'>💬 ข้อความตอบกลับ</button>')+'</div>');
   document.getElementById('tabs').onclick=function(e){var b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.t)}}
 function showMsgs(){return window.call('boMessages').then(function(r){var m=document.getElementById('main');
   m.innerHTML='<div class="card"><h3>💬 ข้อความตอบกลับของบอท LINE</h3><p class="mut">แก้ไขข้อความที่บอทตอบอัตโนมัติ มีผลทันทีหลังบันทึก กด “คืนค่าเดิม” เพื่อใช้ข้อความมาตรฐาน ตัวแปรที่ใช้ได้: {municipality} = ชื่อเทศบาล (ตั้งที่ ธีม / โลโก้)</p>'+r.items.map(function(x){return '<label style="margin-top:14px;display:block"><b>'+esc(x.label)+'</b></label><textarea data-k="'+esc(x.key)+'" rows="4" style="width:100%">'+esc(x.text)+'</textarea><button type="button" class="btn ghost" data-r="'+esc(x.key)+'" style="margin-top:4px">คืนค่าเดิม</button>'}).join('')+'<div style="margin-top:16px"><button class="btn" id="msgSave" type="button">บันทึก</button></div></div>';
