@@ -204,6 +204,16 @@ window.go=function(v,params){
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
 
+/* ---- my profile: photo link + personal slogan (3.4-e) ---- */
+function profDlg(){
+  pDlg('<h3>รูปและสโลแกนของฉัน</h3><form id="pff"><div style="display:flex;justify-content:center;margin:6px 0">'+avatar({id:ME.id,photo:ME.photoUrl||''},96)+'</div>'
+   +'<label>สโลแกนประจำตัว (ไม่เกิน 80 ตัวอักษร)</label><input name="slogan" maxlength="80" value="'+esc(ME.slogan||'')+'" placeholder="เช่น ทำวันนี้ให้ดีที่สุด">'
+   +'<label>ลิงก์รูปใบหน้า (https://… ไม่บังคับ)</label><input name="photoUrl" value="'+esc(ME.photoUrl||'')+'" placeholder="เว้นว่าง = ใช้ภาพการ์ตูนที่ระบบสร้างให้">'
+   +'<p class="mut" style="font-size:12.5px">รูปจริงจะแสดงให้ผู้ที่เปิดหน้าผลงานเห็น ควรใช้รูปที่เจ้าตัวยินยอมเท่านั้น</p>'
+   +'<div class="row" style="margin-top:12px"><button class="btn" type="submit">บันทึก</button><button class="btn sec" type="button" id="pfC">ยกเลิก</button></div></form>');
+  pEl('pfC').onclick=pClose;
+  pEl('pff').onsubmit=async function(e){e.preventDefault();var f=e.target;try{var r=await call('boSetProfile',{slogan:f.slogan.value,photoUrl:f.photoUrl.value});ME.slogan=r.slogan;ME.photoUrl=r.photoUrl;toast('บันทึกแล้ว');pClose();go('perf')}catch(x){toast(x.message)}};
+}
 /* ---- delegations + owner (3.3-d) ---- */
 var PERM_L={close:'ปิดงาน/อนุมัติ',assign:'มอบหมายงาน'};
 function permTxt(a){return(a||[]).map(function(x){return PERM_L[x]||x}).join(', ')}
@@ -323,20 +333,43 @@ async function vBrand(){
 
 /* ---- ผลงาน / ความพึงพอใจ ---- */
 var pf={from:'',to:'',department:''};
+/* ---- staff faces (3.4-e): real photo link if set, otherwise a generated cartoon avatar ---- */
+function avHash(t){var h=2166136261;t=String(t||'');for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function avSvg(id,size){var h=avHash(id),pick=function(a,k){return a[(h>>>(k*3))%a.length]};
+  var skin=pick(['#F5D0B0','#EBB78C','#D9A070','#C48A5E','#F8DDC4'],0),hair=pick(['#2B1B12','#3E2A1C','#1B1B1F','#5A3A22','#6B6B70','#8A4B2A'],1),bg=pick(['#DCEBFF','#E3F4E6','#FFF0D6','#F6E1F0','#E0F2F1','#FDE4E1'],2),shirt=pick(['#176B43','#1E3A8A','#6D28D9','#B45309','#0F766E','#9D174D'],3),style=(h>>>12)%4,mouth=(h>>>14)%3;
+  var hairBack=style===1?'<path d="M26 52c-2-26 10-34 24-34s26 8 24 34c0 8-3 14-6 17V50H32v19c-3-3-6-9-6-17z" fill="'+hair+'"/>':'';
+  var hairTop=style===0?'<path d="M28 44c0-14 9-22 22-22s22 8 22 22c-6-8-14-11-22-11s-16 3-22 11z" fill="'+hair+'"/>':style===1?'<path d="M28 46c2-14 10-22 22-22s20 8 22 22c-8-5-14-10-22-10s-14 5-22 10z" fill="'+hair+'"/>':style===2?'<path d="M30 42c1-12 9-18 20-18s19 6 20 18c-6-4-12-6-20-6s-14 2-20 6z" fill="'+hair+'"/><circle cx="50" cy="20" r="8" fill="'+hair+'"/>':'<path d="M30 40c2-11 10-16 20-16s18 5 20 16c-5-3-12-3-20-3s-15 0-20 3z" fill="'+hair+'"/>';
+  var m=mouth===0?'<path d="M42 66q8 7 16 0" stroke="#7a3b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>':mouth===1?'<path d="M43 66q7 5 14 0" stroke="#7a3b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<path d="M41 65q9 10 18 0z" fill="#fff" stroke="#7a3b2e" stroke-width="2"/>';
+  return'<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" style="display:block"><rect width="100" height="100" fill="'+bg+'"/>'+hairBack+'<path d="M14 100c2-18 16-26 36-26s34 8 36 26z" fill="'+shirt+'"/><rect x="44" y="64" width="12" height="14" rx="5" fill="'+skin+'"/><ellipse cx="50" cy="50" rx="21" ry="24" fill="'+skin+'"/>'+hairTop+'<circle cx="42" cy="52" r="2.6" fill="#2b1b12"/><circle cx="58" cy="52" r="2.6" fill="#2b1b12"/>'+m+'<circle cx="37" cy="60" r="3.4" fill="#f4a8a0" opacity=".45"/><circle cx="63" cy="60" r="3.4" fill="#f4a8a0" opacity=".45"/></svg>'}
+function avatar(p,size,ring){var inner=p.photo?'<img src="'+esc(p.photo)+'" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.outerHTML=window.__avSvg(\''+esc(p.id)+'\','+size+')">':avSvg(p.id,size);
+  return'<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;overflow:hidden;flex:none;'+(ring?'box-shadow:0 0 0 4px '+ring+',0 6px 16px rgba(0,0,0,.18)':'box-shadow:0 0 0 1px #d6dfd8')+'">'+inner+'</div>'}
+window.__avSvg=function(id,size){return avSvg(id,size)};
+function podium(list){
+  var top=list.filter(function(p){return !p.lowData||p.total>0}).slice(0,3);if(top.length<2)return'';
+  var cfg=[{sz:132,ring:'#F59E0B',medal:'🥇',lab:'อันดับ 1',pad:0},{sz:100,ring:'#94A3B8',medal:'🥈',lab:'อันดับ 2',pad:26},{sz:100,ring:'#C2763A',medal:'🥉',lab:'อันดับ 3',pad:26}];
+  var order=top.length>=3?[1,0,2]:[1,0];
+  return'<div class="card" style="margin-top:12px"><h3>🏆 เจ้าหน้าที่ยอดเยี่ยม Top '+top.length+'</h3><div style="display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,3vw,36px);flex-wrap:wrap">'+order.map(function(i){var p=top[i],c=cfg[i];if(!p)return'';
+    return'<div style="text-align:center;width:'+(c.sz+60)+'px;padding-top:'+c.pad+'px"><div style="position:relative;display:inline-block">'+avatar(p,c.sz,c.ring)+'<span style="position:absolute;right:-6px;bottom:-4px;font-size:'+(i===0?34:26)+'px;line-height:1">'+c.medal+'</span></div>'
+    +'<div style="font-weight:800;font-size:'+(i===0?18:15.5)+'px;margin-top:10px">'+esc(p.name)+'</div><div class="mut" style="font-size:12.5px">'+esc(p.department)+'</div>'
+    +'<div style="font-size:'+(i===0?20:17)+'px;margin-top:2px">'+(p.avgScore==null?'<span class="mut" style="font-size:12.5px">ยังไม่มีผู้ประเมิน</span>':stars(p.avgScore))+'</div>'
+    +'<div style="margin-top:6px;font-size:13.5px;font-style:italic;color:#4b5d52;min-height:20px">'+(p.slogan?'“'+esc(p.slogan)+'”':'')+'</div>'
+    +'<span style="display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;color:#fff;font-weight:700;background:'+scoreCls(p.score)+'">'+p.score+' คะแนน</span></div>'}).join('')+'</div></div>'}
 function scoreCls(n){return n>=80?'#16A34A':n>=60?'#F59E0B':'#DC2626'}
 function stars(n){if(n==null)return'-';var f=Math.round(n);return'<span style="color:#F59E0B">'+'★'.repeat(f)+'</span><span style="color:#d6dfd8">'+'★'.repeat(5-f)+'</span> '+n}
 async function vPerf(){
   var r=await call('boPerf',pf),sa=r.satisfaction,big=ME.role==='ADMIN'||ME.role==='EXEC',max=Math.max(1,Math.max.apply(null,sa.dist));
   var dist=sa.dist.map(function(n,i){return'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px"><span style="width:54px">'+(i+1)+' ดาว</span><div style="flex:1;height:12px;background:#eef3ef;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:'+n/max*100+'%;background:#F59E0B"></i></div><b style="width:30px;text-align:right">'+n+'</b></div>'}).reverse().join('');
-  var rows=r.staff.map(function(p,i){return'<tr><td>'+(i+1)+'</td><td><b>'+esc(p.name)+'</b><div class="mut" style="font-size:12px">'+esc(p.department)+(p.lowData?' · ข้อมูลน้อย':'')+'</div></td><td class="right">'+p.total+'</td><td class="right">'+p.completed+'</td><td class="right">'+p.open+'</td><td class="right '+(p.overdue?'err':'')+'">'+p.overdue+'</td><td class="right">'+(p.slaRate==null?'-':p.slaRate+'%')+'</td><td class="right">'+p.avgHours+'</td><td class="right">'+(p.avgScore==null?'-':p.avgScore+' ('+p.ratings+')')+'</td><td class="right"><b style="display:inline-block;min-width:42px;padding:3px 8px;border-radius:99px;color:#fff;background:'+scoreCls(p.score)+'">'+p.score+'</b></td></tr>'}).join('')||'<tr><td colspan="10" class="mut">ยังไม่มีงานที่มอบหมายให้เจ้าหน้าที่ในช่วงนี้</td></tr>';
+  var rows=r.staff.map(function(p,i){return'<tr><td>'+(i+1)+'</td><td><div style="display:flex;align-items:center;gap:10px">'+avatar(p,36)+'<div><b>'+esc(p.name)+'</b><div class="mut" style="font-size:12px">'+esc(p.department)+(p.lowData?' · ข้อมูลน้อย':'')+'</div>'+(p.slogan?'<div style="font-size:12px;font-style:italic;color:#4b5d52">“'+esc(p.slogan)+'”</div>':'')+'</div></div></td><td class="right">'+p.total+'</td><td class="right">'+p.completed+'</td><td class="right">'+p.open+'</td><td class="right '+(p.overdue?'err':'')+'">'+p.overdue+'</td><td class="right">'+(p.slaRate==null?'-':p.slaRate+'%')+'</td><td class="right">'+p.avgHours+'</td><td class="right">'+(p.avgScore==null?'-':p.avgScore+' ('+p.ratings+')')+'</td><td class="right"><b style="display:inline-block;min-width:42px;padding:3px 8px;border-radius:99px;color:#fff;background:'+scoreCls(p.score)+'">'+p.score+'</b></td></tr>'}).join('')||'<tr><td colspan="10" class="mut">ยังไม่มีงานที่มอบหมายให้เจ้าหน้าที่ในช่วงนี้</td></tr>';
   document.getElementById('main').innerHTML='<h2>⭐ ผลงาน/ความพึงพอใจ <small class="mut" style="font-size:13px">ขอบเขต: '+esc(r.scope)+'</small></h2>'+
   '<form class="filters card" id="pform"><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="'+pf.from+'"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="'+pf.to+'"></div>'+(big?'<div><label>กอง/หน่วยงาน</label><select name="department">'+deptOpts(pf.department,'ทั้งหมด')+'</select></div>':'')+'<div class="row wide"><button class="btn">กรอง</button><button type="button" class="btn sec" id="preset">ล้าง</button></div></form>'+
   '<div class="panel"><div class="card"><h3>ความพึงพอใจของประชาชน</h3><div style="text-align:center;margin-bottom:6px"><b style="font-size:34px">'+(sa.avg==null?'-':sa.avg)+'</b><span class="mut"> / 5</span><div style="font-size:20px">'+stars(sa.avg)+'</div><div class="mut" style="font-size:12.5px">ตอบแล้ว '+sa.count+' จากงานที่เสร็จ '+sa.completed+' เรื่อง ('+sa.rate+'%)</div></div>'+dist+'</div>'+
   (big?'<div class="card"><h3>คะแนนเฉลี่ยรายกอง</h3>'+(r.byDept.map(function(d){return'<div style="display:flex;gap:8px;margin:8px 0;font-size:13.5px"><span>'+esc(d.department)+'</span><span style="margin-left:auto">'+(d.avg==null?'<span class="mut">ยังไม่มีผู้ประเมิน</span>':stars(d.avg)+' <span class="mut">('+d.count+')</span>')+'</span></div>'}).join('')||'<p class="mut">ยังไม่มีข้อมูล</p>')+'</div>':'')+'</div>'+
-  '<div class="card" style="margin-top:12px"><h3>คะแนนผลงานเจ้าหน้าที่</h3><div class="tw"><table><tr><th>#</th><th>เจ้าหน้าที่</th><th class="right">รับงาน</th><th class="right">เสร็จ</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th><th class="right">ความพึงพอใจ</th><th class="right">คะแนน</th></tr>'+rows+'</table></div></div>'+
+  (ME.role==='STAFF'?'':podium(r.staff))+
+  '<div class="card" style="margin-top:12px"><h3>คะแนนผลงานเจ้าหน้าที่</h3><div class="row" style="margin:4px 0 8px"><button class="btn sm sec" id="myProf" type="button">✏️ แก้รูป/สโลแกนของฉัน</button></div><div class="tw"><table><tr><th>#</th><th>เจ้าหน้าที่</th><th class="right">รับงาน</th><th class="right">เสร็จ</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th><th class="right">ความพึงพอใจ</th><th class="right">คะแนน</th></tr>'+rows+'</table></div></div>'+
   '<p class="note">คะแนนรวม 0–100 = ถ่วงน้ำหนัก: ปิดงานได้ 30% · ตรง SLA 30% · ความพึงพอใจ 25% · ไม่มีงานเกินกำหนด 15% (ส่วนที่ยังไม่มีข้อมูลจะถูกตัดออกแล้วคิดสัดส่วนใหม่) ใช้เป็นข้อมูลประกอบการพิจารณา ไม่ควรใช้ตัดสินเพียงลำพัง โดยเฉพาะผู้ที่มีข้อมูลน้อย</p>';
   document.getElementById('pform').onsubmit=function(e){e.preventDefault();pf=Object.fromEntries(new FormData(e.target));vPerf().catch(function(x){toast(x.message)})};
   document.getElementById('preset').onclick=function(){pf={from:'',to:'',department:''};vPerf()};
+  document.getElementById('myProf').onclick=profDlg;
 }
 
 /* ---- รายงาน ---- */
