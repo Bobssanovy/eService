@@ -57,20 +57,21 @@ function applyBrand(b){
 }
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
-window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
 var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='2.6';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
+function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
   var h=document.querySelector('header');if(!h||document.getElementById('acct'))return;
   var el=document.createElement('div');el.id='acct';
   var ini=esc((me.name||'?').trim().charAt(0));
-  el.innerHTML='<button id="fsBtn" type="button" title="เต็มหน้าจอ (สำหรับนำเสนอ)">⛶</button><button id="acctBtn" type="button"><span class="av" id="avTop">'+ini+'</span><span class="rl">'+esc(ROLE[me.role]||me.role)+'</span></button><div id="acctMenu" hidden></div>';
+  el.innerHTML='<button id="fsBtn" type="button" title="เต็มหน้าจอ (สำหรับนำเสนอ)">⛶</button><button id="acctBtn" type="button"><span class="av" id="avTop">'+avIn(me)+'</span><span class="rl">'+esc(me.roleName||ROLE[me.role]||me.role)+'</span></button><div id="acctMenu" hidden></div>';
   h.appendChild(el);
   var menu=document.getElementById('acctMenu');
-  function pic(){return window.__pic||''}
-  function fill(){menu.innerHTML='<div class="who"><span class="av" id="avMenu">'+ini+'</span><div><b>'+esc(me.name)+'</b><div class="mut" style="font-size:13px">'+esc(ROLE[me.role]||me.role)+(me.department?' · '+esc(me.department):'')+'</div><span class="ok">✓ ลงทะเบียนแล้ว</span></div></div>'+
+  function pic(){return me.photoUrl||window.__pic||''}
+  function fill(){menu.innerHTML='<div class="who"><span class="av" id="avMenu">'+ini+'</span><div><b>'+esc(me.name)+'</b><div class="mut" style="font-size:13px">'+esc(me.roleName||ROLE[me.role]||me.role)+(me.department?' · '+esc(me.department):'')+'</div><span class="ok">✓ ลงทะเบียนแล้ว</span></div></div>'+
     '<button class="mi" type="button" id="miReg">📝 แก้ไขข้อมูลของฉัน</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
-    if(pic()){var im='<img alt="" src="'+pic()+'">';document.getElementById('avMenu').innerHTML=im}
+    if(pic()){document.getElementById('avMenu').innerHTML=avIn(me)}
     document.getElementById('miReg').onclick=function(){openUrl('https://line.me/R/oaMessage/'+encodeURIComponent(REG_OA)+'/?'+encodeURIComponent('ลงทะเบียน'))};
     document.getElementById('miOut').onclick=logout}
   document.getElementById('fsBtn').onclick=toggleFs;
@@ -102,6 +103,7 @@ window.buildNav=function(){_nav();if(!ME)return;
   var at=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(at<0)at=nav.length;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
+  nav=nav.filter(function(x){return x[0]!=='depts'});
   var F=window.__features||{};for(var i=nav.length-1;i>=0;i--){var k=nav[i][0];if((k==='perf'&&F.perf===false)||(k==='report'&&F.report===false)||(k==='audit'&&F.audit===false))nav.splice(i,1)}
   if(ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0)){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
   if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
@@ -185,8 +187,9 @@ function pDelete(t){
   pEl('pOk').onclick=async function(){this.disabled=true;try{await call('paSetStatus',{tenantId:t.tenantId,status:'deleted',confirm:pEl('pCf').value.trim()});pClose();toast('ลบ (ซ่อน) แล้ว');go('platform')}catch(x){toast(x.message);this.disabled=false}};}
 
 var _go=window.go;
-function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;
-  m.insertAdjacentHTML('afterbegin','<div id="tabs"><button type="button" data-t="settings"'+(active==='settings'?' class="on"':'')+'>⏱ SLA / วันหยุด</button>'+((window.__features||{}).branding===false?'':'<button type="button" data-t="brand"'+(active==='brand'?' class="on"':'')+'>🎨 ธีม / โลโก้</button>')+((window.__features||{}).msgs===false?'':'<button type="button" data-t="msgs"'+(active==='msgs'?' class="on"':'')+'>💬 ข้อความตอบกลับ</button>')+'</div>');
+function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;var F=window.__features||{};
+  var T=[['settings','⏱ SLA / วันหยุด'],['depts','🏢 กอง/หน่วยงาน'],['roles','🎭 บทบาท']];if(F.branding!==false)T.push(['brand','🎨 ธีม / โลโก้']);if(F.msgs!==false)T.push(['msgs','💬 ข้อความตอบกลับ']);
+  m.insertAdjacentHTML('afterbegin','<div id="tabs">'+T.map(function(t){return'<button type="button" data-t="'+t[0]+'"'+(active===t[0]?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div>');
   document.getElementById('tabs').onclick=function(e){var b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.t)}}
 function showMsgs(){return window.call('boMessages').then(function(r){var m=document.getElementById('main');
   m.innerHTML='<div class="card"><h3>💬 ข้อความตอบกลับของบอท LINE</h3><p class="mut">แก้ไขข้อความที่บอทตอบอัตโนมัติ มีผลทันทีหลังบันทึก กด “คืนค่าเดิม” เพื่อใช้ข้อความมาตรฐาน ตัวแปรที่ใช้ได้: {municipality} = ชื่อเทศบาล (ตั้งที่ ธีม / โลโก้)</p>'+r.items.map(function(x){return '<label style="margin-top:14px;display:block"><b>'+esc(x.label)+'</b></label><textarea data-k="'+esc(x.key)+'" rows="4" style="width:100%">'+esc(x.text)+'</textarea><button type="button" class="btn ghost" data-r="'+esc(x.key)+'" style="margin-top:4px">คืนค่าเดิม</button>'}).join('')+'<div style="margin-top:16px"><button class="btn" id="msgSave" type="button">บันทึก</button></div></div>';
@@ -196,10 +199,10 @@ function showMsgs(){return window.call('boMessages').then(function(r){var m=docu
 function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
+  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(ME&&ME.role==='ADMIN'){X.depts=showDepts;X.roles=vRoles}if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings');if((window.__features||{}).escalation===false){var m=document.getElementById('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="card" style="border-left:4px solid #e08a00">แพ็กเกจขององค์กรนี้ไม่รวม SLA / การแจ้งเตือนเลยกำหนด (Escalation) จึงบันทึกค่า SLA และวันหยุดไม่ได้ กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็น Premium ขึ้นไป</div>')}})};
   if(!X[v])return _go(v,params);
-  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs')&&b.dataset.v==='settings'))});
+  view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs'||v==='depts'||v==='roles')&&b.dataset.v==='settings'))});
   document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
@@ -239,10 +242,56 @@ function dgForm(r){
   pEl('dgf').onsubmit=async function(e){e.preventDefault();var f=e.target,bt=e.submitter,perms=[];if(f.close.checked)perms.push('close');if(f.assign.checked)perms.push('assign');
     try{await call('boSaveDelegation',{delegateId:f.delegateId.value,ticketId:f.ticketId.value,perms:perms,until:f.until.value});toast('บันทึกแล้ว');pClose();go('deleg')}catch(x){toast(x.message)}};
 }
-var _vUsers=window.vUsers;
-if(typeof _vUsers==='function')window.vUsers=async function(){
+/* ---- 3.6-g: departments + roles under Settings, richer user editing ---- */
+var LEVELS={ADMIN:'ผู้ดูแลระบบ — จัดการได้ทุกอย่างในองค์กร (ดู Audit Log ได้)',EXEC:'ผู้บริหาร — ดูภาพรวมและรายงาน (เบอร์โทร/เลขบัตรถูกอำพราง)',HEAD:'หัวหน้ากอง — อนุมัติและมอบหมายงานในกองของตน',STAFF:'เจ้าหน้าที่ — ทำงานที่ได้รับมอบหมาย',USER:'ประชาชน — ไม่เข้าหลังบ้าน'};
+var LVN={ADMIN:'ผู้ดูแลระบบ',EXEC:'ผู้บริหาร',HEAD:'หัวหน้ากอง',STAFF:'เจ้าหน้าที่',USER:'ประชาชน'};
+async function showDepts(){await vDepts();addTabs('depts')}
+async function vRoles(){
+  var r=await call('boRoles'),m=pEl('main');
+  m.innerHTML='<h2>บทบาท</h2><p class="note">ตั้งชื่อบทบาทให้ตรงกับองค์กร เช่น “นายช่างอาวุโส” แล้วเลือกระดับสิทธิ์ที่ใช้จริง (สิทธิ์การทำงานของระบบมี 4 ระดับ) จากนั้นไปกำหนดบทบาทให้ผู้ใช้ที่เมนู ผู้ใช้/บุคลากร บทบาทมาตรฐานเปลี่ยนชื่อได้แต่ปิดหรือเปลี่ยนระดับสิทธิ์ไม่ได้</p>'
+  +'<form class="card row" id="rf"><input name="name" placeholder="ชื่อบทบาทใหม่" maxlength="40" style="flex:1;min-width:200px" required><select name="base" required><option value="">ระดับสิทธิ์…</option>'+['STAFF','HEAD','EXEC','ADMIN'].map(function(k){return'<option value="'+k+'">'+esc(LEVELS[k])+'</option>'}).join('')+'</select><button class="btn">เพิ่ม</button></form>'
+  +'<div class="card tw"><table><tr><th>ชื่อบทบาท</th><th>ระดับสิทธิ์</th><th>ผู้ใช้</th><th>สถานะ</th><th></th></tr>'+r.roles.filter(function(x){return x.id!=='USER'}).map(function(x){
+    return'<tr><td>'+esc(x.name)+(x.builtin?' <span class="pill st">มาตรฐาน</span>':'')+'</td><td>'+esc(LVN[x.base])+'</td><td>'+x.users+'</td><td>'+(x.active?'<span class="pill ok">ใช้งาน</span>':'<span class="pill overdue">ปิด</span>')+'</td><td><button class="btn sm sec" data-r="'+esc(x.id)+'">แก้ไข</button></td></tr>'}).join('')+'</table></div>';
+  pEl('rf').onsubmit=async function(e){e.preventDefault();var f=e.target;try{await call('boSaveRole',{name:f.name.value,base:f.base.value});toast('เพิ่มบทบาทแล้ว');go('roles')}catch(x){toast(x.message)}};
+  m.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){roleDlg(r.roles.filter(function(x){return x.id===b.dataset.r})[0])}});
+  addTabs('roles');
+}
+function roleDlg(x){
+  pDlg('<h3>แก้ไขบทบาท</h3><form id="rdf"><label>ชื่อบทบาท</label><input name="name" maxlength="40" value="'+esc(x.name)+'" required>'
+   +(x.builtin?'<p class="mut" style="font-size:13px">ระดับสิทธิ์: '+esc(LEVELS[x.base])+'<br>ชื่อมาตรฐาน: '+esc(x.defaultName)+'</p>'
+    :'<label>ระดับสิทธิ์</label><select name="base"'+(x.users?' disabled':'')+'>'+['STAFF','HEAD','EXEC','ADMIN'].map(function(k){return'<option value="'+k+'"'+(k===x.base?' selected':'')+'>'+esc(LEVELS[k])+'</option>'}).join('')+'</select>'+(x.users?'<p class="mut" style="font-size:12.5px">เปลี่ยนระดับสิทธิ์ไม่ได้ขณะที่ยังมีผู้ใช้ '+x.users+' คนอยู่ในบทบาทนี้</p>':'')
+     +'<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" name="active" style="width:auto"'+(x.active?' checked':'')+'> เปิดใช้งานบทบาท (ปิดแล้วเลือกให้ผู้ใช้ใหม่ไม่ได้)</label>')
+   +'<div class="row" style="margin-top:12px"><button class="btn" type="submit">บันทึก</button>'+(x.builtin&&x.name!==x.defaultName?'<button class="btn sec" type="button" id="rdR">คืนชื่อมาตรฐาน</button>':'')+'<button class="btn sec" type="button" id="rdC">ยกเลิก</button></div></form>');
+  pEl('rdC').onclick=pClose;var rr=pEl('rdR');if(rr)rr.onclick=function(){pEl('rdf').name.value=x.defaultName};
+  pEl('rdf').onsubmit=async function(e){e.preventDefault();var f=e.target,p={id:x.id,name:f.name.value};if(!x.builtin){p.active=f.active.checked;if(!x.users)p.base=f.base.value}
+    try{await call('boSaveRole',p);toast('บันทึกแล้ว');pClose();go('roles')}catch(z){toast(z.message)}};
+}
+async function vUsers2(){
+  var r=await call('boUsers',uq);window.__uRes=r;var adm=canAdmin(),main=pEl('main');
+  var ro=function(sel,all){return(all?'<option value="">ทั้งหมด</option>':'')+r.roles.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')};
+  main.innerHTML='<h2>'+(adm?'ผู้ใช้และบุคลากร':'เจ้าหน้าที่ในกอง '+esc(ME.department))+'</h2>'+(adm?'<p class="note">ผู้ที่ลงทะเบียนแล้วจะปรากฏที่นี่ — กดแก้ไขเพื่อกำหนดบทบาท กอง/หน่วยงาน และตำแหน่ง (เพิ่มบทบาทและกองได้ที่ ตั้งค่า) ระงับบัญชีได้โดยปิดสถานะใช้งาน</p>':'')
+  +'<form class="filters card" id="uform"><div class="wide"><label>ค้นหาชื่อ/โทรศัพท์</label><input name="q" value="'+esc(uq.q)+'"></div><div><label>บทบาท</label><select name="role">'+ro(uq.role,true)+'</select></div><div class="row"><button class="btn" style="margin-top:18px">ค้นหา</button></div></form>'
+  +'<div class="card tw"><table><tr><th>ชื่อ</th><th>บทบาท</th><th>กอง</th><th>ตำแหน่ง</th><th>สถานะ</th>'+(adm?'<th></th>':'')+'</tr>'+(r.users.map(function(u){
+    return'<tr><td><div style="display:flex;gap:8px;align-items:center"><span style="width:34px;height:34px;flex:none;display:inline-block">'+avatar({id:u.id,photo:u.photo},34)+'</span><div>'+esc(u.name)+'<br><small class="mut">'+esc(u.phone||'')+'</small></div></div></td><td>'+esc(u.roleName||ROLE[u.role]||u.role)+'</td><td>'+esc(u.department||'-')+'</td><td>'+esc(u.position||'-')+'</td><td>'+(u.active?'<span class="pill ok">ใช้งาน</span>':'<span class="pill overdue">ระงับ</span>')+'</td>'+(adm?'<td><button class="btn sm sec" data-u="'+esc(u.id)+'">แก้ไข</button></td>':'')+'</tr>'}).join('')||'<tr><td colspan="6" class="mut">ไม่พบผู้ใช้</td></tr>')+'</table></div>';
+  pEl('uform').onsubmit=function(e){e.preventDefault();uq=Object.fromEntries(new FormData(e.target));go('users')};
+  main.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){userDlg2(r.users.filter(function(u){return u.id===b.dataset.u})[0],r)}});
+}
+function userDlg2(u,r){
+  var depts=r.departments.slice();if(u.department&&depts.indexOf(u.department)<0)depts.push(u.department);
+  var pos=[];r.users.forEach(function(x){if(x.position&&pos.indexOf(x.position)<0)pos.push(x.position)});
+  var roles=r.roles.filter(function(x){return x.active||x.id===u.roleId});
+  pDlg('<h3>แก้ไขผู้ใช้: '+esc(u.name)+'</h3><form id="uf2"><label>บทบาท</label><select name="roleId">'+roles.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===u.roleId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select><p class="mut" id="uLv" style="font-size:12.5px;margin:2px 0 6px"></p>'
+   +'<label>กอง/หน่วยงาน (จำเป็นสำหรับหัวหน้า/เจ้าหน้าที่)</label><select name="department"><option value="">— ไม่ระบุ —</option>'+depts.map(function(d){return'<option'+(d===u.department?' selected':'')+'>'+esc(d)+'</option>'}).join('')+'</select>'
+   +'<label>ตำแหน่ง</label><input name="position" list="posList" value="'+esc(u.position||'')+'" maxlength="80" placeholder="พิมพ์ใหม่หรือเลือกจากที่เคยใช้"><datalist id="posList">'+pos.map(function(p){return'<option value="'+esc(p)+'">'}).join('')+'</datalist>'
+   +'<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" name="active" style="width:auto"'+(u.active?' checked':'')+'> เปิดใช้งานบัญชี (ยกเลิกเพื่อระงับ)</label>'
+   +'<div class="row" style="margin-top:12px"><button class="btn" type="submit">บันทึก</button><button class="btn sec" type="button" id="uC">ยกเลิก</button></div></form>');
+  var f=pEl('uf2'),lv=function(){var x=r.roles.filter(function(y){return y.id===f.roleId.value})[0];pEl('uLv').textContent=x?'ระดับสิทธิ์: '+(LEVELS[x.base]||''):''};lv();f.roleId.onchange=lv;pEl('uC').onclick=pClose;
+  f.onsubmit=async function(e){e.preventDefault();try{await call('boSetUser',{userId:u.id,roleId:f.roleId.value,department:f.department.value,position:f.position.value,active:f.active.checked});toast('บันทึกแล้ว');pClose();go('users')}catch(x){toast(x.message)}};
+}
+var _vUsers=vUsers2;
+window.vUsers=async function(){
   await _vUsers.apply(this,arguments);
-  try{if(!ME||ME.role!=='ADMIN')return;var r=await call('boUsers',{});if(!r.ownerId)return;var main=pEl('main');
+  try{if(!ME||ME.role!=='ADMIN')return;var r=window.__uRes;if(!r||!r.ownerId)return;var main=pEl('main');
     main.querySelectorAll('[data-u]').forEach(function(b){var tr=b.closest('tr');if(!tr)return;var id=b.dataset.u,u=(r.users||[]).filter(function(x){return x.id===id})[0];if(!u)return;
       if(u.isOwner){var td=tr.querySelector('td');if(td)td.insertAdjacentHTML('beforeend',' <span class="pill st">👑 เจ้าขององค์กร</span>')}
       else if(r.meOwner&&u.role==='ADMIN'&&u.active){b.insertAdjacentHTML('afterend',' <button class="btn sm sec" data-own="'+esc(id)+'">👑 โอนความเป็นเจ้าของ</button>')}});
