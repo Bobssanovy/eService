@@ -103,6 +103,7 @@ window.buildNav=function(){_nav();if(!ME)return;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
   var F=window.__features||{};for(var i=nav.length-1;i>=0;i--){var k=nav[i][0];if((k==='perf'&&F.perf===false)||(k==='report'&&F.report===false)||(k==='audit'&&F.audit===false))nav.splice(i,1)}
+  if(ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0)){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
   if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();var d=r&&r.daysLeft;if(d==null||d>14||!r.me||r.me.role!=='ADMIN')return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
@@ -195,12 +196,49 @@ function showMsgs(){return window.call('boMessages').then(function(r){var m=docu
 function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport};if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
+  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings')})};
   if(!X[v])return _go(v,params);
   view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs')&&b.dataset.v==='settings'))});
   document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
+};
+
+/* ---- delegations + owner (3.3-d) ---- */
+var PERM_L={close:'ปิดงาน/อนุมัติ',assign:'มอบหมายงาน'};
+function permTxt(a){return(a||[]).map(function(x){return PERM_L[x]||x}).join(', ')}
+async function vDeleg(){
+  var r=await call('boDelegations'),m=pEl('main'),h='<h2>🤝 '+(r.role==='ADMIN'?'การมอบสิทธิ์ทั้งหมด':r.role==='HEAD'?'มอบสิทธิ์ให้เจ้าหน้าที่':'สิทธิ์ที่ได้รับ')+'</h2>';
+  var rows=function(a,who,canRev){return a.length?'<div class="card tw"><table><tr><th>'+who+'</th><th>ขอบเขต</th><th>สิทธิ์</th><th>ถึงวันที่</th><th></th></tr>'+a.map(function(d){return'<tr><td>'+esc(who==='ผู้รับสิทธิ์'?d.delegateName:d.headName)+(r.role==='ADMIN'?'<br><small class="mut">หัวหน้า: '+esc(d.headName)+' → '+esc(d.delegateName)+'</small>':'')+'</td><td>'+(d.ticketId?'งาน '+esc(d.ticketId):'ทั้งกอง'+(d.department?' '+esc(d.department):''))+'</td><td>'+esc(permTxt(d.perms))+'</td><td>'+(d.until?esc(d.until)+(d.expired?' <span class="pill overdue">หมดอายุ</span>':''):'ไม่กำหนด')+'</td><td>'+(canRev?'<button class="btn sm danger" data-rv="'+esc(d.id)+'">ยกเลิก</button>':'')+'</td></tr>'}).join('')+'</table></div>':'<div class="card mut">ไม่มีรายการ</div>'};
+  if(r.role==='HEAD'){
+    h+='<p class="mut">มอบสิทธิ์ให้เจ้าหน้าที่ในกอง'+esc(r.department||'')+' ปิดงาน/อนุมัติ หรือมอบหมายงานแทนท่านได้ ทุกการกระทำจะบันทึกว่า "ในนามหัวหน้า '+esc(ME.name||'')+'" • ท่านยกเลิกได้ทุกเมื่อ</p><div class="row" style="margin:10px 0"><button class="btn" id="dgAdd">＋ มอบสิทธิ์</button></div>'+rows(r.mine||[],'ผู้รับสิทธิ์',true);
+  }
+  if(r.role==='ADMIN')h+=rows(r.all||[],'ผู้รับสิทธิ์',true);
+  if(r.role!=='ADMIN')h+='<h3>สิทธิ์ที่ท่านได้รับ</h3>'+rows(r.received||[],'หัวหน้าผู้มอบ',false);
+  m.innerHTML=h;
+  m.querySelectorAll('[data-rv]').forEach(function(b){b.onclick=async function(){if(!confirm('ยกเลิกการมอบสิทธิ์นี้?'))return;try{await call('boRevokeDelegation',{delegationId:b.dataset.rv});toast('ยกเลิกแล้ว');go('deleg')}catch(e){toast(e.message)}}});
+  var add=pEl('dgAdd');if(add)add.onclick=function(){dgForm(r)};
+}
+function dgForm(r){
+  if(!(r.candidates||[]).length){toast('ไม่มีเจ้าหน้าที่คนอื่นในกองของท่าน');return}
+  pDlg('<h3>มอบสิทธิ์</h3><form id="dgf"><label>มอบให้</label><select name="delegateId">'+r.candidates.map(function(c){return'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('')+'</select>'
+   +'<label>ขอบเขต</label><select name="ticketId"><option value="">ทั้งกอง ('+esc(r.department||'')+')</option>'+(r.tickets||[]).map(function(t){return'<option value="'+esc(t.id)+'">เฉพาะงาน '+esc(t.id)+' '+esc(t.subject)+'</option>'}).join('')+'</select>'
+   +'<label>สิทธิ์ที่มอบ</label><label style="font-weight:500"><input type="checkbox" name="close" style="width:auto" checked> ปิดงาน/อนุมัติ (และส่งกลับแก้ไข)</label><label style="font-weight:500"><input type="checkbox" name="assign" style="width:auto"> มอบหมายงาน</label>'
+   +'<label>ถึงวันที่ (ไม่บังคับ)</label><input type="date" name="until"><div class="row" style="margin-top:12px"><button class="btn" type="submit">บันทึก</button><button class="btn sec" type="button" id="dgC">ยกเลิก</button></div></form>');
+  pEl('dgC').onclick=pClose;
+  pEl('dgf').onsubmit=async function(e){e.preventDefault();var f=e.target,bt=e.submitter,perms=[];if(f.close.checked)perms.push('close');if(f.assign.checked)perms.push('assign');
+    try{await call('boSaveDelegation',{delegateId:f.delegateId.value,ticketId:f.ticketId.value,perms:perms,until:f.until.value});toast('บันทึกแล้ว');pClose();go('deleg')}catch(x){toast(x.message)}};
+}
+var _vUsers=window.vUsers;
+if(typeof _vUsers==='function')window.vUsers=async function(){
+  await _vUsers.apply(this,arguments);
+  try{if(!ME||ME.role!=='ADMIN')return;var r=await call('boUsers',{});if(!r.ownerId)return;var main=pEl('main');
+    main.querySelectorAll('[data-u]').forEach(function(b){var tr=b.closest('tr');if(!tr)return;var id=b.dataset.u,u=(r.users||[]).filter(function(x){return x.id===id})[0];if(!u)return;
+      if(u.isOwner){var td=tr.querySelector('td');if(td)td.insertAdjacentHTML('beforeend',' <span class="pill st">👑 เจ้าขององค์กร</span>')}
+      else if(r.meOwner&&u.role==='ADMIN'&&u.active){b.insertAdjacentHTML('afterend',' <button class="btn sm sec" data-own="'+esc(id)+'">👑 โอนความเป็นเจ้าของ</button>')}});
+    main.querySelectorAll('[data-own]').forEach(function(b){b.onclick=async function(){if(!confirm('โอนความเป็นเจ้าขององค์กรให้ผู้ใช้นี้? ท่านจะยังเป็นผู้ดูแลระบบ แต่จะเพิ่ม/ลดผู้ดูแลระบบอื่นไม่ได้อีก'))return;try{await call('boSetOwner',{userId:b.dataset.own});toast('โอนแล้ว');go('users')}catch(e){toast(e.message)}}});
+    if(!r.meOwner)main.insertAdjacentHTML('afterbegin','<p class="mut" style="font-size:13px;margin:4px 0">เฉพาะเจ้าขององค์กร (👑) ที่เพิ่มหรือลดผู้ดูแลระบบ (ADMIN) ได้</p>');
+  }catch(e){console.error('owner ui',e.message)}
 };
 
 /* ---- charts ---- */
