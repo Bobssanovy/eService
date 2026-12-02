@@ -197,7 +197,7 @@ function showBrand(){return vBrand().then(function(){addTabs('brand')})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
   var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
-  if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings')})};
+  if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings');if((window.__features||{}).escalation===false){var m=document.getElementById('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="card" style="border-left:4px solid #e08a00">แพ็กเกจขององค์กรนี้ไม่รวม SLA / การแจ้งเตือนเลยกำหนด (Escalation) จึงบันทึกค่า SLA และวันหยุดไม่ได้ กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็น Premium ขึ้นไป</div>')}})};
   if(!X[v])return _go(v,params);
   view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs')&&b.dataset.v==='settings'))});
   document.getElementById('main').innerHTML='<div class="center"><div class="spin"></div></div>';scrollTo(0,0);
