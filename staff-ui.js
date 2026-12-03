@@ -38,7 +38,7 @@ css.textContent+='#roleBadge{display:none!important}#acct{margin-left:auto;displ
 '#appfoot{font-weight:300;font-size:11.5px;line-height:1.55;color:#8a9a90;text-align:center;padding:14px 0 84px}'+
 'nav#nav button.navc{margin-top:auto}'+
 '#tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}#tabs button{border:1px solid #d5e2d8;background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}#tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}'+
-'body.isfs header,body.isfs nav#nav,body.isfs #appfoot,body.isfs .chips,body.isfs .filters{display:none!important}body.isfs main{margin-left:0!important;max-width:none!important;padding:16px 24px!important}body.isfs #urgCard,body.isfs .note{display:none!important}'+
+'body.isfs header,body.isfs nav#nav,body.isfs #appfoot,body.isfs .chips,body.isfs .filters{display:none!important}body.isfs main{margin-left:0!important;max-width:none!important;padding:16px 24px!important}body.isfs #urgCard,body.isfs #perfTbl,body.isfs .note{display:none!important}'+
 '#fsExit{display:none}body.isfs #fsExit{display:block;position:fixed;top:10px;right:12px;z-index:70;border:0;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;width:34px;height:34px;font-size:15px;cursor:pointer;opacity:.35}body.isfs #fsExit:hover{opacity:1}'+
 '@media(max-width:560px){#acctBtn .rl{display:none}#acctBtn{padding:3px}}'+
 '@media(min-width:960px){#appfoot{position:fixed;left:0;bottom:0;width:200px;box-sizing:border-box;text-align:left;padding:8px 16px 12px;background:#fff;border-right:1px solid var(--line);z-index:21}nav#nav{bottom:58px!important}}';
@@ -83,7 +83,7 @@ function contactAdmin(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADM
 function toggleFs(){var d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
   try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;var r=f.call(e);if(r&&r.catch)r.catch(function(){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')})}}catch(x){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')}}
 function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}document.body.classList.toggle('isfs',!!on);fitFs()}
-function fitFs(){var m=document.getElementById('main');if(!m)return;m.style.zoom='';if(!document.body.classList.contains('isfs')||!m.querySelector('.kc'))return;
+function fitFs(){var m=document.getElementById('main');if(!m)return;m.style.zoom='';if(!document.body.classList.contains('isfs')||!m.querySelector('.kc,#perfTbl'))return;
   setTimeout(function(){var z=1;var av=innerHeight;for(var i=0;i<8;i++){m.style.zoom=z;var h=m.scrollHeight*z;var nz=Math.max(.4,Math.min(1.5,z*av/Math.max(h,1)*.985));if(Math.abs(nz-z)<.005)break;z=nz}for(var j=0;j<10&&z>.4;j++){m.style.zoom=z;if(m.scrollHeight*z<=av-2)break;z=Math.max(.4,z*.96)}m.style.zoom=z},60)}
 window.addEventListener('resize',function(){if(document.body.classList.contains('isfs'))fitFs()});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
@@ -448,11 +448,12 @@ async function vPerf(){
   '<div class="panel"><div class="card"><h3>ความพึงพอใจของประชาชน</h3><div style="text-align:center;margin-bottom:6px"><b style="font-size:34px">'+(sa.avg==null?'-':sa.avg)+'</b><span class="mut"> / 5</span><div style="font-size:20px">'+stars(sa.avg)+'</div><div class="mut" style="font-size:12.5px">ตอบแล้ว '+sa.count+' จากงานที่เสร็จ '+sa.completed+' เรื่อง ('+sa.rate+'%)</div></div>'+dist+'</div>'+
   (big?'<div class="card"><h3>คะแนนเฉลี่ยรายกอง</h3>'+(r.byDept.map(function(d){return'<div style="display:flex;gap:8px;margin:8px 0;font-size:13.5px"><span>'+esc(d.department)+'</span><span style="margin-left:auto">'+(d.avg==null?'<span class="mut">ยังไม่มีผู้ประเมิน</span>':stars(d.avg)+' <span class="mut">('+d.count+')</span>')+'</span></div>'}).join('')||'<p class="mut">ยังไม่มีข้อมูล</p>')+'</div>':'')+'</div>'+
   (ME.role==='STAFF'?'':podium(r.staff))+
-  '<div class="card" style="margin-top:12px"><h3>คะแนนผลงานเจ้าหน้าที่</h3><div class="row" style="margin:4px 0 8px"><button class="btn sm sec" id="myProf" type="button">✏️ แก้รูป/สโลแกนของฉัน</button></div><div class="tw"><table><tr><th>#</th><th>เจ้าหน้าที่</th><th class="right">รับงาน</th><th class="right">เสร็จ</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th><th class="right">ความพึงพอใจ</th><th class="right">คะแนน</th></tr>'+rows+'</table></div></div>'+
+  '<div class="card" id="perfTbl" style="margin-top:12px"><h3>คะแนนผลงานเจ้าหน้าที่</h3><div class="row" style="margin:4px 0 8px"><button class="btn sm sec" id="myProf" type="button">✏️ แก้รูป/สโลแกนของฉัน</button></div><div class="tw"><table><tr><th>#</th><th>เจ้าหน้าที่</th><th class="right">รับงาน</th><th class="right">เสร็จ</th><th class="right">ค้าง</th><th class="right">เกิน SLA</th><th class="right">ตรง SLA</th><th class="right">เวลาเฉลี่ย (ชม.)</th><th class="right">ความพึงพอใจ</th><th class="right">คะแนน</th></tr>'+rows+'</table></div></div>'+
   '<p class="note">คะแนนรวม 0–100 = ถ่วงน้ำหนัก: ปิดงานได้ 30% · ตรง SLA 30% · ความพึงพอใจ 25% · ไม่มีงานเกินกำหนด 15% (ส่วนที่ยังไม่มีข้อมูลจะถูกตัดออกแล้วคิดสัดส่วนใหม่) ใช้เป็นข้อมูลประกอบการพิจารณา ไม่ควรใช้ตัดสินเพียงลำพัง โดยเฉพาะผู้ที่มีข้อมูลน้อย</p>';
   document.getElementById('pform').onsubmit=function(e){e.preventDefault();pf=Object.fromEntries(new FormData(e.target));vPerf().catch(function(x){toast(x.message)})};
   document.getElementById('preset').onclick=function(){pf={from:'',to:'',department:''};vPerf()};
   document.getElementById('myProf').onclick=profDlg;
+  fitFs();setTimeout(fitFs,700);
 }
 
 /* ---- รายงาน ---- */
