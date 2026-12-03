@@ -86,12 +86,12 @@ function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenE
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 (function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f);var x=document.createElement('button');x.id='fsExit';x.type='button';x.title='ออกจากเต็มหน้าจอ (Esc)';x.textContent='✕';x.onclick=toggleFs;document.body.appendChild(x)})();
 function logout(){
-  try{sessionStorage.removeItem('relog')}catch(e){}try{if(window.__fbUser)firebase.auth().signOut()}catch(e){}
+  try{sessionStorage.removeItem('relog');sessionStorage.removeItem('eservice.sess'+(TENANT?'.'+TENANT:''))}catch(e){}try{if(window.__fbUser)firebase.auth().signOut()}catch(e){}
   try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
   var n=document.getElementById('nav');if(n)n.hidden=true;var a=document.getElementById('acct');if(a)a.remove();
   var w=document.getElementById('who');if(w)w.textContent='ออกจากระบบแล้ว';
   document.getElementById('main').innerHTML='<div class="card center" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:42px">👋</div><h3>ออกจากระบบแล้ว</h3><p class="mut">ขอบคุณที่ใช้งาน ปิดหน้านี้ หรือเข้าสู่ระบบอีกครั้งได้</p><button class="btn" id="relogin">เข้าสู่ระบบอีกครั้ง</button></div>';
-  document.getElementById('relogin').onclick=function(){if(window.__fbUser){location.href='index.html'+(TENANT?'?t='+TENANT:'');return}try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
+  document.getElementById('relogin').onclick=function(){if(window.__fbUser||window.__sess){location.href='index.html'+(TENANT?'?t='+TENANT:'');return}try{if(window.liff&&!window.__call)liff.login({redirectUri:location.href});else location.reload()}catch(e){location.reload()}};
 }
 (function(){var e=document.getElementById('brandName');if(e)e.textContent='eService'})();
 (function(){var n=0,t=setInterval(function(){n++;try{if(typeof ME!=='undefined'&&ME){clearInterval(t);if(!document.getElementById('acct'))initAcct(ME)}}catch(e){}if(n>40)clearInterval(t)},150)})();
@@ -170,9 +170,10 @@ function pLine(t){
   +'<form id="pL" autocomplete="off"><label>Channel access token (Messaging API) '+(t.lineTokenSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="lineToken" type="password" autocomplete="new-password" placeholder="ยาวประมาณ 170 ตัวอักษร">'
   +'<label style="margin-top:8px">LINE Login channel ID '+(t.loginChannelSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="loginChannelId" inputmode="numeric" placeholder="ตัวเลข 10 หลัก">'
   +'<label style="margin-top:8px">LIFF ID '+(t.liffId?'<span class="pill ok">'+esc(t.liffId)+'</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="liffId" placeholder="1234567890-AbCdEfGh">'
+  +'<label style="margin-top:8px">ThaiD Client ID '+(t.thaidSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="thaidClientId" autocomplete="off" placeholder="จากกรมการปกครอง (DOPA)"><label style="margin-top:8px">ThaiD Client Secret</label><input name="thaidClientSecret" type="password" autocomplete="new-password">'
   +'<div class="row" style="margin-top:12px"><button class="btn" id="pLs" type="submit">บันทึก</button><button class="btn sec" type="button" id="pLc">ปิด</button></div></form>');
   pEl('pLc').onclick=pClose;
-  pEl('pL').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,o={tenantId:t.tenantId,lineToken:f.elements.lineToken.value.trim(),loginChannelId:f.elements.loginChannelId.value.trim(),liffId:f.elements.liffId.value.trim()},b=pEl('pLs');
+  pEl('pL').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,o={tenantId:t.tenantId,lineToken:f.elements.lineToken.value.trim(),loginChannelId:f.elements.loginChannelId.value.trim(),liffId:f.elements.liffId.value.trim(),thaidClientId:f.elements.thaidClientId.value.trim(),thaidClientSecret:f.elements.thaidClientSecret.value.trim()},b=pEl('pLs');
     b.disabled=true;try{var r=await call('paSetSecrets',o);pClose();toast('บันทึกแล้ว: '+r.saved.join(', '));go('platform')}catch(x){toast(x.message);b.disabled=false}};
 }
 function pLinks(t){var rows=[['Webhook URL (ตั้งใน LINE Developers → Messaging API)',t.webhookUrl],['ลิงก์เข้าระบบเจ้าหน้าที่ (ล็อกอิน)',t.loginUrl],['ลิงก์หลังบ้าน',t.staffUrl]];
