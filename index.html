@@ -17,6 +17,7 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 .msg{margin-top:12px;font-size:13px;padding:9px 11px;border-radius:9px;display:none}.msg.err{display:block;background:#fdecec;color:var(--danger)}.msg.ok{display:block;background:var(--lg);color:var(--g)}
 .contact{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}.contact a{display:inline-block;margin-top:6px;padding:8px 16px;border-radius:20px;background:#06C755;color:#fff;text-decoration:none;font-weight:600}
 .foot{position:fixed;left:0;right:0;bottom:8px;text-align:center;font-size:11px;font-weight:300;color:var(--mut)}[hidden]{display:none!important}
+.soc{display:flex;gap:12px;margin-top:12px}.soc button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid #cfd8d2;border-radius:12px;background:#fff;font:inherit;font-size:13px;color:#333;cursor:pointer}.soc button:disabled{opacity:.5}.soc img{width:44px;height:44px;object-fit:contain;border-radius:10px}.soc .fb{width:44px;height:44px;border-radius:10px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 .pend{text-align:center}.pend .ic{font-size:44px}
 </style></head><body>
 <div class="card">
@@ -24,15 +25,14 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 
 <div id="vLogin">
  <button class="btn gg" id="bG" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2 1.4-4.7 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>เข้าสู่ระบบด้วย Google</button>
- <div class="tabs"><button class="on" data-t="em" type="button">อีเมล</button><button data-t="ph" type="button">เบอร์โทร</button></div>
+ <div class="or">หรือเข้าสู่ระบบด้วย</div>
+ <div class="soc"><button type="button" id="bThaid"><img src="img/thaid.png" alt="ThaiD" onerror="this.outerHTML='<span class=fb style=background:#1b3a8c>ThaiD</span>'"><span>ThaiD</span></button><button type="button" id="bLine"><img src="img/line.png" alt="LINE" onerror="this.outerHTML='<span class=fb style=background:#06C755>LINE</span>'"><span>LINE</span></button></div>
+ <div class="or" style="margin-top:14px">หรือใช้อีเมล</div>
  <form id="fEm"><label>อีเมล</label><input id="em" type="email" autocomplete="username" required>
   <label>รหัสผ่าน</label><input id="pw" type="password" autocomplete="current-password" required minlength="6">
   <div id="pw2w" hidden><label>ยืนยันรหัสผ่าน</label><input id="pw2" type="password" autocomplete="new-password" minlength="6"></div>
   <button class="btn" id="bEm" type="submit">เข้าสู่ระบบ</button>
   <div class="row"><button type="button" class="lnk" id="bForgot">ลืมรหัสผ่าน?</button><button type="button" class="lnk" id="bReg">ลงทะเบียน</button></div></form>
- <form id="fPh" hidden><label>เบอร์โทรศัพท์มือถือ</label><input id="ph" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" autocomplete="tel">
-  <div id="otpw" hidden><label>รหัส OTP 6 หลักที่ได้รับทาง SMS</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
-  <div id="rcap"></div><button class="btn" id="bPh" type="submit">ส่งรหัส OTP</button></form>
 </div>
 
 <div id="vProfile" hidden><form id="fPro"><div class="sub" style="margin-bottom:6px">กรอกข้อมูลเพื่อขอสิทธิ์เข้าใช้งาน ผู้ดูแลระบบจะตรวจสอบและอนุมัติ</div>
@@ -46,7 +46,7 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 <div class="contact">ต้องการความช่วยเหลือ?<br><a href="https://line.me/R/ti/p/%40632mvydc" target="_blank" rel="noopener">💬 ติดต่อ Admin ทาง LINE @632mvydc</a>
  <div style="margin-top:10px"><a href="staff.html?line=1" style="background:none;color:var(--g);padding:0;font-weight:400;font-size:12px">เข้าสู่ระบบด้วยบัญชี LINE (เดิม)</a></div></div>
 </div>
-<div class="foot">เวอร์ชัน 2.5<br>@PowerBy-TadaGroup</div>
+<div class="foot">เวอร์ชัน 3.8-i<br>@PowerBy-TadaGroup</div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -54,34 +54,42 @@ const GAS_URL='https://script.google.com/macros/s/AKfycbzJ6ten1I3_fyftGXAZ0iCaLR
 const TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 firebase.initializeApp({apiKey:"AIzaSyDSG6uFKTgtewsqoZELr0eSX7HtBxR9pzM",authDomain:"eservice-tadagroup.firebaseapp.com",projectId:"eservice-tadagroup",appId:"1:312542240471:web:7ef7f4089a34a5d1b0da92"});
 const auth=firebase.auth();auth.languageCode='th';
+const SK='eservice.sess'+(TENANT?'.'+TENANT:'');let SESS='',SNAME='';try{const o=JSON.parse(sessionStorage.getItem(SK)||'null');if(o&&o.tok)SESS=o.tok,SNAME=o.name||''}catch(e){}
 const $=s=>document.querySelector(s),show=id=>{['vLogin','vProfile','vPend'].forEach(v=>$('#'+v).hidden=v!==id)};
 function msg(t,k){const m=$('#msg');m.className='msg '+(k||'err');m.textContent=t||'';if(!t)m.className='msg'}
-const ERR={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบบัญชีนี้ กด “ลงทะเบียน” เพื่อสมัครใหม่','auth/email-already-in-use':'อีเมลนี้ลงทะเบียนแล้ว ให้เข้าสู่ระบบหรือกด “ลืมรหัสผ่าน”','auth/weak-password':'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/too-many-requests':'ลองหลายครั้งเกินไป กรุณารอสักครู่','auth/invalid-phone-number':'เบอร์โทรไม่ถูกต้อง','auth/invalid-verification-code':'รหัส OTP ไม่ถูกต้อง','auth/code-expired':'รหัส OTP หมดอายุ กรุณาขอใหม่','auth/popup-closed-by-user':'ยกเลิกการเข้าสู่ระบบ','auth/cancelled-popup-request':'ยกเลิกการเข้าสู่ระบบ','auth/network-request-failed':'เชื่อมต่อเครือข่ายไม่ได้','auth/quota-exceeded':'โควตา SMS วันนี้เต็ม กรุณาใช้ Google หรืออีเมล'};
+const ERR={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบบัญชีนี้ กด “ลงทะเบียน” เพื่อสมัครใหม่','auth/email-already-in-use':'อีเมลนี้ลงทะเบียนแล้ว ให้เข้าสู่ระบบหรือกด “ลืมรหัสผ่าน”','auth/weak-password':'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/too-many-requests':'ลองหลายครั้งเกินไป กรุณารอสักครู่','auth/popup-closed-by-user':'ยกเลิกการเข้าสู่ระบบ','auth/cancelled-popup-request':'ยกเลิกการเข้าสู่ระบบ','auth/network-request-failed':'เชื่อมต่อเครือข่ายไม่ได้'};
 const emsg=e=>ERR[e&&e.code]||(e&&e.message)||'เกิดข้อผิดพลาด';
-async function api(action,p){const body=JSON.stringify({action,requestId:crypto.randomUUID?crypto.randomUUID():'r'+Date.now()+Math.random().toString(36).slice(2),fbToken:await auth.currentUser.getIdToken(),tenant:TENANT,...p});
+async function api(action,p){const body=JSON.stringify({action,requestId:crypto.randomUUID?crypto.randomUUID():'r'+Date.now()+Math.random().toString(36).slice(2),...(SESS?{sessToken:SESS}:{fbToken:await auth.currentUser.getIdToken()}),tenant:TENANT,...p});
  try{const r=await (await fetch(GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body,redirect:'follow'})).json();if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}catch(e){if(!(e instanceof TypeError))throw e}
  const id=JSON.parse(body).requestId;await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain;charset=utf-8'},body});
  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,900));const r=await new Promise(res=>{const cb='cb'+Date.now(),s=document.createElement('script');window[cb]=d=>{res(d);s.remove();delete window[cb]};s.onerror=()=>res({pending:true});s.src=GAS_URL+'?action=result&requestId='+id+'&callback='+cb;document.head.appendChild(s)});if(!r.pending){if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}}
  throw new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่')}
 async function route(){msg('');try{const r=await api('authStatus');
  if(r.approved){location.replace('staff.html'+(TENANT?'?t='+TENANT:''));return}
- if(!r.registered){const n=(auth.currentUser.displayName||'').split(/\s+/);$('#fn').value=n[0]||'';$('#ln').value=n.slice(1).join(' ');$('#ph2').value=auth.currentUser.phoneNumber?auth.currentUser.phoneNumber.replace('+66','0'):'';show('vProfile');return}
+ if(!r.registered){const n=((SESS?SNAME:auth.currentUser.displayName)||'').split(/\s+/);$('#fn').value=n[0]||'';$('#ln').value=n.slice(1).join(' ');$('#ph2').value='';show('vProfile');return}
  $('#pendTx').textContent=(r.role==='USER'?'บัญชีของ '+r.name+' อยู่ระหว่างรอผู้ดูแลระบบกำหนดสิทธิ์ ':'บัญชีนี้ถูกปิดการใช้งาน ')+'หากเร่งด่วนติดต่อ Admin ทาง LINE';show('vPend')}
  catch(e){msg(e.message);show('vLogin')}}
 function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
 $('#bG').onclick=async()=>{msg('');try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());msg(emsg(e))}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#fEm').hidden=b.dataset.t!=='em';$('#fPh').hidden=b.dataset.t!=='ph';msg('')});
 let reg=false;$('#bReg').onclick=()=>{reg=!reg;$('#pw2w').hidden=!reg;$('#bEm').textContent=reg?'ลงทะเบียน':'เข้าสู่ระบบ';$('#bReg').textContent=reg?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ลงทะเบียน';$('#pw').autocomplete=reg?'new-password':'current-password';msg('')};
 $('#fEm').onsubmit=async e=>{e.preventDefault();msg('');const b=$('#bEm'),t=b.textContent;busy(b,true);try{const em=$('#em').value.trim(),pw=$('#pw').value;
  if(reg){if(pw!==$('#pw2').value)throw{message:'รหัสผ่านยืนยันไม่ตรงกัน'};await auth.createUserWithEmailAndPassword(em,pw)}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){msg(emsg(x))}busy(b,false,t)};
 $('#bForgot').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg('กรอกอีเมลก่อน แล้วกด “ลืมรหัสผ่าน” อีกครั้ง');return}try{await auth.sendPasswordResetEmail(em);msg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ '+em+' แล้ว (ตรวจสอบกล่องจดหมายขยะด้วย)','ok')}catch(x){msg(emsg(x))}};
-let conf=null,rv=null;
-$('#fPh').onsubmit=async e=>{e.preventDefault();msg('');const b=$('#bPh'),t=b.textContent;busy(b,true);try{
- if(!conf){let p=$('#ph').value.replace(/[^\d+]/g,'');if(p[0]==='0')p='+66'+p.slice(1);else if(p[0]!=='+')p='+66'+p;
-  if(!rv)rv=new firebase.auth.RecaptchaVerifier('rcap',{size:'invisible'});conf=await auth.signInWithPhoneNumber(p,rv);$('#otpw').hidden=false;$('#bPh').textContent='ยืนยันรหัส OTP';msg('ส่งรหัส OTP ทาง SMS แล้ว','ok');b.disabled=false;return}
- await conf.confirm($('#otp').value.trim())}catch(x){msg(emsg(x));if(x.code!=='auth/invalid-verification-code'){conf=null;$('#otpw').hidden=true;t='ส่งรหัส OTP'}}busy(b,false,conf?'ยืนยันรหัส OTP':t)};
 $('#fPro').onsubmit=async e=>{e.preventDefault();msg('');const b=e.submitter||e.target.querySelector('.btn');busy(b,true);try{await api('authRegister',{firstName:$('#fn').value,lastName:$('#ln').value,position:$('#po').value,department:$('#dp').value,phone:$('#ph2').value});await route()}catch(x){msg(x.message)}busy(b,false)};
-$('#bChk').onclick=route;document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{await auth.signOut();msg('');show('vLogin')});
+$('#bChk').onclick=route;document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{SESS='';try{sessionStorage.removeItem(SK);localStorage.removeItem('eservice.sess')}catch(e){}try{await auth.signOut()}catch(e){}msg('');show('vLogin')});
 auth.getRedirectResult().catch(e=>msg(emsg(e)));
-auth.onAuthStateChanged(u=>{if(u){show('vPend');$('#pendTx').textContent='กำลังตรวจสอบสิทธิ์…';route()}else show('vLogin')});
+function saveSess(tok,name){SESS=tok;SNAME=name||'';try{sessionStorage.setItem(SK,JSON.stringify({tok,name:SNAME}))}catch(e){}show('vPend');$('#pendTx').textContent='กำลังตรวจสอบสิทธิ์…';route()}
+function jsonp(q){return new Promise((res,rej)=>{const cb='cb'+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement('script'),t=setTimeout(()=>{s.remove();rej(new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่'))},25000);window[cb]=d=>{clearTimeout(t);res(d);s.remove();delete window[cb]};s.onerror=()=>{clearTimeout(t);rej(new Error('เชื่อมต่อระบบไม่ได้'))};s.src=GAS_URL+'?'+q+(TENANT?'&t='+TENANT:'')+'&callback='+cb;document.head.appendChild(s)})}
+let CFG=null;const cfg=async()=>CFG||(CFG=await jsonp('action=authConfig'));
+$('#bThaid').onclick=async()=>{msg('');const b=$('#bThaid');b.disabled=true;try{const c=await cfg();if(!c.thaid)throw new Error('องค์กรนี้ยังไม่ได้เปิดใช้การเข้าสู่ระบบด้วย ThaiD');const r=await jsonp('action=thaidStart');if(!r.ok)throw new Error(r.error||'เริ่มเข้าสู่ระบบด้วย ThaiD ไม่ได้');location.href=r.url}catch(e){msg(e.message);b.disabled=false}};
+function loadLiff(){return new Promise((res,rej)=>{if(window.liff)return res();const s=document.createElement('script');s.src='https://static.line-scdn.net/liff/edge/2/sdk.js';s.onload=res;s.onerror=()=>rej(new Error('โหลด LINE ไม่สำเร็จ'));document.head.appendChild(s)})}
+async function lineFinish(c){await loadLiff();await liff.init({liffId:c.liffId});if(!liff.isLoggedIn())return false;const id=liff.getIDToken();if(!id)throw new Error('LINE ไม่ส่ง ID token (ตรวจว่า LINE Login channel เปิด scope openid)');
+ const r=await fetch(GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'authSession',requestId:crypto.randomUUID?crypto.randomUUID():'r'+Date.now(),idToken:id,tenant:TENANT}),redirect:'follow'}).then(x=>x.json());
+ if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');try{liff.logout()}catch(e){}saveSess(r.sess,'');return true}
+$('#bLine').onclick=async()=>{msg('');const b=$('#bLine');b.disabled=true;try{const c=await cfg();if(!c.line)throw new Error('องค์กรนี้ยังไม่ได้เปิดใช้การเข้าสู่ระบบด้วย LINE');sessionStorage.setItem('eservice.lineGo','1');await loadLiff();await liff.init({liffId:c.liffId});if(!liff.isLoggedIn()){liff.login({redirectUri:location.origin+location.pathname+(TENANT?'?t='+TENANT:'')});return}if(!await lineFinish(c))throw new Error('เข้าสู่ระบบ LINE ไม่สำเร็จ')}catch(e){msg(e.message);b.disabled=false}};
+(async()=>{const q=new URLSearchParams(location.search);
+ if(q.get('code')&&q.get('state')&&!q.get('liffClientId')&&!sessionStorage.getItem('eservice.lineGo')){history.replaceState(null,'',location.pathname+(TENANT?'?t='+TENANT:''));show('vPend');$('#pendTx').textContent='กำลังตรวจสอบกับ ThaiD…';try{const r=await jsonp('action=thaidCallback&code='+encodeURIComponent(q.get('code'))+'&state='+encodeURIComponent(q.get('state')));if(!r.ok)throw new Error(r.error||'เข้าสู่ระบบด้วย ThaiD ไม่สำเร็จ');saveSess(r.sess,r.name);return}catch(e){show('vLogin');msg(e.message)}}
+ if(sessionStorage.getItem('eservice.lineGo')){sessionStorage.removeItem('eservice.lineGo');try{const c=await cfg();if(c.line){show('vPend');$('#pendTx').textContent='กำลังตรวจสอบกับ LINE…';if(await lineFinish(c))return;show('vLogin')}}catch(e){show('vLogin');msg(e.message)}}
+ if(SESS){show('vPend');$('#pendTx').textContent='กำลังตรวจสอบสิทธิ์…';route();return}
+ auth.onAuthStateChanged(u=>{if(SESS)return;if(u){show('vPend');$('#pendTx').textContent='กำลังตรวจสอบสิทธิ์…';route()}else show('vLogin')})})();
 </script></body></html>
