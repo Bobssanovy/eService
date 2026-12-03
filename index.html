@@ -48,17 +48,17 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--p);box-
   <div class="newu"><span id="regLead">ผู้ใช้ใหม่ ?</span><button type="button" class="lnk" id="bReg">สมัครสมาชิก</button></div></form>
 </div>
 
-<div id="vProfile" hidden><form id="fPro"><div class="sub" style="margin-bottom:6px">กรอกข้อมูลเพื่อขอสิทธิ์เข้าใช้งาน ผู้ดูแลระบบจะตรวจสอบและอนุมัติ</div>
+<div id="vProfile" hidden><form id="fPro"><div class="sub" style="margin-bottom:6px">กรอกข้อมูลส่วนตัว แล้วกด “ขออนุมัติใช้งาน” ระบบจะส่งคำขอถึงผู้ดูแลทาง LINE เมื่ออนุมัติแล้วจะส่งลิงก์เข้าใช้งานให้ทาง LINE/อีเมล</div>
  <label>ชื่อ</label><input id="fn" required><label>นามสกุล</label><input id="ln" required><label>ตำแหน่ง</label><input id="po"><label>กอง/หน่วยงาน</label><input id="dp"><label>เบอร์โทรติดต่อ</label><input id="ph2" type="tel">
- <button class="btn" type="submit">ส่งคำขอลงทะเบียน</button><div class="row"><button type="button" class="lnk" data-out>ใช้บัญชีอื่น</button></div></form></div>
+ <button class="btn" type="submit">ขออนุมัติใช้งาน</button><div class="row"><button type="button" class="lnk" data-out>ใช้บัญชีอื่น</button></div></form></div>
 
-<div id="vPend" class="pend" hidden><div class="ic">⏳</div><h1>รอผู้ดูแลระบบอนุมัติ</h1><p class="sub" id="pendTx">ส่งคำขอแล้ว เมื่ออนุมัติแล้วจึงเข้าใช้งานได้</p>
- <button class="btn ghost" id="bChk" type="button">ตรวจสอบสถานะอีกครั้ง</button><div class="row" style="justify-content:center"><button type="button" class="lnk" data-out>ออกจากระบบ</button></div></div>
+<div id="vPend" class="pend" hidden><div class="ic" id="pendI">⏳</div><h1 id="pendH">รอผู้ดูแลระบบอนุมัติ</h1><p class="sub" id="pendTx">ส่งคำขอแล้ว เมื่ออนุมัติแล้วจึงเข้าใช้งานได้</p>
+ <button class="btn" id="bRe" type="button" hidden>แก้ไขข้อมูลและขออนุมัติใหม่</button><button class="btn ghost" id="bChk" type="button">ตรวจสอบสถานะอีกครั้ง</button><div class="row" style="justify-content:center"><button type="button" class="lnk" data-out>ออกจากระบบ</button></div></div>
 
 <div class="msg" id="msg"></div>
 <div class="contact">ต้องการความช่วยเหลือ?<br><a href="https://line.me/R/ti/p/%40632mvydc" target="_blank" rel="noopener">💬 ติดต่อ Admin ทาง LINE @632mvydc</a></div>
 </div>
-<div class="foot">เวอร์ชัน 3.10-m<br>@PowerBy-TadaGroup</div>
+<div class="foot">เวอร์ชัน 3.11-n<br>@PowerBy-TadaGroup</div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -76,11 +76,17 @@ async function api(action,p){const body=JSON.stringify({action,requestId:crypto.
  const id=JSON.parse(body).requestId;await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain;charset=utf-8'},body});
  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,900));const r=await new Promise(res=>{const cb='cb'+Date.now(),s=document.createElement('script');window[cb]=d=>{res(d);s.remove();delete window[cb]};s.onerror=()=>res({pending:true});s.src=GAS_URL+'?action=result&requestId='+id+'&callback='+cb;document.head.appendChild(s)});if(!r.pending){if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}}
  throw new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่')}
-async function route(){msg('');try{const r=await api('authStatus');
- if(r.approved){location.replace('staff.html'+(TENANT?'?t='+TENANT:''));return}
- if(!r.registered){const n=((SESS?SNAME:auth.currentUser.displayName)||'').split(/\s+/);$('#fn').value=n[0]||'';$('#ln').value=n.slice(1).join(' ');$('#ph2').value='';show('vProfile');return}
- $('#pendTx').textContent=(r.role==='USER'?'บัญชีของ '+r.name+' อยู่ระหว่างรอผู้ดูแลระบบกำหนดสิทธิ์ ':'บัญชีนี้ถูกปิดการใช้งาน ')+'หากเร่งด่วนติดต่อ Admin ทาง LINE';show('vPend')}
- catch(e){msg(e.message);show('vLogin')}}
+let pollT=0;function poll(on){clearInterval(pollT);pollT=0;if(on)pollT=setInterval(()=>{if(!document.hidden)route(true)},15000)}
+function fillPro(r){const p=r.prefill,n=((SESS?SNAME:auth.currentUser&&auth.currentUser.displayName)||r.name||'').split(/\s+/);$('#fn').value=(p&&p.firstName)||n[0]||'';$('#ln').value=(p&&p.lastName)||n.slice(1).join(' ')||'';$('#po').value=(p&&p.position)||'';$('#dp').value=(p&&p.department)||'';$('#ph2').value=(p&&p.phone)||'';show('vProfile')}
+async function route(quiet){if(!quiet)msg('');try{const r=await api('authStatus');
+ if(r.approved){poll(false);location.replace('staff.html'+(TENANT?'?t='+TENANT:''));return}
+ if(!r.registered||(r.role==='USER'&&!r.approval&&!r.disabled)){poll(false);fillPro(r);return}
+ $('#bRe').hidden=true;$('#pendI').textContent='⏳';$('#pendH').textContent='รอผู้ดูแลระบบอนุมัติ';
+ if(r.disabled){poll(false);$('#pendI').textContent='⛔';$('#pendH').textContent='บัญชีถูกปิดการใช้งาน';$('#pendTx').textContent='บัญชีของ '+r.name+' ถูกปิดการใช้งาน หากต้องการใช้งานติดต่อ Admin ทาง LINE @632mvydc'}
+ else if(r.approval==='REJECTED'){poll(false);$('#pendI').textContent='⛔';$('#pendH').textContent='คำขอไม่ได้รับการอนุมัติ';$('#pendTx').textContent='เหตุผล: '+(r.reason||'-')+' — แก้ไขข้อมูลแล้วขออนุมัติใหม่ได้';$('#bRe').hidden=false;$('#bRe').onclick=()=>fillPro(r)}
+ else{$('#pendTx').textContent='ส่งคำขอของ '+r.name+' ถึงผู้ดูแลระบบแล้ว เมื่ออนุมัติ ระบบจะส่งลิงก์เข้าใช้งานให้ทาง LINE/อีเมล (หน้านี้ตรวจสอบสถานะให้อัตโนมัติ) หากเร่งด่วนติดต่อ Admin ทาง LINE @632mvydc';poll(true)}
+ show('vPend')}
+ catch(e){if(quiet)return;poll(false);msg(e.message);show('vLogin')}}
 function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
 $('#bG').onclick=async()=>{msg('');try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());msg(emsg(e))}};
 $('#bEye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
@@ -89,7 +95,7 @@ $('#fEm').onsubmit=async e=>{e.preventDefault();msg('');const b=$('#bEm'),t=b.te
  if(reg){if(pw!==$('#pw2').value)throw{message:'รหัสผ่านยืนยันไม่ตรงกัน'};await auth.createUserWithEmailAndPassword(em,pw)}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){msg(emsg(x))}busy(b,false,t)};
 $('#bForgot').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg('กรอกอีเมลก่อน แล้วกด “ลืมรหัสผ่าน” อีกครั้ง');return}try{await auth.sendPasswordResetEmail(em);msg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ '+em+' แล้ว (ตรวจสอบกล่องจดหมายขยะด้วย)','ok')}catch(x){msg(emsg(x))}};
 $('#fPro').onsubmit=async e=>{e.preventDefault();msg('');const b=e.submitter||e.target.querySelector('.btn');busy(b,true);try{await api('authRegister',{firstName:$('#fn').value,lastName:$('#ln').value,position:$('#po').value,department:$('#dp').value,phone:$('#ph2').value});await route()}catch(x){msg(x.message)}busy(b,false)};
-$('#bChk').onclick=route;document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{SESS='';try{sessionStorage.removeItem(SK);localStorage.removeItem('eservice.sess')}catch(e){}try{await auth.signOut()}catch(e){}msg('');show('vLogin')});
+$('#bChk').onclick=()=>route();document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{poll(false);SESS='';try{sessionStorage.removeItem(SK);localStorage.removeItem('eservice.sess')}catch(e){}try{await auth.signOut()}catch(e){}msg('');show('vLogin')});
 auth.getRedirectResult().catch(e=>msg(emsg(e)));
 function saveSess(tok,name){SESS=tok;SNAME=name||'';try{sessionStorage.setItem(SK,JSON.stringify({tok,name:SNAME}))}catch(e){}show('vPend');$('#pendTx').textContent='กำลังตรวจสอบสิทธิ์…';route()}
 function jsonp(q){return new Promise((res,rej)=>{const cb='cb'+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement('script'),t=setTimeout(()=>{s.remove();rej(new Error('ระบบใช้เวลานานเกินไป กรุณาลองใหม่'))},25000);window[cb]=d=>{clearTimeout(t);res(d);s.remove();delete window[cb]};s.onerror=()=>{clearTimeout(t);rej(new Error('เชื่อมต่อระบบไม่ได้'))};s.src=GAS_URL+'?'+q+(TENANT?'&t='+TENANT:'')+'&callback='+cb;document.head.appendChild(s)})}
