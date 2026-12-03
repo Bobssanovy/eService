@@ -86,7 +86,7 @@ const uuid=()=>{try{return crypto.randomUUID()}catch(_){return'r'+Date.now().toS
 function jsonp(params){return new Promise((resolve,reject)=>{const cb='cb_'+Date.now()+Math.random().toString(36).slice(2),s=document.createElement('script'),timer=setTimeout(()=>done(new Error('หมดเวลารอระบบ')),20000);function done(err,data){clearTimeout(timer);delete window[cb];s.remove();err?reject(err):resolve(data)}window[cb]=d=>done(null,d);s.onerror=()=>done(new Error('เชื่อมต่อระบบไม่ได้'));s.src=GAS_URL+'?'+new URLSearchParams({...params,callback:cb});document.head.appendChild(s)})}
 async function call(action,payload={}){
   if(window.__call)return window.__call(action,payload);
-  if(window.__fbUser)window.__fbTok=await window.__fbUser.getIdToken();const requestId=uuid(),body=JSON.stringify({action,requestId,idToken,fbToken:window.__fbTok||'',...payload});
+  if(window.__fbUser)window.__fbTok=await window.__fbUser.getIdToken();const requestId=uuid(),body=JSON.stringify({action,requestId,idToken:window.__sess?'':idToken,fbToken:window.__sess?'':window.__fbTok||'',sessToken:window.__sess||'',...payload});
   try{const res=await fetch(GAS_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body,redirect:'follow'});const r=await res.json();if(!r.ok)throw new Error(r.error||'ระบบขัดข้อง');return r}
   catch(err){if(!(err instanceof TypeError)&&!(err&&err.name==='SyntaxError'))throw err}
   await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain;charset=utf-8'},body});
@@ -276,7 +276,8 @@ async function vAudit(){
 }
 
 /* ---------- Firebase login ---------- */
-async function fbInit(){const ld=s=>new Promise((o,e)=>{const x=document.createElement('script');x.src=s;x.onload=o;x.onerror=()=>e(new Error('load'));document.head.appendChild(x)});
+async function fbInit(){
+  try{const o=JSON.parse(sessionStorage.getItem('eservice.sess'+(TENANT?'.'+TENANT:''))||'null');if(o&&o.tok){window.__sess=o.tok;return true}}catch(e){}const ld=s=>new Promise((o,e)=>{const x=document.createElement('script');x.src=s;x.onload=o;x.onerror=()=>e(new Error('load'));document.head.appendChild(x)});
   try{await ld('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');await ld('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');firebase.initializeApp({apiKey:"AIzaSyDSG6uFKTgtewsqoZELr0eSX7HtBxR9pzM",authDomain:"eservice-tadagroup.firebaseapp.com",projectId:"eservice-tadagroup",appId:"1:312542240471:web:7ef7f4089a34a5d1b0da92"});
     const u=await new Promise(r=>{const f=firebase.auth().onAuthStateChanged(x=>{f();r(x)})});if(u){window.__fbUser=u;return true}}catch(e){console.error(e)}
   if(!/[?&]line=1/.test(location.search)&&!/Line\//i.test(navigator.userAgent)){location.replace('index.html');return new Promise(()=>{})}
