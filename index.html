@@ -2,37 +2,50 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>เข้าสู่ระบบ • eService</title>
 <script>if(/Line\//i.test(navigator.userAgent)||/[?&]liff\.state=/.test(location.search))location.replace('citizen.html'+location.search+location.hash)</script>
 <style>
-:root{--g:#176B43;--g2:#2E8B57;--lg:#E7F5EA;--ink:#17301f;--mut:#5d6f64;--line:#dbe6de;--danger:#DC4C4C}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 60px;font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#E7F5EA,#F5F8F5 55%,#d4ecdc)}
-.card{width:100%;max-width:400px;background:#fff;border-radius:18px;box-shadow:0 10px 36px rgba(23,107,67,.16);padding:26px 22px}
-.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
-h1{font-size:20px;margin:0;text-align:center}.sub{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 18px}
-label{display:block;font-size:13px;margin:10px 0 4px;color:var(--mut)}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff}input:focus{outline:2px solid var(--g2);border-color:var(--g2)}
-.btn{width:100%;padding:12px;border:0;border-radius:10px;background:var(--g);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:14px}.btn:disabled{opacity:.55}
-.btn.gg{background:#fff;color:#333;border:1px solid #cfd8d2;display:flex;gap:10px;align-items:center;justify-content:center;margin-top:0}.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
-.tabs{display:flex;background:var(--lg);border-radius:10px;padding:3px;margin:16px 0 4px}.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}.tabs button.on{background:#fff;color:var(--g);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:16px 0 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
-.row{display:flex;justify-content:space-between;font-size:13px;margin-top:12px}.row a,.lnk{color:var(--g);text-decoration:none;cursor:pointer;background:none;border:0;font:inherit;padding:0}
-.msg{margin-top:12px;font-size:13px;padding:9px 11px;border-radius:9px;display:none}.msg.err{display:block;background:#fdecec;color:var(--danger)}.msg.ok{display:block;background:var(--lg);color:var(--g)}
-.contact{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}.contact a{display:inline-block;margin-top:6px;padding:8px 16px;border-radius:20px;background:#06C755;color:#fff;text-decoration:none;font-weight:600}
-.foot{position:fixed;left:0;right:0;bottom:8px;text-align:center;font-size:11px;font-weight:300;color:var(--mut)}[hidden]{display:none!important}
-.soc{display:flex;gap:12px;margin-top:12px}.soc button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid #cfd8d2;border-radius:12px;background:#fff;font:inherit;font-size:13px;color:#333;cursor:pointer}.soc button:disabled{opacity:.5}.soc img{width:44px;height:44px;object-fit:contain;border-radius:10px}.soc .fb{width:44px;height:44px;border-radius:10px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+:root{--p:#3a4bc4;--p2:#2f3ea8;--ink:#2b2f3a;--mut:#6b7280;--line:#d9dde5;--soft:#eef1f5;--danger:#d64545;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 14px 64px;font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 10% -10%,#e3e8ff 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#dff3ea 0,transparent 55%),#f5f7fb}
+.card{width:100%;max-width:400px;background:#fff;border-radius:18px;box-shadow:0 14px 44px rgba(40,50,110,.14);padding:26px 22px 22px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--p),#6573e0);color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+h1{font-size:21px;font-weight:500;margin:0 0 18px;text-align:center}.sub{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 16px}
+.sec{font-size:15px;font-weight:500;margin:18px 0 10px;color:var(--ink)}
+label{display:block;font-size:14px;margin:14px 0 6px;color:var(--ink)}
+.fld{position:relative}.fld>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--p);fill:none;stroke-width:1.8;pointer-events:none}
+input{width:100%;padding:12px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.fld input{padding-left:42px}.fld .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:34px;border:0;background:none;cursor:pointer;padding:0}.fld .eye svg{width:22px;height:22px;stroke:#2b2f3a;fill:none;stroke-width:1.8}.fld input.pwi{padding-right:46px}
+input:focus{outline:2px solid #aab3f0;border-color:var(--p)}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--p);box-shadow:none}
+.chk{display:flex;align-items:center;gap:9px;font-size:14px;margin:16px 0 0;color:var(--ink);cursor:pointer}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--p);color:#fff;font:inherit;font-size:16px;font-weight:500;cursor:pointer;margin-top:20px}.btn:hover{background:var(--p2)}.btn:disabled{opacity:.55}
+.btn.gg{background:#fff;color:#333;border:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:center;margin-top:0;font-size:15px;box-shadow:0 1px 0 rgba(0,0,0,.06)}.btn.gg:hover{background:#f8f9fb}
+.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:18px 0 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.soc{display:flex;gap:12px;margin-top:12px;justify-content:center}.soc button{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:10px 8px;border:0;border-radius:10px;background:var(--soft);font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.soc button:hover{background:#e4e8f0}.soc button:disabled{opacity:.5}
+.soc img,.soc .fb{width:30px;height:30px;border-radius:8px;object-fit:contain}.soc .fb{color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center}
+.row{display:flex;justify-content:space-between;align-items:center}.lnk{color:var(--p);text-decoration:none;cursor:pointer;background:none;border:0;font:inherit;padding:0}
+.lnk:hover{text-decoration:underline}
+.newu{text-align:center;font-size:15px;margin-top:20px}.newu .lnk{font-size:15px;text-decoration:underline;margin-left:6px}
+.msg{margin-top:14px;font-size:13px;padding:9px 11px;border-radius:9px;display:none}.msg.err{display:block;background:#fdecec;color:var(--danger)}.msg.ok{display:block;background:#e7f5ee;color:var(--ok)}
+.contact{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}.contact a{display:inline-block;margin-top:6px;padding:8px 16px;border-radius:20px;background:#06C755;color:#fff;text-decoration:none;font-weight:500}
+.foot{position:static;margin-top:16px;text-align:center;font-size:11px;font-weight:300;color:var(--mut)}[hidden]{display:none!important}
 .pend{text-align:center}.pend .ic{font-size:44px}
 </style></head><body>
 <div class="card">
-<div class="logo">e</div><h1 id="ttl">eService</h1><div class="sub" id="sub">เข้าสู่ระบบเจ้าหน้าที่</div>
+<div class="logo">e</div><h1 id="ttl">เข้าสู่ระบบ eService</h1>
 
 <div id="vLogin">
  <button class="btn gg" id="bG" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2 1.4-4.7 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>เข้าสู่ระบบด้วย Google</button>
  <div class="or">หรือเข้าสู่ระบบด้วย</div>
- <div class="soc"><button type="button" id="bThaid"><img src="img/thaid.png" alt="ThaiD" onerror="this.outerHTML='<span class=fb style=background:#1b3a8c>ThaiD</span>'"><span>ThaiD</span></button><button type="button" id="bLine"><img src="img/line.png" alt="LINE" onerror="this.outerHTML='<span class=fb style=background:#06C755>LINE</span>'"><span>LINE</span></button></div>
- <div class="or" style="margin-top:14px">หรือใช้อีเมล</div>
- <form id="fEm"><label>อีเมล</label><input id="em" type="email" autocomplete="username" required>
-  <label>รหัสผ่าน</label><input id="pw" type="password" autocomplete="current-password" required minlength="6">
-  <div id="pw2w" hidden><label>ยืนยันรหัสผ่าน</label><input id="pw2" type="password" autocomplete="new-password" minlength="6"></div>
+ <div class="soc"><button type="button" id="bThaid"><img src="img/thaid.png" alt="" onerror="this.outerHTML='<span class=fb style=background:#1b3a8c>ThaiD</span>'"><span>ThaiD</span></button><button type="button" id="bLine"><img src="img/line.png" alt="" onerror="this.outerHTML='<span class=fb style=background:#06C755>LINE</span>'"><span>LINE</span></button></div>
+ <div class="or">หรือใช้อีเมล</div>
+ <form id="fEm"><label for="em">อีเมล</label>
+  <div class="fld"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="em" type="email" placeholder="อีเมล" autocomplete="username" required></div>
+  <div class="row"><label for="pw" style="margin-bottom:6px">รหัสผ่าน</label><button type="button" class="lnk" id="bForgot" style="margin-top:8px">ลืมรหัสผ่าน</button></div>
+  <div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="pw" class="pwi" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required minlength="6"><button type="button" class="eye" id="bEye" aria-label="แสดง/ซ่อนรหัสผ่าน"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div id="pw2w" hidden><label for="pw2">ยืนยันรหัสผ่าน</label><div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="pw2" type="password" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password" minlength="6"></div></div>
+  <label class="chk"><input type="checkbox" id="rem" checked>จำการเข้าระบบของฉัน</label>
   <button class="btn" id="bEm" type="submit">เข้าสู่ระบบ</button>
-  <div class="row"><button type="button" class="lnk" id="bForgot">ลืมรหัสผ่าน?</button><button type="button" class="lnk" id="bReg">ลงทะเบียน</button></div></form>
+  <div class="newu"><span id="regLead">ผู้ใช้ใหม่ ?</span><button type="button" class="lnk" id="bReg">สมัครสมาชิก</button></div></form>
 </div>
 
 <div id="vProfile" hidden><form id="fPro"><div class="sub" style="margin-bottom:6px">กรอกข้อมูลเพื่อขอสิทธิ์เข้าใช้งาน ผู้ดูแลระบบจะตรวจสอบและอนุมัติ</div>
@@ -46,7 +59,7 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 <div class="contact">ต้องการความช่วยเหลือ?<br><a href="https://line.me/R/ti/p/%40632mvydc" target="_blank" rel="noopener">💬 ติดต่อ Admin ทาง LINE @632mvydc</a>
  <div style="margin-top:10px"><a href="staff.html?line=1" style="background:none;color:var(--g);padding:0;font-weight:400;font-size:12px">เข้าสู่ระบบด้วยบัญชี LINE (เดิม)</a></div></div>
 </div>
-<div class="foot">เวอร์ชัน 3.8-i<br>@PowerBy-TadaGroup</div>
+<div class="foot">เวอร์ชัน 3.9-j<br>@PowerBy-TadaGroup</div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -71,8 +84,9 @@ async function route(){msg('');try{const r=await api('authStatus');
  catch(e){msg(e.message);show('vLogin')}}
 function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
 $('#bG').onclick=async()=>{msg('');try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());msg(emsg(e))}};
-let reg=false;$('#bReg').onclick=()=>{reg=!reg;$('#pw2w').hidden=!reg;$('#bEm').textContent=reg?'ลงทะเบียน':'เข้าสู่ระบบ';$('#bReg').textContent=reg?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ลงทะเบียน';$('#pw').autocomplete=reg?'new-password':'current-password';msg('')};
-$('#fEm').onsubmit=async e=>{e.preventDefault();msg('');const b=$('#bEm'),t=b.textContent;busy(b,true);try{const em=$('#em').value.trim(),pw=$('#pw').value;
+$('#bEye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
+let reg=false;$('#bReg').onclick=()=>{reg=!reg;$('#pw2w').hidden=!reg;$('#bEm').textContent=reg?'สมัครสมาชิก':'เข้าสู่ระบบ';$('#regLead').textContent=reg?'มีบัญชีแล้ว ?':'ผู้ใช้ใหม่ ?';$('#bReg').textContent=reg?'เข้าสู่ระบบ':'สมัครสมาชิก';$('#pw').autocomplete=reg?'new-password':'current-password';msg('')};
+$('#fEm').onsubmit=async e=>{e.preventDefault();msg('');const b=$('#bEm'),t=b.textContent;busy(b,true);try{const em=$('#em').value.trim(),pw=$('#pw').value;try{await auth.setPersistence($('#rem').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}
  if(reg){if(pw!==$('#pw2').value)throw{message:'รหัสผ่านยืนยันไม่ตรงกัน'};await auth.createUserWithEmailAndPassword(em,pw)}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){msg(emsg(x))}busy(b,false,t)};
 $('#bForgot').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg('กรอกอีเมลก่อน แล้วกด “ลืมรหัสผ่าน” อีกครั้ง');return}try{await auth.sendPasswordResetEmail(em);msg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ '+em+' แล้ว (ตรวจสอบกล่องจดหมายขยะด้วย)','ok')}catch(x){msg(emsg(x))}};
 $('#fPro').onsubmit=async e=>{e.preventDefault();msg('');const b=e.submitter||e.target.querySelector('.btn');busy(b,true);try{await api('authRegister',{firstName:$('#fn').value,lastName:$('#ln').value,position:$('#po').value,department:$('#dp').value,phone:$('#ph2').value});await route()}catch(x){msg(x.message)}busy(b,false)};
