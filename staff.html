@@ -33,6 +33,7 @@ label{font-size:13px;color:var(--mut);font-weight:600;display:block;margin:0 0 3
 .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--g);color:#fff}
 .btn.sec{background:#fff;color:var(--g);border:1px solid #9bbfa9}.btn.danger{background:var(--danger)}.btn.warn{background:var(--warn);color:#3b2a00}.btn:disabled{opacity:.5}.btn.sm{padding:5px 10px;font-size:13px}
 .tk{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--g2);border-radius:12px;padding:11px 13px;margin-bottom:9px;cursor:pointer}
+.tkrow{display:flex;gap:8px;align-items:flex-start}.tkrow .tk{flex:1;min-width:0}.tkrow .tksel{width:20px;height:20px;margin-top:16px;flex:none}.bulk{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bulk .sp{flex:1}
 .tk.overdue{border-left-color:var(--danger)}.tk.near{border-left-color:var(--warn)}.tk.done{border-left-color:#9aa}
 .tk .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tk b.id{font-size:13.5px;color:var(--g)}.tk h4{margin:3px 0;font-size:15.5px}.tk p{margin:0;color:var(--mut);font-size:13px}
 .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:#e9eef0;color:#40545d}
@@ -70,11 +71,12 @@ const $=s=>document.querySelector(s);
 const ROLE={ADMIN:'ผู้ดูแลระบบ',EXEC:'ผู้บริหาร',HEAD:'หัวหน้ากอง',STAFF:'เจ้าหน้าที่',USER:'ประชาชน'};
 const SVC={sos:'แจ้งเหตุเร่งด่วน',request:'ขอรับบริการ',report:'แจ้งปัญหา/ร้องเรียน',permit:'ขออนุญาต',payment:'ภาษี/ชำระเงิน',default:'ทั่วไป (ค่าเริ่มต้น)'};
 const SLAT={ok:'ปกติ',near:'ใกล้ครบกำหนด',overdue:'เกินกำหนด',paused:'หยุดเวลา',met:'ทันกำหนด',late:'ปิดล่าช้า',na:'-'};
-const MOVE={RECEIVED:'รับเรื่อง',VERIFYING:'เริ่มตรวจสอบ',WAITING_DOCUMENT:'ขอเอกสารเพิ่ม/พักงาน',ASSIGNED:'มอบหมาย / ส่งต่อ',IN_PROGRESS:'เริ่ม/กลับไปดำเนินการ',WAITING_APPROVAL:'ส่งหัวหน้าตรวจสอบ',COMPLETED:'อนุมัติปิดงาน',REJECTED:'ปฏิเสธ',CANCELLED:'ยกเลิก'};
-const ACT={CREATE:'รับเรื่อง',UPDATE:'แก้ไขข้อมูล',STATUS:'เปลี่ยนสถานะ',ASSIGN:'มอบหมาย/ส่งต่อ',APPROVE:'อนุมัติปิดงาน',SEND_BACK:'ส่งกลับแก้ไข',PROGRESS:'ความคืบหน้า',ATTACH:'แนบไฟล์'};
+const MOVE={RECEIVED:'รับเรื่อง',VERIFYING:'เริ่มตรวจสอบ',WAITING_DOCUMENT:'ขอเอกสารเพิ่ม/พักงาน',ASSIGNED:'มอบหมาย / ส่งต่อ',IN_PROGRESS:'เริ่ม/กลับไปดำเนินการ',WAITING_APPROVAL:'ส่งหัวหน้าตรวจสอบ',COMPLETED:'ปิดงาน',REJECTED:'ปฏิเสธ',CANCELLED:'ยกเลิก'};
+const ACT={CREATE:'รับเรื่อง',UPDATE:'แก้ไขข้อมูล',STATUS:'เปลี่ยนสถานะ',ASSIGN:'มอบหมาย/ส่งต่อ',APPROVE:'อนุมัติปิดงาน',CLOSE:'ปิดงานโดยผู้ดูแล',SEND_BACK:'ส่งกลับแก้ไข',PROGRESS:'ความคืบหน้า',ATTACH:'แนบไฟล์'};
 const pipe=v=>esc(String(v??'').replace(/\|/g,' • '));
 const NEEDR={REJECTED:1,CANCELLED:1,WAITING_DOCUMENT:1};
 const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const SEL=new Set();
 let ME=null,CFG=null,idToken='',view='',nav=[],lastTickets=[],tf={};
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
@@ -155,11 +157,30 @@ async function vTickets(){
   ${ME.role!=='STAFF'?`<div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" name="mine" value="1" style="width:auto"${tf.mine?' checked':''}> เฉพาะที่มอบหมายให้ฉัน</label></div>`:''}
   <div class="row wide"><button class="btn">ค้นหา</button><button type="button" class="btn sec" id="treset">ล้าง</button></div></form>
   <p class="mut">พบ ${r.total} รายการ${r.total>r.tickets.length?` (แสดง ${r.tickets.length} รายการล่าสุด)`:''}</p>
-  <div id="tlist">${r.tickets.map(tkCard).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>'}</div>`;
+  <div id="bulkBar"></div>
+  <div id="tlist">${r.tickets.map(tkRow).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>'}</div>`;
+  SEL.clear();bulkBar();
   $('#tform').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));o.mine=!!o.mine||ME.role==='STAFF';Object.keys(o).forEach(k=>{if(o[k]===''||o[k]===false)delete o[k]});tf=o;go(view,o)};
   $('#treset').onclick=()=>go(view==='mine'?'mine':'tickets');
-  $('#tlist').onclick=e=>{const b=e.target.closest('.tk');if(b)openTicket(b.dataset.id)};
+  $('#tlist').onclick=e=>{const c=e.target.closest('.tksel');if(c){c.checked?SEL.add(c.dataset.id):SEL.delete(c.dataset.id);bulkBar();return}const b=e.target.closest('.tk');if(b)openTicket(b.dataset.id)};
 }
+const canBulk=()=>ME&&(ME.role==='ADMIN'||ME.role==='HEAD');
+function tkRow(t){return canBulk()&&t.canClose?`<div class="tkrow"><input type="checkbox" class="tksel" data-id="${esc(t.ticketId)}" aria-label="เลือก ${esc(t.ticketId)}"${SEL.has(t.ticketId)?' checked':''}>${tkCard(t)}</div>`:tkCard(t)}
+function bulkBar(){const el=$('#bulkBar');if(!el)return;const ids=lastTickets.filter(t=>t.canClose).map(t=>t.ticketId);
+  if(!canBulk()||!ids.length){el.innerHTML='';return}
+  const all=ids.every(i=>SEL.has(i));
+  el.innerHTML=`<div class="card bulk"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="bkAll" style="width:auto"${all?' checked':''}> เลือกทั้งหมดที่ปิดได้ (${ids.length} งาน)</label><span class="mut">เลือกแล้ว ${SEL.size} งาน</span><span class="sp"></span><button class="btn sm" id="bkGo"${SEL.size?'':' disabled'}>ปิดงานที่เลือก</button></div><div id="bkForm"></div>`;
+  $('#bkAll').onchange=e=>{ids.forEach(i=>e.target.checked?SEL.add(i):SEL.delete(i));document.querySelectorAll('.tksel').forEach(x=>x.checked=SEL.has(x.dataset.id));bulkBar()};
+  $('#bkGo').onclick=bulkForm}
+function bulkForm(){const n=SEL.size;if(!n)return;
+  $('#bkForm').innerHTML=`<form id="bkf" class="card" style="margin-top:8px"><b>ปิดงาน ${n} งาน</b><p class="mut" style="margin:4px 0">งานที่อยู่ก่อนขั้น "รออนุมัติ" จะถูกปิดโดยข้ามขั้นตอน ประชาชนแต่ละรายได้รับแจ้งปิดงานทาง LINE ทำย้อนกลับไม่ได้</p><label>เหตุผล/หมายเหตุการปิดงาน (จำเป็น — ใช้กับทุกงานที่เลือก)</label><textarea name="reason" rows="2" required></textarea><div class="row" style="margin-top:8px"><button class="btn sm danger">ยืนยันปิด ${n} งาน</button><button type="button" class="btn sec sm" id="bkc">ยกเลิก</button></div><div id="bkProg" class="mut"></div></form>`;
+  $('#bkc').onclick=()=>{$('#bkForm').innerHTML=''};
+  $('#bkf').onsubmit=async e=>{e.preventDefault();const reason=new FormData(e.target).get('reason'),ids=[...SEL],bt=e.submitter;busy(bt,1);let ok=0,bad=[];
+    try{for(let i=0;i<ids.length;i+=20){$('#bkProg').textContent=`กำลังปิดงาน ${Math.min(i+20,ids.length)}/${ids.length}…`;const r=await call('boBulkClose',{ids:ids.slice(i,i+20),reason});ok+=r.done.length;bad=bad.concat(r.failed);r.done.forEach(x=>SEL.delete(x))}}
+    catch(x){bad.push({id:'-',error:x.message})}
+    toast(`ปิดงานสำเร็จ ${ok} งาน${bad.length?` · ไม่สำเร็จ ${bad.length}`:''}`);
+    if(bad.length)setTimeout(()=>toast('ไม่สำเร็จ: '+bad.slice(0,3).map(b=>b.id+' '+b.error).join(' | ')),2500);
+    const r=await call('boTickets',tf);lastTickets=r.tickets;const l=$('#tlist');if(l)l.innerHTML=r.tickets.map(tkRow).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>';bulkBar()}}
 function tkCard(t){const done=['COMPLETED','REJECTED','CANCELLED'].includes(t.statusCode);
   return`<button class="tk ${done?'done':t.slaState}" data-id="${esc(t.ticketId)}"><div class="r1"><b class="id">${esc(t.ticketId)}</b><span class="pill st">${esc(t.status)}</span>${slaPill(t)}${t.priority==='ด่วน'?'<span class="pill urgent">ด่วน</span>':''}<span class="sp"></span><span class="mut" style="font-size:12px">${fmt(t.createdAt)}</span></div><h4>${esc(t.subject)}</h4><p>${esc(SVC[t.service]||t.service)} • ${esc(t.department||'ยังไม่ระบุกอง')} • ผู้รับผิดชอบ: ${esc(t.assignedTo||'ยังไม่มอบหมาย')}${done?'':` • กำหนด ${fmt(t.due)}`}</p><div class="bar"><i style="width:${t.progress}%"></i></div></button>`}
 
@@ -194,10 +215,10 @@ function renderTicket(r){
   }else area.innerHTML=`<p class="mut" style="margin:8px 0">${['COMPLETED','REJECTED','CANCELLED'].includes(t.statusCode)?'งานนี้ปิดแล้ว':'ท่านไม่มีสิทธิ์ดำเนินการในสถานะนี้ (ดูข้อมูลได้อย่างเดียว)'}</p>`;
 }
 function moveForm(r,to){
-  const t=r.ticket,send=t.statusCode==='WAITING_APPROVAL'&&to==='IN_PROGRESS',need=NEEDR[to]||send;
+  const t=r.ticket,send=t.statusCode==='WAITING_APPROVAL'&&to==='IN_PROGRESS',need=NEEDR[to]||send||(to==='COMPLETED'&&t.statusCode!=='WAITING_APPROVAL');
   let extra='';
   if(to==='ASSIGNED'){extra=(r.canAssignDept?`<label>กอง/หน่วยงาน</label><select name="department" id="mvDept">${deptOpts(t.department)}</select>`:`<input type="hidden" name="department" value="${esc(t.department)}">`)+`<label>มอบหมายเจ้าหน้าที่${r.canAssignDept?' (เลือกกองใหม่แล้วบันทึก เพื่อให้หัวหน้ากองมอบหมายต่อ)':''}</label><select name="assignedToId"><option value="">— ไม่ระบุ (ให้หัวหน้ากองมอบหมายต่อ) —</option>${r.staff.map(s=>`<option value="${esc(s.id)}"${s.id===t.assignedToId?' selected':''}>${esc(s.name)}${s.position?' ('+esc(s.position)+')':''}${s.role==='HEAD'?' [หัวหน้า]':''}</option>`).join('')}</select>`}
-  $('#mvForm').innerHTML=`<form id="mf" style="margin-top:10px"><b>${MOVE[to]||to}</b>${extra}<label>${need?'เหตุผล/รายละเอียด (จำเป็น'+(to==='WAITING_DOCUMENT'?' — ระบุเอกสารที่ต้องการ ระบบแจ้งประชาชนผ่าน LINE':'')+')':'หมายเหตุ (ไม่บังคับ)'}</label><textarea name="reason" rows="2" ${need?'required':''}></textarea><div class="row" style="margin-top:8px"><button class="btn sm">ยืนยัน</button><button type="button" class="btn sec sm" id="mfc">ยกเลิก</button></div></form>`;
+  $('#mvForm').innerHTML=`<form id="mf" style="margin-top:10px"><b>${MOVE[to]||to}</b>${extra}<label>${need?'เหตุผล/รายละเอียด (จำเป็น'+(to==='WAITING_DOCUMENT'?' — ระบุเอกสารที่ต้องการ ระบบแจ้งประชาชนผ่าน LINE':to==='COMPLETED'?' — ปิดงานโดยข้ามขั้นตอน ระบบบันทึกในประวัติและแจ้งประชาชน':'')+')':'หมายเหตุ (ไม่บังคับ)'}</label><textarea name="reason" rows="2" ${need?'required':''}></textarea><div class="row" style="margin-top:8px"><button class="btn sm">ยืนยัน</button><button type="button" class="btn sec sm" id="mfc">ยกเลิก</button></div></form>`;
   $('#mfc').onclick=()=>$('#mvForm').innerHTML='';
   $('#mf').onsubmit=async e=>{e.preventDefault();const bt=e.submitter||$('#mf button');busy(bt,1);try{await call('boTransition',{ticketId:t.ticketId,to,...Object.fromEntries(new FormData(e.target))});toast('บันทึกแล้ว และแจ้งผู้เกี่ยวข้องทาง LINE');renderTicket(await call('boTicket',{ticketId:t.ticketId}));refreshList()}catch(x){toast(x.message);busy(bt,0)}};
 }
@@ -207,7 +228,7 @@ async function upload(id){
   const f=$('#afile').files[0];if(!f)return toast('กรุณาเลือกไฟล์ก่อน');const bt=$('#aup');busy(bt,1);
   try{let data,mime;if(f.type==='application/pdf'){if(f.size>3.5e6)throw new Error('ไฟล์ PDF ใหญ่เกิน 3.5 MB');data=await readB64(f);mime=f.type}else if(/^image\//.test(f.type)){data=await resizeImg(f);mime='image/jpeg'}else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
     await call('boAttach',{ticketId:id,kind:$('#akind').value,mime,data});toast('อัปโหลดแล้ว');renderTicket(await call('boTicket',{ticketId:id}))}catch(e){toast(e.message)}busy(bt,0)}
-function refreshList(){if(view==='tickets'||view==='mine'){call('boTickets',tf).then(r=>{lastTickets=r.tickets;const l=$('#tlist');if(l)l.innerHTML=r.tickets.map(tkCard).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>'}).catch(()=>{})}}
+function refreshList(){if(view==='tickets'||view==='mine'){call('boTickets',tf).then(r=>{lastTickets=r.tickets;const l=$('#tlist');if(l)l.innerHTML=r.tickets.map(tkRow).join('')||'<div class="card center mut">ไม่พบคำร้องตามเงื่อนไข</div>';bulkBar()}).catch(()=>{})}}
 
 /* ---------- users ---------- */
 let uq={q:'',role:''};
