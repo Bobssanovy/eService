@@ -82,10 +82,11 @@ function initAcct(me){
 function contactAdmin(){openUrl('https://line.me/R/ti/p/'+encodeURIComponent(ADMIN_OA))}
 function toggleFs(){var d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
   try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;var r=f.call(e);if(r&&r.catch)r.catch(function(){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')})}}catch(x){toast('อุปกรณ์นี้ไม่รองรับโหมดเต็มหน้าจอ')}}
-function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}document.body.classList.toggle('isfs',!!on);fitFs()}
-function fitFs(){var m=document.getElementById('main');if(!m)return;m.style.zoom='';if(!document.body.classList.contains('isfs')||!m.querySelector('.kc,#perfTbl'))return;
-  setTimeout(function(){var z=1;var av=innerHeight;for(var i=0;i<8;i++){m.style.zoom=z;var h=m.scrollHeight*z;var nz=Math.max(.4,Math.min(1.5,z*av/Math.max(h,1)*.985));if(Math.abs(nz-z)<.005)break;z=nz}for(var j=0;j<10&&z>.4;j++){m.style.zoom=z;if(m.scrollHeight*z<=av-2)break;z=Math.max(.4,z*.96)}m.style.zoom=z},60)}
-window.addEventListener('resize',function(){if(document.body.classList.contains('isfs'))fitFs()});
+function fsSync(){var b=document.getElementById('fsBtn'),on=document.fullscreenElement||document.webkitFullscreenElement;if(b){b.textContent=on?'🗗':'⛶';b.title=on?'ออกจากเต็มหน้าจอ':'เต็มหน้าจอ (สำหรับนำเสนอ)'}document.body.classList.toggle('isfs',!!on);fitFs();if(!on){[150,500].forEach(function(t){setTimeout(function(){if(!fsOn()){var m=document.getElementById('main');if(m)m.style.zoom='';document.body.classList.remove('isfs')}},t)})}}
+var fitT=0;function fsOn(){return document.body.classList.contains('isfs')&&!!(document.fullscreenElement||document.webkitFullscreenElement)}
+function fitFs(){clearTimeout(fitT);var m=document.getElementById('main');if(!m)return;m.style.zoom='';if(!fsOn()||!m.querySelector('.kc,#perfTbl'))return;
+  fitT=setTimeout(function(){if(!fsOn()){m.style.zoom='';return}var z=1;var av=innerHeight;for(var i=0;i<8;i++){m.style.zoom=z;var h=m.scrollHeight*z;var nz=Math.max(.4,Math.min(1.5,z*av/Math.max(h,1)*.985));if(Math.abs(nz-z)<.005)break;z=nz}for(var j=0;j<10&&z>.4;j++){m.style.zoom=z;if(m.scrollHeight*z<=av-2)break;z=Math.max(.4,z*.96)}m.style.zoom=z},60)}
+window.addEventListener('resize',function(){if(fsOn())fitFs();else{clearTimeout(fitT);var m=document.getElementById('main');if(m&&!document.body.classList.contains('isfs'))m.style.zoom=''}});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 (function(){var f=document.createElement('div');f.id='appfoot';f.innerHTML='เวอร์ชัน '+UI_VERSION+'<br>@PowerBy-TadaGroup';document.body.appendChild(f);var x=document.createElement('button');x.id='fsExit';x.type='button';x.title='ออกจากเต็มหน้าจอ (Esc)';x.textContent='✕';x.onclick=toggleFs;document.body.appendChild(x)})();
 function logout(){
