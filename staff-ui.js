@@ -58,7 +58,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-t';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-x';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -70,9 +70,9 @@ function initAcct(me){
   var menu=document.getElementById('acctMenu');
   function pic(){return me.photoUrl||window.__pic||''}
   function fill(){menu.innerHTML='<div class="who"><span class="av" id="avMenu">'+ini+'</span><div><b>'+esc(me.name)+'</b><div class="mut" style="font-size:13px">'+esc(me.roleName||ROLE[me.role]||me.role)+(me.department?' · '+esc(me.department):'')+'</div><span class="ok">✓ ลงทะเบียนแล้ว</span></div></div>'+
-    '<button class="mi" type="button" id="miReg">📝 แก้ไขข้อมูลของฉัน</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
+    '<button class="mi" type="button" id="miReg">🖼 แก้ไขรูปโปรไฟล์ / เปลี่ยนรหัสผ่าน</button><button class="mi out" type="button" id="miOut">🚪 ออกจากระบบ</button>';
     if(pic()){document.getElementById('avMenu').innerHTML=avIn(me)}
-    document.getElementById('miReg').onclick=function(){openUrl('https://line.me/R/oaMessage/'+encodeURIComponent(REG_OA)+'/?'+encodeURIComponent('ลงทะเบียน'))};
+    document.getElementById('miReg').onclick=function(){menu.hidden=true;acctDlg()};
     document.getElementById('miOut').onclick=logout}
   document.getElementById('fsBtn').onclick=toggleFs;
   document.getElementById('acctBtn').onclick=function(e){e.stopPropagation();if(menu.hidden)fill();menu.hidden=!menu.hidden};
@@ -215,6 +215,28 @@ window.go=function(v,params){
   X[v]().catch(function(e){document.getElementById('main').innerHTML='<div class="card err">'+esc(e.message)+'</div>'});
 };
 
+/* ---- my account: profile photo upload + change password (3.11-x) ---- */
+function sqImg(file,n){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){var m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=function(){rej(new Error('อ่านรูปภาพไม่ได้'))};img.src=u})}
+function pwProvider(){try{var u=window.__fbUser;if(!u)return window.__sess||window.__call?'line':'';var ids=(u.providerData||[]).map(function(p){return p.providerId});return ids.indexOf('password')>=0?'password':ids.indexOf('google.com')>=0?'google':'other'}catch(e){return ''}}
+function pwErr(e){var c=e&&e.code||'';return({'auth/wrong-password':'รหัสผ่านปัจจุบันไม่ถูกต้อง','auth/invalid-credential':'รหัสผ่านปัจจุบันไม่ถูกต้อง','auth/weak-password':'รหัสผ่านใหม่ง่ายเกินไป (อย่างน้อย 8 ตัวอักษร)','auth/too-many-requests':'ลองผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่','auth/requires-recent-login':'กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ก่อนเปลี่ยนรหัสผ่าน','auth/network-request-failed':'เชื่อมต่อไม่ได้ กรุณาลองใหม่'})[c]||(e&&e.message)||'เปลี่ยนรหัสผ่านไม่สำเร็จ'}
+function acctDlg(){
+  var pv=pwProvider(),has=!!ME.photoUrl;
+  var pw=pv==='password'?'<form id="pwF" autocomplete="off"><label>รหัสผ่านปัจจุบัน</label><input type="password" name="cur" autocomplete="current-password" required><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input type="password" name="nw" minlength="8" autocomplete="new-password" required><label>พิมพ์รหัสผ่านใหม่อีกครั้ง</label><input type="password" name="nw2" minlength="8" autocomplete="new-password" required><div class="row" style="margin-top:10px"><button class="btn" type="submit">เปลี่ยนรหัสผ่าน</button></div></form>'
+   :pv==='google'?'<p class="mut">บัญชีนี้เข้าสู่ระบบด้วย Google จึงไม่มีรหัสผ่านในระบบนี้ เปลี่ยนรหัสผ่านได้ที่ <a target="_blank" rel="noopener" href="https://myaccount.google.com/security">บัญชี Google ของท่าน</a></p>'
+   :'<p class="mut">บัญชีนี้เข้าสู่ระบบด้วย LINE/ThaiD จึงไม่มีรหัสผ่านในระบบนี้</p>';
+  pDlg('<h3>🖼 รูปโปรไฟล์</h3><div style="display:flex;justify-content:center;margin:6px 0" id="acAv">'+avatar({id:ME.id,photo:ME.photoUrl||''},96)+'</div>'
+   +'<input type="file" id="acFile" accept="image/*"><p class="mut" style="font-size:12.5px;margin:6px 0">ระบบจะตัดรูปเป็นสี่เหลี่ยมจัตุรัสให้อัตโนมัติ รูปจริงจะแสดงให้ผู้ที่เปิดหน้าผลงานเห็น ควรใช้รูปที่เจ้าตัวยินยอมเท่านั้น</p>'
+   +'<div class="row"><button class="btn" type="button" id="acUp">อัปโหลดรูป</button>'+(has?'<button class="btn sec" type="button" id="acRm">ลบรูป (ใช้รูปเริ่มต้น)</button>':'')+'</div>'
+   +'<hr style="margin:16px 0;border:0;border-top:1px solid #e3ebe5"><h3>🔑 เปลี่ยนรหัสผ่าน</h3>'+pw+'<div class="row" style="margin-top:14px"><button class="btn sec" type="button" id="acX">ปิด</button></div>');
+  pEl('acX').onclick=pClose;
+  function applyPhoto(u){ME.photoUrl=u;var t=document.getElementById('avTop');if(t)t.innerHTML=avIn(ME)}
+  pEl('acUp').onclick=async function(){var f=pEl('acFile').files[0];if(!f)return toast('กรุณาเลือกรูปก่อน');if(!/^image\//.test(f.type))return toast('รองรับเฉพาะรูปภาพ');var b=this;b.disabled=true;
+    try{var r=await call('boSetPhoto',{mime:'image/jpeg',data:await sqImg(f,256)});applyPhoto(r.photoUrl);toast('เปลี่ยนรูปโปรไฟล์แล้ว');acctDlg()}catch(x){toast(x.message);b.disabled=false}};
+  var rm=pEl('acRm');if(rm)rm.onclick=async function(){this.disabled=true;try{await call('boSetPhoto',{remove:true});applyPhoto('');toast('ลบรูปแล้ว');acctDlg()}catch(x){toast(x.message);this.disabled=false}};
+  var pf=pEl('pwF');if(pf)pf.onsubmit=async function(e){e.preventDefault();var f=e.target,btn=f.querySelector('button');
+    if(f.nw.value!==f.nw2.value)return toast('รหัสผ่านใหม่ทั้งสองครั้งไม่ตรงกัน');if(f.nw.value===f.cur.value)return toast('รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเดิม');
+    btn.disabled=true;try{var u=firebase.auth().currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,f.cur.value));await u.updatePassword(f.nw.value);f.reset();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){toast(pwErr(x))}btn.disabled=false};
+}
 /* ---- my profile: photo link + personal slogan (3.4-e) ---- */
 function profDlg(){
   pDlg('<h3>รูปและสโลแกนของฉัน</h3><form id="pff"><div style="display:flex;justify-content:center;margin:6px 0">'+avatar({id:ME.id,photo:ME.photoUrl||''},96)+'</div>'
