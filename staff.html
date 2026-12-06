@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-build="3.11-x">
+<html lang="th" data-build="3.11-y">
 <head><script>(function(){try{var d=document.documentElement,b=d.getAttribute('data-build'),k='eservice.fresh.'+b;if(!b||/[?&]code=/.test(location.search)||sessionStorage.getItem(k))return;fetch(location.href.split('#')[0],{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<html[^>]*data-build="([^"]+)"/);if(m&&m[1]!==b){sessionStorage.setItem(k,'1');location.reload()}}).catch(function(){})}catch(e){}})();</script><link rel="icon" href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCAAwADADASIAAhEBAxEB/8QAHAAAAgMAAwEAAAAAAAAAAAAABAYDBQcAAQII/8QAKxAAAQMCBAUEAgMAAAAAAAAAAQIDBAURAAYSIRMiMUFRBxRhgTJxI1Jy/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIDBAD/xAAlEQACAgICAQIHAAAAAAAAAAABAgAREiEDQTFRYQQTIoGh0fD/2gAMAwEAAhEDEQA/APohk21YAFaYOY3aWpxIWhgOD933H0Ck/eDmja+My9Uok+k1WHment8relDwChZZF7BaSRsUkp1JuexB2tQJmaB3JM2Iuaa9JbajF4qGm1xv1xxL7amQ6Fp0EX1X2xn1J9QWMy0htEdJ93xA0UW5m1kbJUPJ3sehtiDMPqQxQaSmMGg5LdKkpZsdTvkgW2TfYn4NrnGQcjnl+XW68e8uVXDO9R4j1tiTmKVTG3EqVHaSo2/t3H0Ck/Ywes3tjPfSmmTDFl16ogqdnbNrWRcp1EqskEhKSq3Ukm3YADGgqN8ayuJq7mdWy3O2++IZ5jLiKZlNJead5C0pOriX7W74lSbXwo52qC48OXpWUkIZZBBsQHXLLIPY6UkX+cI16C+TH0LJ6i9TW6Dl+tTY+Uqc/VKxJPOEulbLABNgtzZKUgk9LnqL4DqOWUjNsWpZlakVRUdGl1cRI/lG5HEZO5AUSdSOo6jDXlpaaVQKdBp0RD0yUwmW+bhCQVJCiVHwLhIHgADFmX26qh6FPhN+5aSVJTqCwdtikjfx4xNucI9Id+LPftfX2nLxFltvx1+4dSarTqpB41MfbdYbPDshJRwyB+JSQNNhba2C0OJcvpUFaTY2N7HGfNypNLkO0eDom1uqSPdaLnRFRoQkqcPgafs7C+G/LkGRT6MhiWoLkla1uKBvqJUd7/q2Crs5sD6ahxAGzuWTrqGW1OOKCUpFyTjO89e8q1AnSabFdk8RqG80GUleoBxVwLdSNQJGHypQkVGA5FW46zrsUuNGy21AgpUk+QQDvt5wlOZHrodUGKnQ0Am/FNKVrPzo4vDv9W+MVpslYVqKSKKnueG2iwimSH3FtxDCZRLCXg0WFJbSClZPTcdBve+K+o50EuFMZylGQxT4ySZdWdQeC2P31cV4SLknxipzZlmpUGXGqNUps3OtOZ5nryOEhn/MZsAAfPMPIGJ4eXczeontjXoyct5WZIUxSmBocdHa4H4j5Nj4A647j+EQEux8/wBXrA/OxAUdRn9LW2HcruVNqO4kzn1KEiQbvyUJ5QtZGwBIVZI2At16l4Qb3wKwyzEjNRo7SGWGUBtttAslKQLAAeMEM98Uauoq+k//2Q==">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -281,13 +281,50 @@ async function vSettings(){
   const r=await call('boSettings'),ed=canAdmin();
   const row=(s,i)=>`<tr data-i="${i}"><td><input value="${esc(s.service)}" name="service" ${ed?'':'disabled'} style="min-width:90px"></td><td><input value="${esc(s.category)}" name="category" ${ed?'':'disabled'} placeholder="(ทุกหมวด)"></td><td><input type="number" min="1" value="${s.hours}" name="hours" ${ed?'':'disabled'} style="width:80px"></td><td><select name="mode" ${ed?'':'disabled'}><option value="working"${s.mode==='working'?' selected':''}>เฉพาะวันทำการ</option><option value="calendar"${s.mode==='calendar'?' selected':''}>ทุกวัน 24 ชม.</option></select></td><td><input type="number" min="0" value="${s.warnHours}" name="warnHours" ${ed?'':'disabled'} style="width:80px"></td></tr>`;
   $('#main').innerHTML=`<h2>ตั้งค่า SLA และวันหยุด</h2><div class="card"><h3>SLA ตามประเภทบริการ</h3><p class="mut" style="margin-top:0">ชื่อบริการ: sos, request, report, permit, payment และ default (ใช้เมื่อไม่ตรงข้อใด) • "เฉพาะวันทำการ" ไม่นับเสาร์-อาทิตย์และวันหยุด • ช่วงรอเอกสารจากประชาชนจะหยุดเวลาให้อัตโนมัติ</p><div class="tw"><table id="slat"><tr><th>บริการ</th><th>หมวด (ไม่บังคับ)</th><th>เวลา (ชม.)</th><th>นับเวลา</th><th>เตือนก่อน (ชม.)</th></tr>${r.sla.map(row).join('')}</table></div>${ed?'<div class="row" style="margin-top:8px"><button class="btn sec sm" id="sadd">+ เพิ่มแถว</button><button class="btn sm" id="ssave">บันทึก SLA</button></div>':''}</div>
-  <div class="card"><h3>วันหยุด (ไม่นับเวลา SLA)</h3><div class="tw"><table id="holt"><tr><th>วันที่ (ปปปป-ดด-วว ค.ศ.)</th><th>ชื่อวันหยุด</th></tr>${r.holidays.map(h=>`<tr><td><input value="${esc(h.date)}" name="date" ${ed?'':'disabled'}></td><td><input value="${esc(h.name)}" name="name" ${ed?'':'disabled'}></td></tr>`).join('')}</table></div>${ed?'<div class="row" style="margin-top:8px"><button class="btn sec sm" id="hadd">+ เพิ่มวันหยุด</button><button class="btn sm" id="hsave">บันทึกวันหยุด</button></div>':''}</div>`;
-  if(!ed)return;
+  <div class="card" id="holCard"></div>`;
+  if(ed){
   const rows=sel=>[...document.querySelectorAll(sel+' tr')].slice(1).map(tr=>Object.fromEntries([...tr.querySelectorAll('input,select')].map(i=>[i.name,i.value])));
   $('#sadd').onclick=()=>{$('#slat').insertAdjacentHTML('beforeend',row({service:'',category:'',hours:72,mode:'working',warnHours:24},99))};
-  $('#hadd').onclick=()=>{$('#holt').insertAdjacentHTML('beforeend','<tr><td><input name="date" placeholder="2026-12-10"></td><td><input name="name"></td></tr>')};
   $('#ssave').onclick=async()=>{try{await call('boSaveSla',{rows:rows('#slat').filter(x=>x.service)});toast('บันทึก SLA แล้ว')}catch(x){toast(x.message)}};
-  $('#hsave').onclick=async()=>{try{await call('boSaveHolidays',{rows:rows('#holt').filter(x=>x.date)});toast('บันทึกวันหยุดแล้ว')}catch(x){toast(x.message)}};
+  }
+  holCal(r,ed);
+}
+/* 12-month holiday calendar: Thai public holidays come from Google Calendar (read only); extra holidays are picked by clicking a day and need a name */
+const TMON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],TMS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function holCal(r,ed){
+  const G={};(r.thaiHolidays||[]).forEach(h=>G[h.date]=h.name);const X={};(r.holidays||[]).forEach(h=>X[h.date]=h.name||'');
+  let Y=new Date().getFullYear();const pad=n=>String(n).padStart(2,'0'),today=(()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})();
+  const tdate=k=>{const [y,m,d]=k.split('-').map(Number);return d+' '+TMS[m-1]+' '+(y+543)};
+  if(!document.getElementById('holCss'))document.head.insertAdjacentHTML('beforeend','<style id="holCss">.hcal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-top:10px}.hm{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}.hm h4{margin:0 0 6px;text-align:center;font-size:14px}.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12.5px}.hg b{color:var(--mut);font-weight:600;padding:2px 0}.hg span{padding:5px 0;border-radius:6px;min-height:26px}.hd-we{color:#9aa8a0}.hd-g{background:#fee2e2;color:#b91c1c;font-weight:700}.hd-x{background:var(--g);color:#fff;font-weight:700}.hd-k{cursor:pointer}.hd-k:hover{outline:2px solid var(--g2)}.hd-t{box-shadow:inset 0 0 0 1.5px var(--info)}.hleg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:8px 0}.hleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}.hx{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.hx .dt{min-width:110px;font-weight:600}.hx input{flex:1;min-width:180px}</style>');
+  const month=m=>{const first=new Date(Y,m,1).getDay(),n=new Date(Y,m+1,0).getDate();let h='<div class="hm"><h4>'+TMON[m]+' '+(Y+543)+'</h4><div class="hg">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>'<b>'+x+'</b>').join('');
+    for(let i=0;i<first;i++)h+='<span></span>';
+    for(let d=1;d<=n;d++){const k=Y+'-'+pad(m+1)+'-'+pad(d),dow=(first+d-1)%7,we=dow===0||dow===6,c=['']
+      ;if(G[k])c.push('hd-g');else if(k in X)c.push('hd-x');else if(we)c.push('hd-we');if(k===today)c.push('hd-t');
+      const click=ed&&!G[k]&&!we;if(click)c.push('hd-k');
+      h+='<span class="'+c.join(' ')+'"'+(click?' data-k="'+k+'"':'')+((G[k]||X[k])?' title="'+esc(G[k]||X[k])+'"':'')+'>'+d+'</span>'}
+    return h+'</div></div>'};
+  const draw=(focus)=>{
+    const xs=Object.keys(X).sort();
+    document.getElementById('holCard').innerHTML='<h3>วันหยุด (ไม่นับเวลา SLA)</h3><p class="mut" style="margin:0">วันหยุดราชการไทยอ้างอิงจาก Google Calendar "วันหยุดในประเทศไทย" (อัปเดตอัตโนมัติวันละครั้ง) '+(ed?'• กดที่วันทำการเพื่อเพิ่มเป็นวันหยุดพิเศษของหน่วยงาน แล้วใส่ชื่อวันหยุด • กดซ้ำเพื่อยกเลิก • เสาร์-อาทิตย์ไม่นับเวลา SLA อยู่แล้ว':'')+'</p>'
+     +(r.thaiOk?'':'<p class="err" style="margin:6px 0">⚠ ดึงปฏิทินวันหยุดไทยจาก Google ไม่ได้ในขณะนี้ (วันหยุดที่เคยดึงไว้ล่าสุดยังใช้คำนวณอยู่) '+(ed?'กด "โหลดวันหยุดไทยใหม่" เพื่อลองอีกครั้ง':'')+'</p>')
+     +'<div class="row" style="margin:10px 0;align-items:center"><button class="btn sec sm" id="hPrev" type="button">◀</button><b style="min-width:150px;text-align:center">พ.ศ. '+(Y+543)+' (ค.ศ. '+Y+')</b><button class="btn sec sm" id="hNext" type="button">▶</button><button class="btn sec sm" id="hToday" type="button">ปีนี้</button>'+(ed?'<button class="btn sec sm" id="hRef" type="button">โหลดวันหยุดไทยใหม่</button>':'')+'</div>'
+     +'<div class="hleg"><span><i style="background:#fee2e2"></i>วันหยุดราชการไทย (Google Calendar)</span><span><i style="background:var(--g)"></i>วันหยุดเพิ่มเติมที่เลือก</span><span><i style="background:#eef2ef"></i>เสาร์-อาทิตย์</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--info)"></i>วันนี้</span></div>'
+     +'<div class="hcal">'+Array.from({length:12},(_,m)=>month(m)).join('')+'</div>'
+     +'<h3 style="margin-top:16px">วันหยุดเพิ่มเติมที่เลือก ('+xs.length+' วัน)</h3>'
+     +(xs.length?xs.map(k=>'<div class="hx"><span class="dt">'+tdate(k)+'</span><input data-n="'+k+'" maxlength="100" value="'+esc(X[k])+'" placeholder="ชื่อวันหยุด (จำเป็น)" '+(ed?'':'disabled')+'>'+(ed?'<button class="btn sec sm" type="button" data-rm="'+k+'">✕</button>':'')+(G[k]?' <small class="mut">ตรงกับวันหยุดราชการ</small>':'')+'</div>').join(''):'<p class="mut">ยังไม่มีวันหยุดเพิ่มเติม</p>')
+     +(ed?'<div class="row" style="margin-top:10px"><button class="btn sm" id="hsave" type="button">บันทึกวันหยุด</button></div>':'');
+    const $$=id=>document.getElementById(id);
+    $$('hPrev').onclick=()=>{Y--;draw()};$$('hNext').onclick=()=>{Y++;draw()};$$('hToday').onclick=()=>{Y=new Date().getFullYear();draw()};
+    if(!ed)return;
+    document.querySelectorAll('#holCard [data-k]').forEach(el=>el.onclick=()=>{const k=el.dataset.k;if(k in X)delete X[k];else X[k]='';draw(k in X?k:'')});
+    document.querySelectorAll('#holCard [data-n]').forEach(i=>i.oninput=()=>{X[i.dataset.n]=i.value});
+    document.querySelectorAll('#holCard [data-rm]').forEach(b=>b.onclick=()=>{delete X[b.dataset.rm];draw()});
+    if(focus){const i=document.querySelector('#holCard [data-n="'+focus+'"]');if(i)i.focus()}
+    $$('hRef').onclick=async()=>{const b=$$('hRef');b.disabled=true;try{const n=await call('boRefreshHolidays',{});(n.thaiHolidays||[]).forEach(h=>G[h.date]=h.name);r.thaiOk=n.thaiOk;toast(n.thaiOk?'โหลดวันหยุดไทยจาก Google แล้ว':'ยังดึงจาก Google ไม่ได้');draw()}catch(x){toast(x.message);b.disabled=false}};
+    $$('hsave').onclick=async()=>{const rows=Object.keys(X).sort().map(k=>({date:k,name:(X[k]||'').trim()}));const bad=rows.find(x=>!x.name);if(bad){toast('กรุณาใส่ชื่อวันหยุดของวันที่ '+tdate(bad.date));const i=document.querySelector('#holCard [data-n="'+bad.date+'"]');if(i)i.focus();return}
+      const b=$$('hsave');b.disabled=true;try{await call('boSaveHolidays',{rows});toast('บันทึกวันหยุดแล้ว')}catch(x){toast(x.message)}b.disabled=false};
+  };
+  draw();
 }
 
 /* ---------- audit ---------- */
