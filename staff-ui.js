@@ -58,7 +58,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ag';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ah';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -137,20 +137,15 @@ async function vPlatform(){
       +'<p style="margin:6px 0">'+chip(t.lineTokenSet,'LINE token')+' '+chip(t.loginChannelSet,'Login channel')+(t.isDefault?'':' '+chip(!!t.liffId,'LIFF'))+'</p>')
     +(t.ownerEmail?'<p class="mut" style="margin:4px 0;font-size:13px">เจ้าขององค์กร: '+esc(t.ownerEmail)+'</p>':'')+(t.note?'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(t.note)+'</p>':'')
     +'<div class="row" style="margin-top:8px">'+(t.status==='deleted'?'<button class="btn sm sec" data-a="restore">กู้คืน</button>':
-      (t.isDefault?'<button class="btn sm sec" data-a="editmain">แก้ไข</button><button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button><button class="btn sm sec" data-a="links">ลิงก์</button>'
+      (t.isDefault?'<button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button><button class="btn sm sec" data-a="links">ลิงก์</button>'
       +(t.status==='active'?'<button class="btn sm warn" data-a="suspend">ระงับ</button>':'<button class="btn sm" data-a="activate">เปิดใช้งาน</button>')+'<button class="btn sm danger" data-a="del">ลบ</button>'))+'</div></div>'}).join('')
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
   pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
-    if(a==='edit')pForm(t);else if(a==='editmain')pMain(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
+    if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
-}
-async function pMain(t){var pk;try{pk=(await call('paPackages')).packages}catch(x){toast(x.message);return}
-  pDlg('<h3>แก้ไของค์กรหลัก: '+esc(t.name)+'</h3><form id="pF"><label>แพ็กเกจ</label><select name="packageId">'+pk.map(function(p){return'<option value="'+esc(p.packageId)+'"'+(p.packageId===t.packageId?' selected':'')+'>'+esc(p.name)+' ('+esc(p.packageId)+')</option>'}).join('')+'</select><p class="mut" style="font-size:13px">มีผลทันที: ฟีเจอร์ของระบบหลักจะเปิด/ปิดตามแพ็กเกจที่เลือก (ชื่อองค์กรแก้ที่ ธีม / โลโก้, องค์กรหลักไม่มีวันหมดอายุ)</p><div class="row" style="margin-top:12px"><button class="btn" id="pSave" type="submit">บันทึก</button><button class="btn sec" type="button" id="pCancel">ยกเลิก</button></div></form>');
-  pEl('pCancel').onclick=pClose;
-  pEl('pF').onsubmit=async function(ev){ev.preventDefault();var b=pEl('pSave');b.disabled=true;try{await call('paSaveMain',{packageId:ev.target.elements.packageId.value});pClose();toast('บันทึกแล้ว');go('platform')}catch(x){toast(x.message);b.disabled=false}};
 }
 async function pForm(t){var e=!!t,pk;try{pk=(await call('paPackages')).packages}catch(x){toast(x.message);return}
   var cur=e&&pk.some(function(p){return p.packageId===t.packageId})?t.packageId:'standard';
