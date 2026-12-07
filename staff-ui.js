@@ -58,7 +58,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ai';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ak';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -112,7 +112,7 @@ window.buildNav=function(){_nav();if(!ME)return;
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
   nav=nav.filter(function(x){return x[0]!=='depts'&&!(ME.role==='ADMIN'&&x[0]==='users')});
   var F=window.__features||{};for(var i=nav.length-1;i>=0;i--){var k=nav[i][0];if((k==='perf'&&F.perf===false)||(k==='report'&&F.report===false)||(k==='audit'&&F.audit===false))nav.splice(i,1)}
-  if(ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0)){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
+  if(F.approve!==false&&(ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0))){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
   if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();var d=r&&r.daysLeft;if(d==null||d>14||!r.me||r.me.role!=='ADMIN')return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
@@ -166,7 +166,7 @@ async function pPkgs(){var r;try{r=await call('paPackages')}catch(x){toast(x.mes
     +(isNew?'<label>รหัส (a-z 0-9 - _)</label><input data-f="id" maxlength="20" placeholder="เช่น gold">':'')+'<label style="margin-top:6px">ชื่อแพ็กเกจ</label><input data-f="name" maxlength="60" value="'+esc(isNew?'':p.name)+'">'
     +'<div style="margin:8px 0">'+fs.map(function(f){return'<label style="display:flex;gap:6px;align-items:center;font-weight:500;margin:2px 0"><input type="checkbox" data-ft="'+f.key+'" style="width:auto"'+(p.features.indexOf(f.key)>=0?' checked':'')+'> '+esc(f.label)+'</label>'}).join('')+'</div>'
     +'<div class="row"><button class="btn sm" type="button" data-s="1">บันทึก</button>'+(isNew?'':'<button class="btn sm sec" type="button" data-d="1">'+(p.builtin?'คืนค่ามาตรฐาน':'ลบ')+'</button>')+'</div></div>'};
-  pDlg('<h3>📦 จัดการแพ็กเกจ</h3><p class="mut" style="margin-top:0">ติ๊กฟีเจอร์ที่แต่ละแพ็กเกจเปิดให้ใช้ มีผลกับทุกองค์กรที่ใช้แพ็กเกจนั้นทันที ส่วนพื้นฐาน (คำร้อง ผู้ใช้ กอง ตั้งค่า SLA) เปิดให้ทุกแพ็กเกจ</p>'+r.packages.map(function(p){return blk(p,false)}).join('')+blk({packageId:'',name:'',features:[],used:0},true)+'<div class="row" style="margin-top:12px"><button class="btn sec" type="button" id="pPc">ปิด</button></div>');
+  pDlg('<h3>📦 จัดการแพ็กเกจ'+(r.specVersion?' <small class="mut">(ฟีเจอร์ Ver '+esc(r.specVersion)+')</small>':'')+'</h3><p class="mut" style="margin-top:0">ติ๊กฟีเจอร์ที่แต่ละแพ็กเกจเปิดให้ใช้ มีผลกับทุกองค์กรที่ใช้แพ็กเกจนั้นทันที ส่วนพื้นฐาน (คำร้อง ผู้ใช้ กอง ตั้งค่า SLA) เปิดให้ทุกแพ็กเกจ</p>'+r.packages.map(function(p){return blk(p,false)}).join('')+blk({packageId:'',name:'',features:[],used:0},true)+'<div class="row" style="margin-top:12px"><button class="btn sec" type="button" id="pPc">ปิด</button></div>');
   pEl('pPc').onclick=function(){pClose();go('platform')};
   pEl('dlg').querySelectorAll('[data-p]').forEach(function(c){
     c.querySelector('[data-s]').onclick=async function(){var id=c.dataset.p||c.querySelector('[data-f=id]').value.trim().toLowerCase(),ft=[].map.call(c.querySelectorAll('[data-ft]:checked'),function(i){return i.dataset.ft});
