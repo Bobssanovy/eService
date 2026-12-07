@@ -18,6 +18,7 @@ var css=document.createElement('style');css.textContent=
 '.kcard{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid #e3ece5;border-radius:16px;padding:12px;font:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}.kcard:active{transform:scale(.98)}'+
 '.kcard .ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}'+
 '.kcard b{display:block;font-size:24px;line-height:1.1}.kcard span{font-size:12.5px;color:#5d6f64}'+
+'.wh{display:flex;align-items:center;gap:8px}.wh h3{margin:0;flex:1}.wsel{font-size:12px;padding:2px 4px;border:1px solid #d5ddd7;border-radius:6px;background:#fff;color:#5d6f64;max-width:130px}.bmap{height:260px;border-radius:10px;margin-top:8px;z-index:0}'+
 '.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}'+
 '.donutw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.donutw ul{list-style:none;margin:0;padding:0;flex:1;min-width:150px;font-size:13.5px}.donutw li{display:flex;gap:8px;align-items:center;margin:4px 0}.donutw li i{width:11px;height:11px;border-radius:3px;flex:none}.donutw li b{margin-left:auto}'+
 '.gauges{display:flex;gap:14px;justify-content:space-around;flex-wrap:wrap}.gauge{text-align:center;font-size:13px;color:#5d6f64}.gauge svg{display:block;margin:auto}'+
@@ -58,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-an';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ao';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -413,6 +414,33 @@ function bars(monthly){
   var b=monthly.map(function(m,i){var h1=m.created/max*130,h2=m.completed/max*130,x=i*bw+8,w=Math.max(4,bw/2-8);return'<rect rx="3" x="'+x+'" y="'+(H-h1)+'" width="'+w+'" height="'+h1+'" fill="var(--g2)"><title>'+monthLabel(m.month)+' รับ '+m.created+'</title></rect><rect rx="3" x="'+(x+w+2)+'" y="'+(H-h2)+'" width="'+w+'" height="'+h2+'" fill="#3984C6"><title>'+monthLabel(m.month)+' เสร็จ '+m.completed+'</title></rect><text x="'+(x+w)+'" y="168" font-size="10" text-anchor="middle" fill="#5d6f64">'+monthLabel(m.month)+'</text>'}).join('');
   return'<svg viewBox="0 0 '+W+' 175" style="width:100%">'+g+b+'</svg>';
 }
+function pareto(list){
+  if(!list||!list.length)return'<p class="mut">ยังไม่มีข้อมูล</p>';
+  var top=list.slice(0,8),rest=list.slice(8).reduce(function(a,x){return a+x.n},0);if(rest)top.push({l:'อื่น ๆ',n:rest});
+  var tot=top.reduce(function(a,x){return a+x.n},0),max=Math.max.apply(null,top.map(function(x){return x.n})),W=600,L=34,R=34,pw=W-L-R,y0=150,ph=130,bw=pw/top.length,cum=0,g='',b='',pts=[];
+  [0,.5,1].forEach(function(f){var y=y0-f*ph;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eee8"/><text x="'+(L-4)+'" y="'+(y+3)+'" font-size="9" text-anchor="end" fill="#8a9a90">'+Math.round(max*f)+'</text><text x="'+(W-R+4)+'" y="'+(y+3)+'" font-size="9" fill="#8a9a90">'+Math.round(f*100)+'%</text>'});
+  var y80=y0-.8*ph;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y80+'" y2="'+y80+'" stroke="#F59E0B" stroke-dasharray="4 3"/><text x="'+(L+2)+'" y="'+(y80-3)+'" font-size="9" fill="#B45309">80%</text>';
+  top.forEach(function(x,i){var h=x.n/max*ph,cx=L+i*bw+bw/2;cum+=x.n;var cy=y0-cum/tot*ph;pts.push(cx+','+cy);var lb=x.l.length>11?x.l.slice(0,10)+'…':x.l;
+    b+='<rect rx="3" x="'+(L+i*bw+5)+'" y="'+(y0-h)+'" width="'+Math.max(4,bw-10)+'" height="'+h+'" fill="#3984C6"><title>'+esc(x.l)+' '+x.n+' เรื่อง ('+Math.round(x.n/tot*1000)/10+'%) สะสม '+Math.round(cum/tot*1000)/10+'%</title></rect><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#DC2626"/><text transform="translate('+cx+',164) rotate(-30)" font-size="10" text-anchor="end" fill="#5d6f64">'+esc(lb)+'</text><text x="'+cx+'" y="'+(y0-h-3)+'" font-size="9" text-anchor="middle" fill="#1f2d25">'+x.n+'</text>'});
+  return'<svg viewBox="0 0 '+W+' 205" style="width:100%">'+g+b+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#DC2626" stroke-width="1.6"/></svg>';
+}
+function loadLeaflet(cb){
+  if(window.L)return cb();
+  if(!document.getElementById('lfCss')){var l=document.createElement('link');l.id='lfCss';l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l)}
+  var sc=document.getElementById('lfJs');if(!sc){sc=document.createElement('script');sc.id='lfJs';sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(sc)}
+  sc.addEventListener('load',cb);sc.addEventListener('error',function(){var e=document.getElementById('bmap');if(e)e.innerHTML='<p class="mut" style="padding:10px">โหลดแผนที่ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</p>'});
+}
+function initBMap(pts){
+  var el=document.getElementById('bmap');if(!el)return;
+  if(!pts.length){el.innerHTML='<p class="mut" style="padding:10px">ยังไม่มีเรื่องที่มีพิกัด GPS ในช่วงที่เลือก</p>';return}
+  loadLeaflet(function(){
+    el=document.getElementById('bmap');if(!el||el._lf)return;el._lf=1;
+    var m=L.map(el,{scrollWheelZoom:false}).setView([pts[0].lat,pts[0].lng],12),mx=pts[0].n;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+    var grp=L.featureGroup(pts.slice().reverse().map(function(p){return L.circleMarker([p.lat,p.lng],{radius:7+24*Math.sqrt(p.n/mx),color:'#1f5f94',weight:1,fillColor:'#3984C6',fillOpacity:.45}).bindTooltip(esc(p.a||'พื้นที่นี้')+' · '+p.n+' เรื่อง')})).addTo(m);
+    m.fitBounds(grp.getBounds().pad(.2),{maxZoom:16});setTimeout(function(){m.invalidateSize()},200);
+  });
+}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 /* ---- dashboard ---- */
@@ -424,15 +452,25 @@ window.vDash=async function vDash(){
   function kc(n,l,ic,bg,grp){return'<button class="kcard" '+(grp?'data-grp="'+grp+'"':'data-x="1"')+'><span class="ic" style="background:'+bg+'">'+ic+'</span><div><b>'+n+'</b><span>'+l+'</span></div></button>'}
   var big=ME.role==='ADMIN'||ME.role==='EXEC';
   var dep=r.departments.map(function(d){var t=Math.max(1,d.total),ov=Math.min(d.overdue,d.open),op=d.open-ov;return'<div class="dstack" data-dept="'+esc(d.department)+'"><div class="t"><span>'+esc(d.department)+'</span><b>'+d.total+'</b></div><div class="bx"><i style="width:'+d.completed/t*100+'%;background:#16A34A"></i><i style="width:'+op/t*100+'%;background:#3B82F6"></i><i style="width:'+ov/t*100+'%;background:#DC2626"></i></div></div>'}).join('');
+  var WN={status:'สัดส่วนตามสถานะ',perf:'ผลงานภาพรวม',trend:'แนวโน้มรายเดือน',dept:'รายกอง',pareto:'พาเรโต หัวข้อเรื่องร้องเรียน',map:'แผนที่ปริมาณเรื่อง (bubble map)'};
+  var avail=['status','perf','trend'].concat(big?['dept']:[]).concat(['pareto','map']),slots=big?['a','b','c','d']:['a','b','c'],LK='eservice.dash.'+ME.id,layout={a:'status',b:'perf',c:'trend',d:'dept'};
+  try{var sv=JSON.parse(localStorage.getItem(LK)||'null');if(sv){var seen={},ok=true;slots.forEach(function(x){if(avail.indexOf(sv[x])<0||seen[sv[x]])ok=false;seen[sv[x]]=1});if(ok)slots.forEach(function(x){layout[x]=sv[x]})}}catch(e){}
+  if(!big&&avail.indexOf(layout.c)<0)layout.c='trend';
+  var WB={
+    status:function(){return'<div class="donutw">'+donut(items,total)+'<ul>'+(items.map(function(it){return'<li><i style="background:'+it.c+'"></i>'+esc(it.l)+'<b>'+it.n+'</b></li>'}).join('')||'<li class="mut">ยังไม่มีข้อมูล</li>')+'</ul></div>'},
+    perf:function(){return'<div class="gauges">'+ring(k.closedRate,'อัตราปิดงาน','#16A34A')+(SLAOFF()?'':ring(k.slaRate,'ตรงตาม SLA','#3B82F6'))+'</div><p class="mut" style="font-size:12.5px;text-align:center;margin:8px 0 0">ค้างอยู่ '+k.open+' เรื่อง · ปฏิเสธ/ยกเลิก '+(k.rejected+k.cancelled)+' เรื่อง</p>'},
+    trend:function(){return'<p class="mut" style="margin:0;font-size:12.5px"><span style="color:var(--g2)">■</span> รับเรื่อง <span style="color:#3984C6">■</span> ปิดงาน</p>'+bars(r.monthly)},
+    dept:function(){return'<p class="mut" style="margin:0;font-size:12.5px"><span style="color:#16A34A">■</span> ปิด <span style="color:#3B82F6">■</span> ค้าง <span style="color:#DC2626">■</span> เกิน SLA</p>'+(dep||'<p class="mut">ยังไม่มีข้อมูล</p>')},
+    pareto:function(){return'<p class="mut" style="margin:0;font-size:12.5px"><span style="color:#3984C6">■</span> จำนวนเรื่อง <span style="color:#DC2626">●</span> สะสม % (เส้นประ 80%)</p>'+pareto(r.byCategory)},
+    map:function(){return'<div id="bmap" class="bmap"></div><p class="mut" style="font-size:12.5px;margin:6px 0 0">วงกลมใหญ่ = แจ้งเรื่องมาก (รวมเป็นพื้นที่ละประมาณ 500 ม.)'+(r.noLoc?' · ไม่มีพิกัด '+r.noLoc+' เรื่อง':'')+'</p>'}
+  };
+  function W(sl){var w=layout[sl];return'<div class="card"><div class="wh"><h3>'+WN[w]+'</h3><select class="wsel" data-slot="'+sl+'" title="เปลี่ยนกราฟในช่องนี้">'+avail.map(function(x){return'<option value="'+x+'"'+(x===w?' selected':'')+'>'+WN[x]+'</option>'}).join('')+'</select></div>'+WB[w]()+'</div>'}
   document.getElementById('main').innerHTML=
   '<div class="hero"><div class="hl">'+(BRAND.logo?'<img alt="" src="'+BRAND.logo+'">':DLOGO)+'</div><div><h2>'+esc(BRAND.orgName||'eService')+'</h2><p>'+esc(BRAND.orgSub||'ระบบบริการประชาชนออนไลน์')+'</p></div></div>'+
   '<div class="chips" id="chips">'+[['all','ทั้งหมด'],['7','7 วัน'],['30','30 วัน'],['y','ปีนี้']].map(function(c){return'<button data-p="'+c[0]+'" class="'+(preset===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'<button data-p="c" class="'+(preset==='c'?'on':'')+'">กำหนดเอง</button></div>'+
   '<form class="filters card" id="dform" '+(preset==='c'||df.department||df.service?'':'hidden')+'><div><label>ตั้งแต่วันที่</label><input type="date" name="from" value="'+df.from+'"></div><div><label>ถึงวันที่</label><input type="date" name="to" value="'+df.to+'"></div>'+(big?'<div><label>กอง/หน่วยงาน</label><select name="department">'+deptOpts(df.department,'ทั้งหมด')+'</select></div>':'')+'<div><label>ประเภทบริการ</label><select name="service">'+opts(Object.entries(SVC).filter(function(x){return x[0]!=='default'}),df.service,'ทั้งหมด')+'</select></div><div class="row wide"><button class="btn">กรองข้อมูล</button><button type="button" class="btn sec" id="dreset">ล้างตัวกรอง</button></div></form>'+
   '<div class="kc">'+kc(k.total,'คำร้องทั้งหมด','📥','#E0F2FE','all')+kc(k.completed,'ปิดงานแล้ว','✅','#DCFCE7','closed')+kc(k.inProgress,'กำลังดำเนินการ','🛠','#DBEAFE','progress')+kc(k.waitingApproval,'รอตรวจสอบ/อนุมัติ','📝','#FFEDD5','approval')+(SLAOFF()?'':kc(k.overdue,'เกินกำหนด SLA','⏰','#FEE2E2','overdue'))+kc(k.unassigned,'ยังไม่มอบหมาย','👤','#FEF3C7','unassigned')+(SLAOFF()?'':kc(k.near,'ใกล้ครบกำหนด','⚠️','#FEF9C3','near'))+kc(k.avgHours,'เวลาเฉลี่ย (ชม.)','⏱','#F1F5F9')+'</div>'+
-  '<div class="panel"><div class="card"><h3>สัดส่วนตามสถานะ</h3><div class="donutw">'+donut(items,total)+'<ul>'+(items.map(function(it){return'<li><i style="background:'+it.c+'"></i>'+esc(it.l)+'<b>'+it.n+'</b></li>'}).join('')||'<li class="mut">ยังไม่มีข้อมูล</li>')+'</ul></div></div>'+
-  '<div class="card"><h3>ผลงานภาพรวม</h3><div class="gauges">'+ring(k.closedRate,'อัตราปิดงาน','#16A34A')+(SLAOFF()?'':ring(k.slaRate,'ตรงตาม SLA','#3B82F6'))+'</div><p class="mut" style="font-size:12.5px;text-align:center;margin:8px 0 0">ค้างอยู่ '+k.open+' เรื่อง · ปฏิเสธ/ยกเลิก '+(k.rejected+k.cancelled)+' เรื่อง</p></div></div>'+
-  '<div class="panel"><div class="card"><h3>แนวโน้มรายเดือน <small class="mut">(<span style="color:var(--g2)">■</span> รับเรื่อง <span style="color:#3984C6">■</span> ปิดงาน)</small></h3>'+bars(r.monthly)+'</div>'+
-  (big?'<div class="card"><h3>รายกอง <small class="mut">(<span style="color:#16A34A">■</span> ปิด <span style="color:#3B82F6">■</span> ค้าง <span style="color:#DC2626">■</span> เกิน SLA)</small></h3>'+(dep||'<p class="mut">ยังไม่มีข้อมูล</p>')+'</div>':'')+'</div>'+
+  '<div class="panel">'+W('a')+W('b')+'</div><div class="panel">'+W('c')+(big?W('d'):'')+'</div>'+
   '<div class="card" id="urgCard" style="margin-top:12px"><h3>งานเร่งด่วนที่ต้องสั่งการ</h3>'+(r.urgent.map(function(u){return'<button class="tk '+u.state+'" data-id="'+esc(u.ticketId)+'"><div class="r1"><b class="id">'+esc(u.ticketId)+'</b><span class="pill st">'+esc(u.status)+'</span>'+(u.state==='overdue'?'<span class="pill overdue">เกินกำหนด</span>':'')+(u.priority==='ด่วน'?'<span class="pill urgent">ด่วน</span>':'')+'<span class="mut sp" style="text-align:right;font-size:12.5px">กำหนด '+fmt(u.due)+'</span></div><h4>'+esc(u.subject)+'</h4><p>'+esc(u.department)+'</p></button>'}).join('')||'<p class="mut">ไม่มีงานเร่งด่วน 🎉</p>')+'</div>'+
   '<p class="note">อัตราปิดงาน = ปิดงาน ÷ (ทั้งหมด − ยกเลิก); ตรง SLA = ปิดทันกำหนด ÷ ปิดทั้งหมด; เกินกำหนด = งานที่ยังไม่ปิดและเลยเวลา SLA (ไม่นับช่วงรอเอกสาร) · คลิกการ์ด/แถบกองเพื่อดูรายการต้นทาง</p>';
   var main=document.getElementById('main');
@@ -444,6 +482,8 @@ window.vDash=async function vDash(){
   main.querySelectorAll('[data-grp]').forEach(function(b){b.onclick=function(){go('tickets',{group:b.dataset.grp==='all'?'':b.dataset.grp,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'})}});
   main.querySelectorAll('[data-dept]').forEach(function(b){b.onclick=function(){go('tickets',{department:b.dataset.dept,from:df.from,to:df.to,service:df.service})}});
   main.querySelectorAll('.tk[data-id]').forEach(function(b){b.onclick=function(){openTicket(b.dataset.id)}});
+  main.querySelectorAll('.wsel').forEach(function(sel){sel.onchange=function(){var sl=sel.dataset.slot,v=sel.value,old=layout[sl];slots.forEach(function(x){if(x!==sl&&layout[x]===v)layout[x]=old});layout[sl]=v;try{localStorage.setItem(LK,JSON.stringify(layout))}catch(e){}go('dash')}});
+  if(slots.some(function(x){return layout[x]==='map'}))initBMap(r.points||[]);
   fitFs();
 };
 
