@@ -18,7 +18,7 @@ var css=document.createElement('style');css.textContent=
 '.kcard{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid #e3ece5;border-radius:16px;padding:12px;font:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}.kcard:active{transform:scale(.98)}'+
 '.kcard .ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}'+
 '.kcard b{display:block;font-size:24px;line-height:1.1}.kcard span{font-size:12.5px;color:#5d6f64}'+
-'.wh{display:flex;align-items:center;gap:8px}.wh h3{margin:0;flex:1}.wsel{font-size:12px;padding:2px 4px;border:1px solid #d5ddd7;border-radius:6px;background:#fff;color:#5d6f64;max-width:130px}.bmap{height:260px;border-radius:10px;margin-top:8px;z-index:0}'+
+'.wh{display:flex;align-items:center;gap:8px}.wh h3{margin:0;flex:1}.wsel{font-size:12px;padding:2px 4px;border:1px solid #d5ddd7;border-radius:6px;background:#fff;color:#5d6f64;max-width:130px}.bmap{height:260px;border-radius:10px;margin-top:8px;z-index:0}.dz,.hz{cursor:pointer;transition:opacity .15s,stroke-width .15s,filter .15s}svg.hv:hover .dz,svg.hv:hover .hz{opacity:.4}svg.hv .dz:hover,svg.hv .hz:hover{opacity:1;filter:brightness(1.08)}svg.hv .dz:hover{stroke-width:27}.dstack{border-radius:8px;transition:background .15s}.dstack:hover{background:#eef5f0}.dlg li{cursor:pointer;border-radius:6px}.dlg li:hover{background:#eef5f0}'+
 '.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}'+
 '.donutw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.donutw ul{list-style:none;margin:0;padding:0;flex:1;min-width:150px;font-size:13.5px}.donutw li{display:flex;gap:8px;align-items:center;margin:4px 0}.donutw li i{width:11px;height:11px;border-radius:3px;flex:none}.donutw li b{margin-left:auto}'+
 '.gauges{display:flex;gap:14px;justify-content:space-around;flex-wrap:wrap}.gauge{text-align:center;font-size:13px;color:#5d6f64}.gauge svg{display:block;margin:auto}'+
@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ap';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-aq';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -399,9 +399,10 @@ window.vUsers=vUsers2;
 var PAL={RECEIVED:'#64748B',VERIFYING:'#0EA5E9',WAITING_DOCUMENT:'#F59E0B',ASSIGNED:'#8B5CF6',IN_PROGRESS:'#3B82F6',WAITING_APPROVAL:'#F97316',COMPLETED:'#16A34A',REJECTED:'#DC2626',CANCELLED:'#94A3B8',PAID:'#0D9488'};
 function colorFor(code,i){return PAL[code]||['#64748B','#0EA5E9','#F59E0B','#8B5CF6','#3B82F6','#16A34A'][i%6]}
 function donut(items,total){
+  var hint=' · คลิกเพื่อดูรายการ';
   var R=52,C=2*Math.PI*R,off=0,segs='';
-  items.forEach(function(it){var len=total?it.n/total*C:0;segs+='<circle r="'+R+'" cx="70" cy="70" fill="none" stroke="'+it.c+'" stroke-width="22" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 70 70)"><title>'+esc(it.l)+' '+it.n+'</title></circle>';off+=len});
-  return'<svg viewBox="0 0 140 140" width="150" height="150"><circle r="'+R+'" cx="70" cy="70" fill="none" stroke="#eef3ef" stroke-width="22"/>'+segs+'<text x="70" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2d25">'+total+'</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#5d6f64">คำร้อง</text></svg>';
+  items.forEach(function(it){var len=total?it.n/total*C:0;segs+='<circle class="dz" data-st="'+esc(it.k||'')+'" r="'+R+'" cx="70" cy="70" fill="none" stroke="'+it.c+'" stroke-width="22" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 70 70)"><title>'+esc(it.l)+' '+it.n+' ('+(total?Math.round(it.n/total*1000)/10:0)+'%)'+hint+'</title></circle>';off+=len});
+  return'<svg class="hv" viewBox="0 0 140 140" width="150" height="150"><circle r="'+R+'" cx="70" cy="70" fill="none" stroke="#eef3ef" stroke-width="22"/>'+segs+'<text x="70" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2d25">'+total+'</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#5d6f64">คำร้อง</text></svg>';
 }
 function ring(pct,label,color){
   var R=34,C=2*Math.PI*R,p=Math.max(0,Math.min(100,+pct||0)),len=p/100*C;
@@ -411,8 +412,8 @@ function bars(monthly){
   if(!monthly.length)return'<p class="mut">ยังไม่มีข้อมูล</p>';
   var max=Math.max(1,Math.max.apply(null,monthly.map(function(m){return Math.max(m.created,m.completed)}))),W=600,H=150,bw=W/monthly.length,g='';
   for(var i=0;i<=3;i++){var y=H-i/3*130;g+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#e6eee8"/><text x="0" y="'+(y-3)+'" font-size="9" fill="#8a9a90">'+Math.round(max*i/3)+'</text>'}
-  var b=monthly.map(function(m,i){var h1=m.created/max*130,h2=m.completed/max*130,x=i*bw+8,w=Math.max(4,bw/2-8);return'<rect rx="3" x="'+x+'" y="'+(H-h1)+'" width="'+w+'" height="'+h1+'" fill="var(--g2)"><title>'+monthLabel(m.month)+' รับ '+m.created+'</title></rect><rect rx="3" x="'+(x+w+2)+'" y="'+(H-h2)+'" width="'+w+'" height="'+h2+'" fill="#3984C6"><title>'+monthLabel(m.month)+' เสร็จ '+m.completed+'</title></rect><text x="'+(x+w)+'" y="168" font-size="10" text-anchor="middle" fill="#5d6f64">'+monthLabel(m.month)+'</text>'}).join('');
-  return'<svg viewBox="0 0 '+W+' 175" style="width:100%">'+g+b+'</svg>';
+  var b=monthly.map(function(m,i){var h1=m.created/max*130,h2=m.completed/max*130,x=i*bw+8,w=Math.max(4,bw/2-8);return'<rect class="hz" data-m="'+esc(m.month)+'" rx="3" x="'+x+'" y="'+(H-h1)+'" width="'+w+'" height="'+h1+'" fill="var(--g2)"><title>'+monthLabel(m.month)+' รับ '+m.created+' · คลิกดูรายการเดือนนี้</title></rect><rect class="hz" data-m="'+esc(m.month)+'" rx="3" x="'+(x+w+2)+'" y="'+(H-h2)+'" width="'+w+'" height="'+h2+'" fill="#3984C6"><title>'+monthLabel(m.month)+' เสร็จ '+m.completed+' · คลิกดูรายการเดือนนี้</title></rect><text x="'+(x+w)+'" y="168" font-size="10" text-anchor="middle" fill="#5d6f64">'+monthLabel(m.month)+'</text>'}).join('');
+  return'<svg class="hv" viewBox="0 0 '+W+' 175" style="width:100%">'+g+b+'</svg>';
 }
 function pareto(list){
   if(!list||!list.length)return'<p class="mut">ยังไม่มีข้อมูล</p>';
@@ -421,8 +422,8 @@ function pareto(list){
   [0,.5,1].forEach(function(f){var y=y0-f*ph;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eee8"/><text x="'+(L-4)+'" y="'+(y+3)+'" font-size="9" text-anchor="end" fill="#8a9a90">'+Math.round(max*f)+'</text><text x="'+(W-R+4)+'" y="'+(y+3)+'" font-size="9" fill="#8a9a90">'+Math.round(f*100)+'%</text>'});
   var y80=y0-.8*ph;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y80+'" y2="'+y80+'" stroke="#F59E0B" stroke-dasharray="4 3"/><text x="'+(L+2)+'" y="'+(y80-3)+'" font-size="9" fill="#B45309">80%</text>';
   top.forEach(function(x,i){var h=x.n/max*ph,cx=L+i*bw+bw/2;cum+=x.n;var cy=y0-cum/tot*ph;pts.push(cx+','+cy);var lb=x.l.length>11?x.l.slice(0,10)+'…':x.l;
-    b+='<rect rx="3" x="'+(L+i*bw+5)+'" y="'+(y0-h)+'" width="'+Math.max(4,bw-10)+'" height="'+h+'" fill="#3984C6"><title>'+esc(x.l)+' '+x.n+' เรื่อง ('+Math.round(x.n/tot*1000)/10+'%) สะสม '+Math.round(cum/tot*1000)/10+'%</title></rect><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#DC2626"/><text transform="translate('+cx+',164) rotate(-30)" font-size="10" text-anchor="end" fill="#5d6f64">'+esc(lb)+'</text><text x="'+cx+'" y="'+(y0-h-3)+'" font-size="9" text-anchor="middle" fill="#1f2d25">'+x.n+'</text>'});
-  return'<svg viewBox="0 0 '+W+' 205" style="width:100%">'+g+b+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#DC2626" stroke-width="1.6"/></svg>';
+    b+='<rect class="hz" '+(x.l==='อื่น ๆ'&&rest?'':'data-cat="'+esc(x.l)+'" ')+'rx="3" x="'+(L+i*bw+5)+'" y="'+(y0-h)+'" width="'+Math.max(4,bw-10)+'" height="'+h+'" fill="#3984C6"><title>'+esc(x.l)+' '+x.n+' เรื่อง ('+Math.round(x.n/tot*1000)/10+'%) สะสม '+Math.round(cum/tot*1000)/10+'%'+(x.l==='อื่น ๆ'&&rest?'':' · คลิกดูรายการ')+'</title></rect><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#DC2626"/><text transform="translate('+cx+',164) rotate(-30)" font-size="10" text-anchor="end" fill="#5d6f64">'+esc(lb)+'</text><text x="'+cx+'" y="'+(y0-h-3)+'" font-size="9" text-anchor="middle" fill="#1f2d25">'+x.n+'</text>'});
+  return'<svg class="hv" viewBox="0 0 '+W+' 205" style="width:100%">'+g+b+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#DC2626" stroke-width="1.6"/></svg>';
 }
 function loadLeaflet(cb){
   if(window.L)return cb();
@@ -430,14 +431,14 @@ function loadLeaflet(cb){
   var sc=document.getElementById('lfJs');if(!sc){sc=document.createElement('script');sc.id='lfJs';sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(sc)}
   sc.addEventListener('load',cb);sc.addEventListener('error',function(){var e=document.getElementById('bmap');if(e)e.innerHTML='<p class="mut" style="padding:10px">โหลดแผนที่ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</p>'});
 }
-function initBMap(pts){
+function initBMap(pts,onPick){
   var el=document.getElementById('bmap');if(!el)return;
   if(!pts.length){el.innerHTML='<p class="mut" style="padding:10px">ยังไม่มีเรื่องที่มีพิกัด GPS ในช่วงที่เลือก</p>';return}
   loadLeaflet(function(){
     el=document.getElementById('bmap');if(!el||el._lf)return;el._lf=1;
     var m=L.map(el,{scrollWheelZoom:false}).setView([pts[0].lat,pts[0].lng],12),mx=pts[0].n;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-    var grp=L.featureGroup(pts.slice().reverse().map(function(p){return L.circleMarker([p.lat,p.lng],{radius:7+24*Math.sqrt(p.n/mx),color:'#1f5f94',weight:1,fillColor:'#3984C6',fillOpacity:.45}).bindTooltip(esc(p.a||'พื้นที่นี้')+' · '+p.n+' เรื่อง')})).addTo(m);
+    var grp=L.featureGroup(pts.slice().reverse().map(function(p){return L.circleMarker([p.lat,p.lng],{radius:7+24*Math.sqrt(p.n/mx),color:'#1f5f94',weight:1,fillColor:'#3984C6',fillOpacity:.45}).bindTooltip(esc(p.a||'พื้นที่นี้')+' · '+p.n+' เรื่อง · คลิกดูรายการ').on('click',function(){if(onPick)onPick(p)}).on('mouseover',function(){this.setStyle({weight:3,fillOpacity:.75})}).on('mouseout',function(){this.setStyle({weight:1,fillOpacity:.45})})})).addTo(m);
     m.fitBounds(grp.getBounds().pad(.2),{maxZoom:16});setTimeout(function(){m.invalidateSize()},200);
   });
 }
@@ -448,7 +449,7 @@ window.vDash=async function vDash(){
   var r=await call('boKpi',df),k=r.kpi,now=new Date();
   var today=ymd(now),d7=ymd(new Date(now-6*864e5)),d30=ymd(new Date(now-29*864e5)),y0=now.getFullYear()+'-01-01';
   var preset=!df.from&&!df.to?'all':(df.to===today&&df.from===d7?'7':(df.to===today&&df.from===d30?'30':(df.to===today&&df.from===y0?'y':'c')));
-  var codes=Object.keys(r.byStatus),items=codes.map(function(c,i){return{l:CFG.statuses[c]||c,n:r.byStatus[c],c:colorFor(c,i)}}),total=k.total;
+  var codes=Object.keys(r.byStatus),items=codes.map(function(c,i){return{k:c,l:CFG.statuses[c]||c,n:r.byStatus[c],c:colorFor(c,i)}}),total=k.total;
   function kc(n,l,ic,bg,grp){return'<button class="kcard" '+(grp?'data-grp="'+grp+'"':'data-x="1"')+'><span class="ic" style="background:'+bg+'">'+ic+'</span><div><b>'+n+'</b><span>'+l+'</span></div></button>'}
   var big=ME.role==='ADMIN'||ME.role==='EXEC';
   var dep=r.departments.map(function(d){var t=Math.max(1,d.total),ov=Math.min(d.overdue,d.open),op=d.open-ov;return'<div class="dstack" data-dept="'+esc(d.department)+'"><div class="t"><span>'+esc(d.department)+'</span><b>'+d.total+'</b></div><div class="bx"><i style="width:'+d.completed/t*100+'%;background:#16A34A"></i><i style="width:'+op/t*100+'%;background:#3B82F6"></i><i style="width:'+ov/t*100+'%;background:#DC2626"></i></div></div>'}).join('');
@@ -457,7 +458,7 @@ window.vDash=async function vDash(){
   try{var sv=JSON.parse(localStorage.getItem(LK)||'null');if(sv){var seen={},ok=true;slots.forEach(function(x){if(avail.indexOf(sv[x])<0||seen[sv[x]])ok=false;seen[sv[x]]=1});if(ok)slots.forEach(function(x){layout[x]=sv[x]})}}catch(e){}
   if(!big&&avail.indexOf(layout.c)<0)layout.c='trend';
   var WB={
-    status:function(){return'<div class="donutw">'+donut(items,total)+'<ul>'+(items.map(function(it){return'<li><i style="background:'+it.c+'"></i>'+esc(it.l)+'<b>'+it.n+'</b></li>'}).join('')||'<li class="mut">ยังไม่มีข้อมูล</li>')+'</ul></div>'},
+    status:function(){return'<div class="donutw">'+donut(items,total)+'<ul class="dlg">'+(items.map(function(it){return'<li data-st="'+esc(it.k||'')+'"><i style="background:'+it.c+'"></i>'+esc(it.l)+'<b>'+it.n+'</b></li>'}).join('')||'<li class="mut">ยังไม่มีข้อมูล</li>')+'</ul></div>'},
     perf:function(){return'<div class="gauges">'+ring(k.closedRate,'อัตราปิดงาน','#16A34A')+(SLAOFF()?'':ring(k.slaRate,'ตรงตาม SLA','#3B82F6'))+'</div><p class="mut" style="font-size:12.5px;text-align:center;margin:8px 0 0">ค้างอยู่ '+k.open+' เรื่อง · ปฏิเสธ/ยกเลิก '+(k.rejected+k.cancelled)+' เรื่อง</p>'},
     trend:function(){return'<p class="mut" style="margin:0;font-size:12.5px"><span style="color:var(--g2)">■</span> รับเรื่อง <span style="color:#3984C6">■</span> ปิดงาน</p>'+bars(r.monthly)},
     dept:function(){return'<p class="mut" style="margin:0;font-size:12.5px"><span style="color:#16A34A">■</span> ปิด <span style="color:#3B82F6">■</span> ค้าง <span style="color:#DC2626">■</span> เกิน SLA</p>'+(dep||'<p class="mut">ยังไม่มีข้อมูล</p>')},
@@ -481,9 +482,12 @@ window.vDash=async function vDash(){
   document.getElementById('dreset').onclick=function(){df={from:'',to:'',department:'',service:''};go('dash')};
   main.querySelectorAll('[data-grp]').forEach(function(b){b.onclick=function(){go('tickets',{group:b.dataset.grp==='all'?'':b.dataset.grp,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'})}});
   main.querySelectorAll('[data-dept]').forEach(function(b){b.onclick=function(){go('tickets',{department:b.dataset.dept,from:df.from,to:df.to,service:df.service})}});
+  main.querySelectorAll('[data-st]').forEach(function(b){if(!b.dataset.st)return;b.onclick=function(){go('tickets',{status:b.dataset.st,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'})}});
+  main.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){go('tickets',{category:b.dataset.cat,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'})}});
+  main.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var p=b.dataset.m.split('-'),y=+p[0],mo=+p[1],last=new Date(y,mo,0).getDate(),z=function(n){return(n<10?'0':'')+n};go('tickets',{from:y+'-'+z(mo)+'-01',to:y+'-'+z(mo)+'-'+z(last),department:df.department,service:df.service,mine:ME.role==='STAFF'})}});
   main.querySelectorAll('.tk[data-id]').forEach(function(b){b.onclick=function(){openTicket(b.dataset.id)}});
   main.querySelectorAll('.wsel').forEach(function(sel){sel.onchange=function(){var sl=sel.dataset.slot,v=sel.value,old=layout[sl];slots.forEach(function(x){if(x!==sl&&layout[x]===v)layout[x]=old});layout[sl]=v;try{localStorage.setItem(LK,JSON.stringify(layout))}catch(e){}go('dash')}});
-  if(slots.some(function(x){return layout[x]==='map'}))initBMap(r.points||[]);
+  if(slots.some(function(x){return layout[x]==='map'}))initBMap(r.points||[],function(p){go('tickets',{cell:p.k,department:df.department,service:df.service,from:df.from,to:df.to,mine:ME.role==='STAFF'})});
   fitFs();
 };
 
