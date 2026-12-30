@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-aq';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ar';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -332,9 +332,9 @@ function drawUsers(r){
   var list=r.users.slice().sort(function(a,b){var va=col[2](a),vb=col[2](b),c=col[3]==='t'?String(va).localeCompare(String(vb),'th'):va-vb;if(!c)c=String(a.name||'').localeCompare(String(b.name||''),'th');return c*usort.d});
   var sels=list.filter(uSel),nSel=sels.filter(function(u){return usel[u.id]}).length;
   var head=UCOLS.map(function(c){var on=c[0]===usort.k,tip=UTIP[c[3]];return'<th class="us" data-s="'+c[0]+'" title="'+tip[0]+' / '+tip[1]+' (กดเพื่อสลับ)">'+c[1]+'<b>'+(on?(usort.d>0?'▲ '+tip[0]:'▼ '+tip[1]):'⇅')+'</b></th>'}).join('');
-  main.innerHTML='<h2>'+(adm?'ผู้ใช้และบุคลากร':'เจ้าหน้าที่ในกอง '+esc(ME.department))+'</h2>'+(!adm&&ME.department?'<div class="card row" id="ubar" style="align-items:center;gap:8px"><span class="mut">เชิญเจ้าหน้าที่ใหม่เข้ากองของท่านด้วยลิงก์</span><span style="flex:1"></span><button type="button" class="btn sm" id="uInv">✉️ เชิญเจ้าหน้าที่</button></div>':'')+(adm?'<p class="note">ผู้ที่ลงทะเบียนแล้วจะปรากฏที่นี่ — กดหัวคอลัมน์เพื่อเรียงลำดับ, กดแก้ไขเพื่อกำหนดบทบาท กอง/หน่วยงาน และตำแหน่ง, เปิด-ปิดการใช้งานได้ที่สวิตช์ (ติ๊กเลือกหลายคนแล้วเปิด/ปิดพร้อมกันได้; Super Admin, เจ้าขององค์กร และตัวท่านเองปิดไม่ได้)</p>':'')
+  main.innerHTML='<h2>'+(adm?'ผู้ใช้และบุคลากร':'เจ้าหน้าที่ในกอง '+esc(ME.department))+'</h2>'+(!adm&&ME.department?'<div class="card row" id="ubar" style="align-items:center;gap:8px"><span class="mut">เชิญเจ้าหน้าที่ใหม่เข้ากองของท่านด้วยลิงก์</span><span style="flex:1"></span><button type="button" class="btn sm" id="uInv">✉️ เชิญเจ้าหน้าที่</button></div>':'')+(adm?'<p class="note">ผู้ที่ลงทะเบียนแล้วจะปรากฏที่นี่ (คนที่เพิ่มเพื่อน LINE หรือส่งเรื่องโดยไม่ลงทะเบียนดูได้ที่ปุ่ม "ผู้ใช้ LINE ที่ยังไม่ลงทะเบียน") — กดหัวคอลัมน์เพื่อเรียงลำดับ, กดแก้ไขเพื่อกำหนดบทบาท กอง/หน่วยงาน และตำแหน่ง, เปิด-ปิดการใช้งานได้ที่สวิตช์ (ติ๊กเลือกหลายคนแล้วเปิด/ปิดพร้อมกันได้; Super Admin, เจ้าขององค์กร และตัวท่านเองปิดไม่ได้)</p>':'')
   +'<form class="filters card" id="uform"><div class="wide"><label>ค้นหาชื่อ/โทรศัพท์</label><input name="q" value="'+esc(uq.q)+'"></div><div><label>บทบาท</label><select name="role">'+ro(uq.role,true)+'</select></div><div class="row"><button class="btn" style="margin-top:18px">ค้นหา</button></div></form>'
-  +(adm?'<div class="card row" id="ubar" style="align-items:center;gap:8px"><button type="button" class="btn sm sec" id="uAll">'+(sels.length&&nSel===sels.length?'ล้างการเลือก':'เลือกทั้งหมด ('+sels.length+')')+'</button><span class="mut" id="uCnt">เลือกแล้ว '+nSel+' คน</span><span style="flex:1"></span><button type="button" class="btn sm" id="uInv">✉️ เชิญบุคลากร</button><button type="button" class="btn sm sec" id="uPend">⏳ รออนุมัติ ('+(r.pendingCount||0)+')'+(uq.pending?' ✓':'')+'</button><button type="button" class="btn sm sec" id="uLink">🔔 ผูก LINE รับแจ้งอนุมัติ</button><button type="button" class="btn sm" id="uOn"'+(nSel?'':' disabled')+'>✅ เปิดใช้งานที่เลือก</button><button type="button" class="btn sm danger" id="uOff"'+(nSel?'':' disabled')+'>⛔ ปิดใช้งานที่เลือก</button></div>':'')
+  +(adm?'<div class="card row" id="ubar" style="align-items:center;gap:8px"><button type="button" class="btn sm sec" id="uAll">'+(sels.length&&nSel===sels.length?'ล้างการเลือก':'เลือกทั้งหมด ('+sels.length+')')+'</button><span class="mut" id="uCnt">เลือกแล้ว '+nSel+' คน</span><span style="flex:1"></span><button type="button" class="btn sm" id="uInv">✉️ เชิญบุคลากร</button><button type="button" class="btn sm sec" id="uGst">👤 ผู้ใช้ LINE ที่ยังไม่ลงทะเบียน</button><button type="button" class="btn sm sec" id="uPend">⏳ รออนุมัติ ('+(r.pendingCount||0)+')'+(uq.pending?' ✓':'')+'</button><button type="button" class="btn sm sec" id="uLink">🔔 ผูก LINE รับแจ้งอนุมัติ</button><button type="button" class="btn sm" id="uOn"'+(nSel?'':' disabled')+'>✅ เปิดใช้งานที่เลือก</button><button type="button" class="btn sm danger" id="uOff"'+(nSel?'':' disabled')+'>⛔ ปิดใช้งานที่เลือก</button></div>':'')
   +'<div class="card tw"><table><tr>'+(adm?'<th style="width:34px"><input type="checkbox" id="uChk" title="เลือกทั้งหมด" style="width:auto"'+(sels.length&&nSel===sels.length?' checked':'')+(sels.length?'':' disabled')+'></th>':'')+head+(adm?'<th></th>':'')+'</tr>'+(list.map(function(u){
     var badge=(u.isSuper?' <span class="pill st">Super Admin</span>':'')+(u.isOwner?' <span class="pill st">👑 เจ้าขององค์กร</span>':'')+(u.approval==='PENDING'?' <span class="pill st">⏳ รออนุมัติ</span>':'');
     return'<tr>'+(adm?'<td>'+(uSel(u)?'<input type="checkbox" data-c="'+esc(u.id)+'" style="width:auto"'+(usel[u.id]?' checked':'')+'>':'')+'</td>':'')
@@ -356,6 +356,7 @@ function drawUsers(r){
     pEl('uChk').onchange=function(){usel={};if(this.checked)sels.forEach(function(u){usel[u.id]=1});drawUsers(r)};
     pEl('uAll').onclick=function(){var all=sels.length&&nSel===sels.length;usel={};if(!all)sels.forEach(function(u){usel[u.id]=1});drawUsers(r)};
     pEl('uInv').onclick=function(){inviteDlg(r)};
+    pEl('uGst').onclick=function(){guestsPage(r)};
     var pick=function(){return Object.keys(usel)};
     pEl('uOn').onclick=function(){var ids=pick();if(ids.length)setAct(ids,true)};
     pEl('uOff').onclick=function(){var ids=pick();if(ids.length&&confirm('ปิดใช้งานผู้ใช้ที่เลือก '+ids.length+' คน? (ผู้ที่ถูกปิดจะเข้าใช้งานไม่ได้จนกว่าจะเปิดใหม่)'))setAct(ids,false)};
@@ -365,6 +366,35 @@ function drawUsers(r){
     main.querySelectorAll('[data-rj]').forEach(function(b){b.onclick=function(){pDlg('<h3>ไม่อนุมัติ</h3><label>เหตุผล (ผู้สมัครจะได้รับข้อความนี้)</label><textarea id="rjT" rows="3" style="width:100%"></textarea><div class="row" style="margin-top:12px"><button class="btn danger" id="rjOk">ยืนยันไม่อนุมัติ</button><button class="btn sec" id="rjNo">ยกเลิก</button></div>');pEl('rjNo').onclick=pClose;pEl('rjOk').onclick=async function(){var t=pEl('rjT').value.trim();if(!t){toast('กรุณาระบุเหตุผล');return}try{await call('boApprove',{userId:b.dataset.rj,approve:false,reason:t});pClose();toast('บันทึกไม่อนุมัติและแจ้งผู้สมัครแล้ว');go('users')}catch(e){toast(e.message)}}}});
     addTabs('users');document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='settings')});
   }
+}
+// 3.11-ar: LINE contacts that are not registered users (added the OA, chatted, or sent a ticket as a guest) — show LINE name + UID, set role/department.
+var gsrc={follow:'เพิ่มเพื่อน',message:'ส่งข้อความ',ticket:'ส่งคำร้อง'};
+async function guestsPage(r,q){
+  var main=pEl('main');main.innerHTML='<h2>ผู้ใช้ LINE ที่ยังไม่ลงทะเบียน</h2><p class="mut">กำลังโหลดรายชื่อ… (ครั้งแรกอาจใช้เวลาสักครู่เพราะระบบดึงชื่อจาก LINE)</p>';
+  var g;try{g=await call('boGuests',{q:q||''})}catch(e){toast(e.message);drawUsers(r);return}
+  var rows=g.guests.map(function(u){
+    var nm=u.lineName||u.requesterName||'(ไม่ทราบชื่อ)',sub=u.lineName&&u.requesterName&&u.requesterName!==u.lineName?'<br><small class="mut">ชื่อที่แจ้งในคำร้อง: '+esc(u.requesterName)+'</small>':'';
+    return'<tr><td><div style="display:flex;gap:8px;align-items:center"><span style="width:34px;height:34px;flex:none;display:inline-block">'+avatar({id:u.id,photo:u.photo},34)+'</span><div>'+esc(nm)+sub+'</div></div></td>'
+    +'<td><code style="font-size:11px;word-break:break-all">'+esc(u.id)+'</code><br><button class="btn sm sec" data-cpid="'+esc(u.id)+'" style="margin-top:3px">คัดลอก UID</button>'+(u.isLine?'':' <small class="mut">(ไม่ใช่บัญชี LINE)</small>')+'</td>'
+    +'<td>'+uFmt(u.firstSeen)+'</td><td>'+uFmt(u.lastSeen)+'</td><td style="text-align:center">'+(u.tickets||0)+'</td><td>'+esc(gsrc[u.source]||'-')+(u.status==='unfollow'?'<br><small class="mut">เลิกติดตาม/บล็อก</small>':'')+'</td>'
+    +'<td><button class="btn sm" data-pg="'+esc(u.id)+'">กำหนดบทบาท</button></td></tr>'}).join('')||'<tr><td colspan="7" class="mut">ยังไม่พบรายชื่อ — ระบบเริ่มเก็บตั้งแต่ตอนนี้ คนที่เพิ่มเพื่อนหรือส่งข้อความต่อจากนี้จะปรากฏที่นี่</td></tr>';
+  main.innerHTML='<h2>ผู้ใช้ LINE ที่ยังไม่ลงทะเบียน ('+g.total+')</h2><p class="note">รายชื่อผู้ที่เพิ่มเพื่อน LINE OA ส่งข้อความ หรือส่งคำร้องโดยไม่ลงทะเบียน (ยังไม่มีบัญชีผู้ใช้) — ใช้ LINE UID ติดตามข้อมูลได้ และกด "กำหนดบทบาท" เพื่อสร้างบัญชีพร้อมบทบาท กอง/หน่วยงาน และตำแหน่ง · คนที่เพิ่มเพื่อนก่อนอัปเดตนี้และไม่เคยส่งเรื่อง จะยังไม่ปรากฏจนกว่าจะมีการติดต่อเข้ามาอีกครั้ง</p>'
+  +'<form class="filters card" id="gform"><div class="wide"><label>ค้นหาชื่อ LINE / ชื่อในคำร้อง / UID</label><input name="q" value="'+esc(q||'')+'"></div><div class="row"><button class="btn" style="margin-top:18px">ค้นหา</button> <button type="button" class="btn sec" id="gBack" style="margin-top:18px">← กลับรายชื่อผู้ใช้</button></div></form>'
+  +'<div class="card tw"><table><tr><th>ชื่อ LINE</th><th>LINE UID</th><th>พบครั้งแรก</th><th>พบล่าสุด</th><th>คำร้อง</th><th>ที่มา</th><th></th></tr>'+rows+'</table></div>';
+  pEl('gform').onsubmit=function(e){e.preventDefault();guestsPage(r,new FormData(e.target).get('q'))};
+  pEl('gBack').onclick=function(){go('users')};
+  main.querySelectorAll('[data-cpid]').forEach(function(b){b.onclick=function(){try{navigator.clipboard.writeText(b.dataset.cpid);toast('คัดลอก UID แล้ว')}catch(e){toast(b.dataset.cpid)}}});
+  main.querySelectorAll('[data-pg]').forEach(function(b){b.onclick=function(){promoteDlg(g,g.guests.filter(function(x){return x.id===b.dataset.pg})[0],r)}});
+  addTabs('users');document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='settings')});
+}
+function promoteDlg(g,u,r){
+  var roles=g.roles.filter(function(x){return x.active&&(x.base!=='ADMIN'||g.isOwner||!g.ownerId)}),dn=u.lineName||u.requesterName||'';
+  pDlg('<h3>กำหนดบทบาทให้ '+esc(dn||'ผู้ใช้ LINE')+'</h3><p class="mut" style="font-size:13px;margin-top:0">LINE UID: <code style="font-size:11px">'+esc(u.id)+'</code><br>ระบบจะสร้างบัญชีผู้ใช้ให้ทันที เมื่อเขาล็อกอินด้วย LINE นี้ จะได้สิทธิ์ตามที่กำหนด</p>'
+  +'<label>ชื่อที่แสดง</label><input id="pgN" value="'+esc(dn)+'" maxlength="80"><label>บทบาท</label><select id="pgR">'+roles.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id==='STAFF'?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>'
+  +'<label>กอง/หน่วยงาน (จำเป็นสำหรับหัวหน้า/เจ้าหน้าที่)</label><select id="pgD"><option value="">-</option>'+g.departments.map(function(d){return'<option>'+esc(d)+'</option>'}).join('')+'</select><label>ตำแหน่ง/หน้าที่รับผิดชอบ</label><input id="pgP" maxlength="80">'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="pgOk">บันทึก</button><button class="btn sec" id="pgNo">ยกเลิก</button></div>');
+  pEl('pgNo').onclick=pClose;
+  pEl('pgOk').onclick=async function(){try{await call('boPromoteGuest',{userId:u.id,roleId:pEl('pgR').value,department:pEl('pgD').value,position:pEl('pgP').value.trim(),displayName:pEl('pgN').value.trim()});pClose();toast('กำหนดบทบาทแล้ว');go('users')}catch(e){toast(e.message)}};
 }
 function inviteDlg(r,res){
   var hd=!canAdmin(),roles=r.roles.filter(function(x){return x.active&&x.id!=='USER'&&(hd?x.base==='STAFF':(x.base!=='ADMIN'||r.meOwner||!r.ownerId))}),ST={open:'<span class="pill ok">รอใช้</span>',used:'<span class="pill st">ใช้แล้ว</span>',expired:'<span class="pill overdue">หมดอายุ</span>',revoked:'<span class="pill overdue">ยกเลิก</span>'};
