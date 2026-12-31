@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ar';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-as';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -138,16 +138,18 @@ async function vPlatform(){
       +'<p style="margin:6px 0">'+chip(t.lineTokenSet,'LINE token')+' '+chip(t.loginChannelSet,'Login channel')+(t.isDefault?'':' '+chip(!!t.liffId,'LIFF'))+'</p>')
     +(t.ownerEmail?'<p class="mut" style="margin:4px 0;font-size:13px">เจ้าขององค์กร: '+esc(t.ownerEmail)+'</p>':'')+(t.note?'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(t.note)+'</p>':'')
     +'<div class="row" style="margin-top:8px">'+(t.status==='deleted'?'<button class="btn sm sec" data-a="restore">กู้คืน</button>':
-      (t.isDefault?'<button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button><button class="btn sm sec" data-a="links">ลิงก์</button>'
+      (t.isDefault?'<button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button>'+(t.status==='active'?'<button class="btn sm" data-a="enter">🔓 เข้าหลังบ้าน</button>':'')+'<button class="btn sm sec" data-a="links">ลิงก์</button>'
       +(t.status==='active'?'<button class="btn sm warn" data-a="suspend">ระงับ</button>':'<button class="btn sm" data-a="activate">เปิดใช้งาน</button>')+'<button class="btn sm danger" data-a="del">ลบ</button>'))+'</div></div>'}).join('')
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
   pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
-    if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
+    if(a==='enter')pEnter(t);else if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
 }
+// 3.11-as: Super Admin opens a customer's back office with ADMIN rights (signed 4-hour pass, audited)
+async function pEnter(t){var w=window.open('','_blank');try{var r=await call('paEnterTenant',{tenantId:t.tenantId});var u=location.origin+location.pathname.replace(/[^\/]*$/,'')+'staff.html?t='+encodeURIComponent(r.tenantId)+'#sup='+encodeURIComponent(r.tok);if(w)w.location.href=u;else location.href=u;toast('เปิดหลังบ้านของ '+r.name+' แล้ว (สิทธิ์ผู้ดูแล '+r.hours+' ชม.)')}catch(x){if(w)w.close();toast(x.message)}}
 async function pForm(t){var e=!!t,pk;try{pk=(await call('paPackages')).packages}catch(x){toast(x.message);return}
   var cur=e&&pk.some(function(p){return p.packageId===t.packageId})?t.packageId:'standard';
   pDlg('<h3>'+(e?'แก้ไขลูกค้า: '+esc(t.name):'เพิ่มลูกค้าใหม่')+'</h3><form id="pF"><label>ชื่อองค์กร</label><input name="name" required maxlength="120" value="'+esc(e?t.name:'')+'" placeholder="เช่น เทศบาลตำบลตัวอย่าง">'
