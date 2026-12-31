@@ -1,0 +1,25 @@
+{
+  "hosting": {
+    "site": "eservice-tadagroup",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".github/**",
+      "README.md",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": false,
+    "headers": [
+      {
+        "source": "**/*.@(html|js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}
