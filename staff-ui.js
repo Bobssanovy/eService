@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-az';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ba';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -649,7 +649,7 @@ function showReport(){
 /* ---- 3.11-ay: สมัคร/ต่ออายุแพ็กเกจ (ADMIN องค์กร) + อนุมัติ (Super Admin) ---- */
 (function(){
   function fmt(x){try{return new Date(x).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}catch(e){return x||''}}
-  function shrink(file,max){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>2300000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};img.onerror=function(){rej(new Error('อ่านรูปสลิปไม่ได้ กรุณาใช้ไฟล์ภาพ JPG/PNG'))};img.src=u})}
+  function shrink(file,max){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1250000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};img.onerror=function(){rej(new Error('อ่านรูปสลิปไม่ได้ กรุณาใช้ไฟล์ภาพ JPG/PNG'))};img.src=u})}
   var ST={PENDING:'⏳ รอตรวจสอบ',APPROVED:'✅ อนุมัติแล้ว',REJECTED:'❌ ไม่อนุมัติ'};
   window.vUpgrade=function(){
     var main=document.getElementById('main');
@@ -680,7 +680,7 @@ function showReport(){
       $('upF').onsubmit=function(e){e.preventDefault();var f=$('upSlip').files[0],pkg=(document.querySelector('input[name=upk]:checked')||{}).value;
         if(!pkg){toast('กรุณาเลือกแพ็กเกจ');return}if(!f){toast('กรุณาแนบสลิปการชำระเงิน');return}
         var b=$('upGo');b.disabled=true;b.textContent='กำลังส่ง…';
-        shrink(f,1400).then(function(d){return window.call('boUpgradeRequest',{packageId:pkg,orgName:$('upOrg').value,email:$('upMail').value,phone:$('upTel').value,slip:d})})
+        shrink(f,1200).then(function(d){return window.call('boUpgradeRequest',{packageId:pkg,orgName:$('upOrg').value,email:$('upMail').value,phone:$('upTel').value,slip:d})})
         .then(function(){toast('ส่งคำขอแล้ว รอผู้ดูแลแพลตฟอร์มตรวจสอบ');window.vUpgrade()})
         .catch(function(x){b.disabled=false;b.textContent='ส่งคำขอ';toast(x.message)})};
     })};
