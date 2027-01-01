@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r=await _call(action,payload);if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-as';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-au';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -112,10 +112,10 @@ window.buildNav=function(){_nav();if(!ME)return;
   var add=[['perf','⭐',ME.role==='STAFF'?'ผลงานของฉัน':'ผลงาน/ความพึงพอใจ'],['report','📄','รายงาน']];nav.splice.apply(nav,[at,0].concat(add));
   nav.forEach(function(x){if(x[0]==='settings'){x[1]='⚙️';x[2]='ตั้งค่า'}});
   nav=nav.filter(function(x){return x[0]!=='depts'&&!(ME.role==='ADMIN'&&x[0]==='users')});
-  var F=window.__features||{};for(var i=nav.length-1;i>=0;i--){var k=nav[i][0];if((k==='perf'&&F.perf===false)||(k==='report'&&F.report===false)||(k==='audit'&&F.audit===false))nav.splice(i,1)}
-  if(F.approve!==false&&(ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0))){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
+  var F=window.__features||{};
+  if((ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0))){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
   if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
-  var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){return'<button data-v="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
+  var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){var lk=window.__isLocked&&window.__isLocked('nav',x[0]);return'<button data-v="'+x[0]+'"'+(lk?' class="lk" title="สำหรับแพ็กเกจ Enterprise เท่านั้น"':'')+'><i>'+x[1]+'</i>'+x[2]+(lk?' <span class="crown">👑</span>':'')+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();var d=r&&r.daysLeft;if(d==null||d>14||!r.me||r.me.role!=='ADMIN')return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
   var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px';
   b.textContent='⚠️ บริการขององค์กรนี้จะหมดอายุ'+(d<=0?'วันนี้':'ในอีก '+d+' วัน (วันที่ '+r.expiresAt+')')+' กรุณาติดต่อผู้ดูแลระบบเพื่อต่ออายุ';m.parentNode.insertBefore(b,m)}
@@ -199,8 +199,8 @@ function pDelete(t){
 
 var _go=window.go;
 function addTabs(active){var m=document.getElementById('main');if(ME.role!=='ADMIN'||!m)return;var F=window.__features||{};
-  var T=[['settings','⏱ SLA / วันหยุด'],['depts','🏢 กอง/หน่วยงาน'],['roles','🎭 บทบาท'],['users','👥 ผู้ใช้/บุคลากร']];if(F.kpi!==false)T.splice(1,0,['kpi','🎯 KPI']);if(F.escalation!==false)T.splice(F.kpi!==false?2:1,0,['esc','🚨 Escalation']);if(F.execsum!==false)T.push(['exec','📨 Executive Summary']);if(F.branding!==false)T.push(['brand','🎨 ธีม / โลโก้']);if(F.msgs!==false)T.push(['msgs','💬 ข้อความตอบกลับ']);
-  m.insertAdjacentHTML('afterbegin','<div id="tabs">'+T.map(function(t){return'<button type="button" data-t="'+t[0]+'"'+(active===t[0]?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div>');
+  var T=[['settings','⏱ SLA / วันหยุด'],['depts','🏢 กอง/หน่วยงาน'],['roles','🎭 บทบาท'],['users','👥 ผู้ใช้/บุคลากร']];T.splice(1,0,['kpi','🎯 KPI']);T.splice(2,0,['esc','🚨 Escalation']);T.push(['exec','📨 Executive Summary']);T.push(['brand','🎨 ธีม / โลโก้']);T.push(['msgs','💬 ข้อความตอบกลับ']);
+  m.insertAdjacentHTML('afterbegin','<div id="tabs">'+T.map(function(t){var lk=window.__isLocked&&window.__isLocked('tab',t[0]);return'<button type="button" data-t="'+t[0]+'" class="'+(active===t[0]?'on':'')+(lk?' lk':'')+'">'+t[1]+(lk?' <span class="crown">👑</span>':'')+'</button>'}).join('')+'</div>');
   document.getElementById('tabs').onclick=function(e){var b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.t)}}
 function showMsgs(){return window.call('boMessages').then(function(r){var m=document.getElementById('main');
   m.innerHTML='<div class="card"><h3>💬 ข้อความตอบกลับของบอท LINE</h3><p class="mut">แก้ไขข้อความที่บอทตอบอัตโนมัติ มีผลทันทีหลังบันทึก กด “คืนค่าเดิม” เพื่อใช้ข้อความมาตรฐาน ตัวแปรที่ใช้ได้: {municipality} = ชื่อเทศบาล (ตั้งที่ ธีม / โลโก้); ในข้อความนอกเวลาทำการใช้ {name} = ชื่อผู้แจ้ง, {hours} = เวลาทำการ</p>'+(r.office?'<div style="margin:12px 0"><b>🕒 เวลาทำการ</b> <span class="mut">(จันทร์–ศุกร์ ไม่รวมวันหยุด ใช้กับข้อความนอกเวลาทำการ งาน SOS ไม่ใช้ข้อความนี้)</span><div class="row" style="margin-top:6px;gap:8px;align-items:center"><input type="time" id="offS" value="'+esc(r.office.start)+'" style="width:auto"> ถึง <input type="time" id="offE" value="'+esc(r.office.end)+'" style="width:auto"></div></div>':'')+r.items.map(function(x){return '<label style="margin-top:14px;display:block"><b>'+esc(x.label)+'</b></label><textarea data-k="'+esc(x.key)+'" rows="4" style="width:100%">'+esc(x.text)+'</textarea><button type="button" class="btn ghost" data-r="'+esc(x.key)+'" style="margin-top:4px">คืนค่าเดิม</button>'}).join('')+'<div style="margin-top:16px"><button class="btn" id="msgSave" type="button">บันทึก</button></div></div>';
@@ -617,4 +617,18 @@ function showReport(){
   '<div class="tw"><table><tr>'+RCOLS.map(function(c){return'<th>'+c[1]+'</th>'}).join('')+'</tr>'+rows.map(function(x){return'<tr>'+RCOLS.map(function(c){return'<td>'+esc(rv(x,c[0]))+'</td>'}).join('')+'</tr>'}).join('')+(rows.length?'':'<tr><td colspan="'+RCOLS.length+'" class="mut">ไม่พบข้อมูล</td></tr>')+'</table></div></div>';
   document.getElementById('rcsv').onclick=dlCsv;document.getElementById('rpdf').onclick=function(){window.print()};
 }
+})();
+
+/* ---- 3.11-au: เมนูที่แพ็กเกจไม่รองรับ แสดงมงกุฏ กดแล้วขึ้น popup ---- */
+(function(){
+  var MAPN={perf:'perf',report:'report',audit:'audit',deleg:'approve'},MAPT={kpi:'kpi',esc:'escalation',exec:'execsum',brand:'branding',msgs:'msgs'};
+  window.__isLocked=function(kind,k){var F=window.__features||{},f=(kind==='nav'?MAPN:MAPT)[k];return !!f&&F[f]===false};
+  var st=document.createElement('style');st.textContent='nav#nav button.lk,#tabs button.lk{opacity:.62}#tabs button.lk{border-style:dashed}.crown{font-size:.95em}';document.head.appendChild(st);
+  function popup(){var d=document.getElementById('dlg'),b=document.getElementById('dlgBody');if(!d||!b)return;
+    b.innerHTML='<button class="x" type="button" id="lkX">×</button><div style="text-align:center;padding:8px 4px"><div style="font-size:46px">👑</div><h3>สำหรับแพ็กเกจ Enterprise เท่านั้น</h3><p class="mut">เมนูนี้ยังไม่เปิดให้ใช้งานในแพ็กเกจปัจจุบันขององค์กร หากต้องการใช้งาน กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็นแพ็กเกจ Enterprise</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="lkC">ติดต่อ Admin</button><button class="btn sec" type="button" id="lkN">ปิด</button></div></div>';
+    try{d.showModal()}catch(e){d.setAttribute('open','')}
+    function close(){try{d.close()}catch(e){d.removeAttribute('open')}}
+    document.getElementById('lkX').onclick=close;document.getElementById('lkN').onclick=close;
+    document.getElementById('lkC').onclick=function(){close();var c=document.querySelector('#nav .navc');if(c)c.click()}}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#nav button.lk,#tabs button.lk');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();popup()},true);
 })();
