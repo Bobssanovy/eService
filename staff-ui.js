@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bc';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bd';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -146,7 +146,7 @@ async function vPlatform(){
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
-  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();
+  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
     if(a==='enter')pEnter(t);else if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
@@ -700,4 +700,28 @@ function showReport(){
         if(a==='no'){var why=prompt('เหตุผลที่ไม่อนุมัติ (ส่งให้ลูกค้าทางอีเมล)');if(why===null)return;b.disabled=true;window.call('paUpgradeDecide',{id:id,approve:false,note:why}).then(function(){toast('แจ้งไม่อนุมัติแล้ว');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}};
     }).catch(function(){})};
   if(location.hash==='#upgrades'){var n=0,iv=setInterval(function(){if(window.__platform){clearInterval(iv);setTimeout(function(){try{go('platform')}catch(e){}},1500)}else if(++n>40)clearInterval(iv)},500)}
+})();
+
+/* 3.11-bd: Super Admin — ผู้ลงทะเบียนทั้งหมด */
+(function(){
+  var RL={ADMIN:['แอดมินองค์กร','จัดการองค์กรนี้ทั้งหมด อนุมัติเจ้าหน้าที่ ตั้งค่า ขอแพ็กเกจ'],STAFF:['เจ้าหน้าที่','รับ/ดำเนินการคำร้อง ตามสิทธิ์ที่ได้รับ'],USER:['ผู้ใช้ทั่วไป / รออนุมัติ','ยังไม่ได้รับสิทธิ์เป็นเจ้าหน้าที่']};
+  window.pUsr=function(){
+    var main=document.getElementById('main');if(!main)return;var o=document.getElementById('usrBox');if(o)o.remove();
+    var box=document.createElement('div');box.id='usrBox';
+    box.innerHTML='<details class="card" style="border-left:4px solid #7C3AED"><summary style="cursor:pointer"><b>👥 ผู้ลงทะเบียนทั้งหมด</b> <span class="mut">(กดเพื่อดู — ทุกองค์กร ทุกบทบาท)</span></summary><div id="usrBody" class="mut" style="margin-top:8px">กำลังโหลด…</div></details>';
+    var k=main.querySelector('.kpis');if(k)k.insertAdjacentElement('afterend',box);else main.appendChild(box);
+    var d=box.querySelector('details'),loaded=false;
+    d.addEventListener('toggle',function(){if(!d.open||loaded)return;loaded=true;
+      window.call('paUsers',{}).then(function(r){
+        var by={};r.users.forEach(function(u){(by[u.org]=by[u.org]||[]).push(u)});
+        var h='<div style="margin:4px 0 10px"><b>👑 Super Admin (ผู้ดูแลแพลตฟอร์ม)</b><br>'+r.supers.map(function(s){return esc(s.email)+(s.name?' — '+esc(s.name):'')}).join('<br>')+'<p class="mut" style="font-size:13px;margin:4px 0">สิทธิ์นี้อยู่ที่ชีตกลาง ไม่เกี่ยวกับแถวผู้ใช้ขององค์กร</p></div>'
+        +'<div class="mut" style="font-size:13px;margin-bottom:8px">บทบาทในองค์กร: '+Object.keys(RL).map(function(k){return'<b>'+RL[k][0]+'</b> = '+RL[k][1]}).join(' · ')+'</div>';
+        r.orgs.forEach(function(g){var L=by[g.id]||[],er=L.filter(function(x){return x.error})[0];L=L.filter(function(x){return!x.error});
+          h+='<div style="margin:10px 0"><b>'+esc(g.name)+'</b> <span class="mut">('+esc(g.id)+') · '+L.length+' คน</span>'+(er?' <span class="err">อ่านชีตไม่ได้: '+esc(er.error)+'</span>':'')
+          +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>ชื่อ</th><th>อีเมล / ช่องทาง</th><th>บทบาท</th><th>หน่วยงาน · ตำแหน่ง</th><th>สถานะ</th></tr>'
+          +L.sort(function(a,b){return(a.role==='ADMIN'?0:a.role==='STAFF'?1:2)-(b.role==='ADMIN'?0:b.role==='STAFF'?1:2)}).map(function(u){
+            return'<tr style="border-top:1px solid #e5e7eb"><td>'+esc(u.name||'-')+(u.isSuper?' <span class="pill ok">👑 Super Admin</span>':'')+'</td><td>'+(u.email?esc(u.email)+' · ':'')+'<span class="mut">'+esc(u.login)+'</span></td><td>'+esc((RL[u.role]||[u.role||'-'])[0])+'</td><td>'+esc([u.dept,u.position].filter(Boolean).join(' · ')||'-')+'</td><td>'+(u.active?'<span class="pill ok">ใช้งาน</span>':'<span class="pill overdue">ปิด</span>')+(u.approval&&u.approval!=='APPROVED'?' <span class="pill near">'+esc(u.approval)+'</span>':'')+'</td></tr>'}).join('')+'</table></div>':'<p class="mut" style="margin:4px 0">ยังไม่มีผู้ลงทะเบียน</p>')+'</div>'});
+        document.getElementById('usrBody').innerHTML=h;
+      }).catch(function(x){loaded=false;document.getElementById('usrBody').textContent=x.message})});
+  };
 })();
