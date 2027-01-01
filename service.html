@@ -163,6 +163,20 @@ thead th{background:var(--ink)}
 .hero p.lead,.steps p,.panel .for,details p,.contact p{color:#495057}
 .contact p{color:#E6EDFF}
 .hero .wrap{width:calc(100% - 32px);max-width:1120px}
+.chat{background:var(--sky)}
+.price strong{color:var(--ink2)}
+.btn.ghost:hover{filter:brightness(.97)}
+.badge{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:99px;background:var(--org);color:#fff;font-size:13px;font-weight:600;vertical-align:1px}
+.crown{width:1.1em;height:1.1em;vertical-align:-.15em;fill:#F5B301;stroke:#B98000;stroke-width:1}
+.panel{position:relative}
+.panel.rec{border:3px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.1)}
+.panel.rec::before{content:"แนะนำ";position:absolute;top:-15px;left:28px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;padding:2px 16px;border-radius:99px}
+#cmp th:nth-child(4),#cmp td:nth-child(4){background:var(--sky);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+#cmp thead th:nth-child(4){background:var(--org);color:#fff}
+#cmp tbody tr:last-child td:nth-child(4){border-bottom:2px solid var(--ink)}
+.themes{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 10px;box-shadow:0 4px 18px rgba(0,0,0,.14);font-size:14px}
+.themes button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line);cursor:pointer;padding:0}
+.themes button[aria-pressed=true]{outline:2px solid var(--text)}
 </style>
 </head>
 <body>
@@ -300,6 +314,7 @@ thead th{background:var(--ink)}
 /* ===== ปรับราคาที่นี่ (ค่าว่าง = ขึ้นว่า "ติดต่อขอใบเสนอราคา") ===== */
 var PRICES={basic:"",standard:"",premium:"",enterprise:""};
 
+var CROWN='<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 4l4.5 8L21 8l-2 11H5z"/></svg>';
 var PKG=[
  {id:"basic",name:"Basic",for:"เริ่มรับเรื่องผ่าน LINE และดูภาพรวมงานในแดชบอร์ด",add:["ปรับแบรนด์ (โลโก้ ชื่อ สี)"]},
  {id:"standard",name:"Standard",for:"มีขั้นตอนอนุมัติ แจ้งสถานะให้ประชาชน และแก้ข้อความบอทเองได้",add:["ข้อความอัปเดตสถานะถึงประชาชน","ปุ่มอนุมัติและมอบสิทธิ์ให้ผู้ปฏิบัติแทน","แก้ข้อความของบอท","ล็อกอินด้วย ThaiD"]},
@@ -315,8 +330,8 @@ function show(i){
   [].forEach.call(tabs.children,function(b,k){b.setAttribute('aria-selected',k===i?'true':'false');b.tabIndex=k===i?0:-1});
   var prev=[];for(var k=0;k<i;k++)prev=prev.concat(PKG[k].add);
   var price=PRICES[p.id];
-  panel.setAttribute('aria-labelledby','tab-'+p.id);
-  panel.innerHTML='<div><h3>'+esc(p.name)+'</h3><p class="for">'+esc(p.for)+'</p>'
+  panel.setAttribute('aria-labelledby','tab-'+p.id);panel.className='panel'+(p.id==='premium'?' rec':'');
+  panel.innerHTML='<div><h3>'+(p.id==='enterprise'?CROWN+' ':'')+esc(p.name)+'</h3><p class="for">'+esc(p.for)+'</p>'
    +'<div class="price"><small>ราคา</small><strong>'+(price?esc(price):'ติดต่อขอใบเสนอราคา')+'</strong></div>'
    +'<a class="btn" href="https://line.me/R/ti/p/@632mvydc" target="_blank" rel="noopener">สอบถามแพ็กเกจ '+esc(p.name)+'</a></div>'
    +'<ul class="inc"><li class="grp">มีในทุกแพ็กเกจ</li>'+BASE.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')
@@ -324,7 +339,7 @@ function show(i){
    +'<li class="grp">เพิ่มใน '+esc(p.name)+'</li>'+p.add.map(function(t){return'<li class="new">'+esc(t)+'</li>'}).join('')+'</ul>';
 }
 PKG.forEach(function(p,i){
-  var b=document.createElement('button');b.className='tab';b.type='button';b.id='tab-'+p.id;b.setAttribute('role','tab');b.textContent=p.name;
+  var b=document.createElement('button');b.className='tab';b.type='button';b.id='tab-'+p.id;b.setAttribute('role','tab');b.innerHTML=(p.id==='enterprise'?CROWN+' ':'')+esc(p.name)+(p.id==='premium'?' <span class="badge">แนะนำ</span>':'');
   b.onclick=function(){show(i)};
   b.onkeydown=function(e){var n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n>=0&&n<PKG.length){show(n);tabs.children[n].focus()}};
   tabs.appendChild(b);
@@ -343,7 +358,7 @@ var ROWS=[
  ["แจ้งเตือนงานค้างถึงเจ้าหน้าที่",[0,0,0,1]],["แจ้งเตือนงานค้างถึงหัวหน้างาน",[0,0,0,1]],["Audit Log",[0,0,0,1]]
 ];
 var t=document.getElementById('cmp');
-var h='<thead><tr><th scope="col">ฟีเจอร์</th>'+PKG.map(function(p){return'<th scope="col">'+esc(p.name)+'</th>'}).join('')+'</tr></thead><tbody>';
+var h='<thead><tr><th scope="col">ฟีเจอร์</th>'+PKG.map(function(p){return'<th scope="col">'+(p.id==='enterprise'?CROWN+' ':'')+esc(p.name)+(p.id==='premium'?' <span class="badge">แนะนำ</span>':'')+'</th>'}).join('')+'</tr></thead><tbody>';
 ROWS.forEach(function(r){
   if(!r[1])h+='<tr class="grp"><td colspan="5">'+esc(r[0])+'</td></tr>';
   else h+='<tr><td>'+esc(r[0])+'</td>'+r[1].map(function(v){return v?'<td class="y" aria-label="มี">✓</td>':'<td class="n" aria-label="ไม่มี">–</td>'}).join('')+'</tr>';
@@ -356,6 +371,30 @@ t.insertAdjacentHTML('beforeend',h+'</tbody>');
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce){items.forEach(function(e){e.classList.add('show')});return}
   var i=0;(function next(){if(i>=items.length)return;items[i++].classList.add('show');setTimeout(next,i===4?1400:1100)})();
+})();
+/* ตัวเลือกธีมสี */
+(function(){
+  var KEYS=['--ink','--ink2','--paper','--org','--sky','--line','--line-soft'];
+  var TH=[
+   {id:'cream',n:'ครีมส้ม',c:'#ED6238',v:{}},
+   {id:'ocean',n:'ฟ้าน้ำเงิน',c:'#2563EB',v:{'--ink':'#2563EB','--ink2':'#1D4ED8','--paper':'#F4F8FF','--org':'#0F2A5C','--sky':'#DBEAFE','--line':'#DCE6F5','--line-soft':'#E8EFFA'}},
+   {id:'mint',n:'เขียวมินต์',c:'#0F9D74',v:{'--ink':'#0F9D74','--ink2':'#0B7A5A','--paper':'#F2FAF6','--org':'#0B3B2E','--sky':'#D9F3E8','--line':'#D3E9DE','--line-soft':'#E4F2EA'}},
+   {id:'violet',n:'ม่วงสะอาด',c:'#7C3AED',v:{'--ink':'#7C3AED','--ink2':'#6D28D9','--paper':'#F8F6FF','--org':'#2E1A63','--sky':'#EBE5FF','--line':'#E3DCF7','--line-soft':'#EEE9FA'}}
+  ];
+  var root=document.documentElement,box=document.createElement('div');
+  box.className='themes';box.setAttribute('role','group');box.setAttribute('aria-label','เลือกธีมสี');
+  function apply(id){
+    var th=TH.filter(function(x){return x.id===id})[0]||TH[0];
+    KEYS.forEach(function(k){root.style.removeProperty(k)});
+    Object.keys(th.v).forEach(function(k){root.style.setProperty(k,th.v[k])});
+    [].forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.id===th.id?'true':'false')});
+    try{localStorage.setItem('eservice-theme',th.id)}catch(e){}
+  }
+  box.appendChild(document.createTextNode('ธีม'));
+  TH.forEach(function(x){var b=document.createElement('button');b.type='button';b.dataset.id=x.id;b.title=x.n;b.setAttribute('aria-label',x.n);b.style.background=x.c;b.onclick=function(){apply(x.id)};box.appendChild(b)});
+  document.body.appendChild(box);
+  var q=(location.search.match(/theme=(\w+)/)||[])[1],s='';try{s=localStorage.getItem('eservice-theme')||''}catch(e){}
+  apply(q||s||'cream');
 })();
 </script>
 </body>
