@@ -58,8 +58,8 @@ function applyBrand(b){
 }
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
-window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ax';
+window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-ay';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -114,11 +114,14 @@ window.buildNav=function(){_nav();if(!ME)return;
   nav=nav.filter(function(x){return x[0]!=='depts'&&!(ME.role==='ADMIN'&&x[0]==='users')});
   var F=window.__features||{};
   if((ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0))){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
-  if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
+  if(ME.role==='ADMIN'&&window.__tenant&&window.__tenant!=='default')nav.push(['upgrade','📦','แพ็กเกจ']);if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){var lk=window.__isLocked&&window.__isLocked('nav',x[0]);return'<button data-v="'+x[0]+'"'+(lk?' class="lk" title="สำหรับแพ็กเกจ Enterprise เท่านั้น"':'')+'><i>'+x[1]+'</i>'+x[2]+(lk?' <span class="crown">👑</span>':'')+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
-function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();var d=r&&r.daysLeft;if(d==null||d>14||!r.me||r.me.role!=='ADMIN')return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
+function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();if(!r||!r.me||r.me.role!=='ADMIN')return;var d=r.daysLeft,lap=r.lapsedFrom;if(!lap&&(d==null||d>30))return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
   var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px';
-  b.textContent='⚠️ บริการขององค์กรนี้จะหมดอายุ'+(d<=0?'วันนี้':'ในอีก '+d+' วัน (วันที่ '+r.expiresAt+')')+' กรุณาติดต่อผู้ดูแลระบบเพื่อต่ออายุ';m.parentNode.insertBefore(b,m)}
+  b.textContent=lap?'⚠️ แพ็กเกจ '+lap+' หมดอายุแล้ว ระบบกลับเป็น Basic (ข้อมูลเดิมยังอยู่ ต่ออายุแล้วกลับมาดูได้ทันที)':'⚠️ แพ็กเกจขององค์กรนี้จะหมดอายุ'+(d<=0?'วันนี้':'ในอีก '+d+' วัน (วันที่ '+r.expiresAt+')');
+  if(r.tenant&&r.tenant!=='default'){var a=document.createElement('a');a.href='#';a.textContent=' 📦 ต่ออายุ/อัปเกรด';a.style.cssText='font-weight:600;margin-left:6px';a.onclick=function(e){e.preventDefault();go('upgrade')};b.appendChild(a)}
+  else b.textContent+=' กรุณาติดต่อผู้ดูแลระบบเพื่อต่ออายุ';
+  m.parentNode.insertBefore(b,m)}
 /* ---- platform (Super Admin): customers / tenants ---- */
 function pEl(id){return document.getElementById(id)}
 function pDlg(html){var d=pEl('dlg');pEl('dlgBody').innerHTML='<button class="x" type="button" id="pX">×</button>'+html;try{d.showModal()}catch(e){d.setAttribute('open','')}pEl('pX').onclick=function(){pClose()}}
@@ -143,7 +146,7 @@ async function vPlatform(){
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
-  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;
+  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
     if(a==='enter')pEnter(t);else if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
@@ -231,7 +234,7 @@ function showExec(){return window.call('boSettings').then(function(r){
   m.querySelector('#xsend').onclick=function(){window.call('boSaveExec',body()).then(function(){return window.call('boSendExecNow')}).then(function(x){toast('ส่งแล้ว '+x.sent+' คน')}).catch(function(e){toast(e.message)})}})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(ME&&ME.role==='ADMIN'){X.depts=showDepts;X.roles=vRoles;X.kpi=showKpi;X.esc=showEsc;X.exec=showExec}if(window.__platform)X.platform=vPlatform;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
+  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(ME&&ME.role==='ADMIN'){X.depts=showDepts;X.roles=vRoles;X.kpi=showKpi;X.esc=showEsc;X.exec=showExec}if(window.__platform)X.platform=vPlatform;if(v==='upgrade'&&ME&&ME.role==='ADMIN'&&window.vUpgrade)X.upgrade=window.vUpgrade;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings');if((window.__features||{}).sla===false){var m=document.getElementById('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="card" style="border-left:4px solid #e08a00">แพ็กเกจขององค์กรนี้ไม่รวมระบบ SLA จึงบันทึกค่า SLA และวันหยุดไม่ได้ กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็น Premium ขึ้นไป</div>')}})};
   if(!X[v])return _go(v,params);
   view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs'||v==='depts'||v==='roles'||v==='kpi'||v==='esc'||v==='exec')&&b.dataset.v==='settings'))});
@@ -624,13 +627,16 @@ function showReport(){
   var MAPN={perf:'perf',report:'report',audit:'audit',deleg:'approve'},MAPT={kpi:'kpi',esc:'escalation',exec:'execsum',brand:'branding',msgs:'msgs'};
   window.__isLocked=function(kind,k){var F=window.__features||{},f=(kind==='nav'?MAPN:MAPT)[k];return !!f&&F[f]===false};
   var st=document.createElement('style');st.textContent='nav#nav button.lk,#tabs button.lk{opacity:.62}#tabs button.lk{border-style:dashed}.crown{font-size:.95em}';document.head.appendChild(st);
-  function popup(){var d=document.getElementById('dlg'),b=document.getElementById('dlgBody');if(!d||!b)return;
-    b.innerHTML='<button class="x" type="button" id="lkX">×</button><div style="text-align:center;padding:8px 4px"><div style="font-size:46px">👑</div><h3>สำหรับแพ็กเกจ Enterprise เท่านั้น</h3><p class="mut">เมนูนี้ยังไม่เปิดให้ใช้งานในแพ็กเกจปัจจุบันขององค์กร หากต้องการใช้งาน กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็นแพ็กเกจ Enterprise</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="lkC">ติดต่อ Admin</button><button class="btn sec" type="button" id="lkN">ปิด</button></div></div>';
+  var REQN={perf:'Premium',report:'Premium',audit:'Enterprise',deleg:'Standard'},REQT={kpi:'Premium',esc:'Premium',exec:'Premium',brand:'Standard',msgs:'Standard'};
+  function popup(btn){var d=document.getElementById('dlg'),b=document.getElementById('dlgBody');if(!d||!b)return;
+    var tab=!!(btn&&btn.closest('#tabs')),k=btn?(tab?btn.dataset.t:btn.dataset.v):'',need=(tab?REQT:REQN)[k]||'Enterprise',adm=window.ME&&window.ME.role==='ADMIN'||(typeof ME!=='undefined'&&ME&&ME.role==='ADMIN');
+    b.innerHTML='<button class="x" type="button" id="lkX">×</button><div style="text-align:center;padding:8px 4px"><div style="font-size:46px">👑</div><h3>สำหรับแพ็กเกจ '+need+' ขึ้นไป</h3><p class="mut">เมนูนี้ยังไม่เปิดให้ใช้งานในแพ็กเกจปัจจุบันขององค์กร '+(adm?'กดอัปเกรดเพื่อส่งคำขอ แนบสลิป แล้วรอผู้ดูแลแพลตฟอร์มอนุมัติ':'กรุณาแจ้งผู้ดูแล (ADMIN) ขององค์กรเพื่ออัปเกรดแพ็กเกจ')+'</p><div class="row" style="justify-content:center;margin-top:14px">'+(adm?'<button class="btn" type="button" id="lkU">📦 อัปเกรดแพ็กเกจ</button>':'')+'<button class="btn sec" type="button" id="lkC">ติดต่อ Admin</button><button class="btn sec" type="button" id="lkN">ปิด</button></div></div>';
     try{d.showModal()}catch(e){d.setAttribute('open','')}
     function close(){try{d.close()}catch(e){d.removeAttribute('open')}}
     document.getElementById('lkX').onclick=close;document.getElementById('lkN').onclick=close;
+    var u=document.getElementById('lkU');if(u)u.onclick=function(){close();go('upgrade')};
     document.getElementById('lkC').onclick=function(){close();var c=document.querySelector('#nav .navc');if(c)c.click()}}
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#nav button.lk,#tabs button.lk');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();popup()},true);
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#nav button.lk,#tabs button.lk');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();popup(b)},true);
 })();
 
 /* ---- 3.11-ax: รีเซ็ต 2FA (Google Authenticator) ของผู้ใช้ โดย ADMIN ---- */
@@ -638,4 +644,52 @@ function showReport(){
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mfa]');if(!b)return;
     if(!confirm('รีเซ็ต 2FA ของผู้ใช้นี้? เขาจะต้องสแกน QR ตั้งค่าใหม่ตอนล็อกอินครั้งถัดไป'))return;
     b.disabled=true;window.call('boMfaReset',{id:b.dataset.mfa}).then(function(){try{toast('รีเซ็ต 2FA แล้ว')}catch(x){}try{go('users')}catch(x){}}).catch(function(x){b.disabled=false;try{toast(x.message)}catch(y){alert(x.message)}})});
+})();
+
+/* ---- 3.11-ay: สมัคร/ต่ออายุแพ็กเกจ (ADMIN องค์กร) + อนุมัติ (Super Admin) ---- */
+(function(){
+  function fmt(x){try{return new Date(x).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}catch(e){return x||''}}
+  function shrink(file,max){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>2300000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};img.onerror=function(){rej(new Error('อ่านรูปสลิปไม่ได้ กรุณาใช้ไฟล์ภาพ JPG/PNG'))};img.src=u})}
+  var ST={PENDING:'⏳ รอตรวจสอบ',APPROVED:'✅ อนุมัติแล้ว',REJECTED:'❌ ไม่อนุมัติ'};
+  window.vUpgrade=function(){
+    var main=document.getElementById('main');
+    return window.call('boUpgradeInfo',{}).then(function(r){
+      var cur=r.lapsedFrom?'<span style="color:#b45309">⚠️ แพ็กเกจ '+esc(r.lapsedFrom)+' หมดอายุแล้ว ระบบกลับเป็น Basic (ข้อมูลเดิมยังอยู่ ต่ออายุแล้วกลับมาดูได้ทันที)</span>'
+        :r.expiresAt?((r.packageId==='basic'?'ช่วงทดลองใช้ ':'')+'สิ้นสุดวันที่ '+esc(r.expiresAt)+(r.daysLeft!=null?' (อีก '+r.daysLeft+' วัน)':'')):'ไม่กำหนดวันหมดอายุ';
+      var pk=r.packages.map(function(p){return'<label class="card" style="display:block;cursor:pointer;margin:8px 0"><div class="row"><input type="radio" name="upk" value="'+esc(p.id)+'" style="width:auto"'+(p.id==='premium'?' checked':'')+'><b style="margin-left:8px">'+(p.id==='enterprise'?'👑 ':'')+esc(p.name)+'</b>'+(p.id==='premium'?'<span class="pill ok" style="margin-left:8px">แนะนำ</span>':'')+'<span class="sp"></span><b>'+(p.price?esc(p.price):'ติดต่อขอใบเสนอราคา')+'</b></div><div class="mut" style="font-size:13px;margin-top:6px">'+p.features.map(esc).join(' • ')+'</div></label>'}).join('');
+      var hist=r.requests.length?'<div class="card"><h3 style="margin:0 0 6px">คำขอล่าสุด</h3>'+r.requests.map(function(q){return'<p style="margin:4px 0">'+esc(fmt(q.createdAt))+' · '+esc(q.packageName)+' · '+(ST[q.status]||esc(q.status))+(q.newExpiresAt?' · ถึง '+esc(q.newExpiresAt):'')+(q.note?' · '+esc(q.note):'')+'</p>'}).join('')+'</div>':'';
+      main.innerHTML='<h2>📦 แพ็กเกจ</h2><div class="card"><h3 style="margin:0 0 6px">แพ็กเกจปัจจุบัน: '+esc(r.packageName)+'</h3><p class="mut" style="margin:0">'+cur+'</p></div>'
+        +(r.pending?'<div class="card" style="border-left:4px solid #e08a00">มีคำขอที่รอตรวจสอบอยู่ ระบบจะแจ้งผลทางอีเมลเมื่อผู้ดูแลแพลตฟอร์มอนุมัติ</div>':'')
+        +'<div class="card"><h3 style="margin:0 0 6px">สมัคร / ต่ออายุแพ็กเกจ (ใช้งานได้ 1 ปี)</h3><form id="upF">'+pk
+        +'<div class="card" style="background:#F4F8FF"><b>ชำระเงินผ่านพร้อมเพย์</b><div style="font-size:22px;margin:6px 0">081-418-4455 <button type="button" class="btn sm sec" id="upCp">คัดลอกเลข</button></div><span class="mut" style="font-size:13px">โอนตามราคาแพ็กเกจที่เลือก แล้วแนบสลิปด้านล่าง</span></div>'
+        +'<label>ชื่อองค์กร<input id="upOrg" value="'+esc(r.orgName)+'" maxlength="120"></label><label>อีเมลติดต่อ<input id="upMail" type="email" value="'+esc(r.email)+'" maxlength="120"></label><label>เบอร์โทรติดต่อ<input id="upTel" inputmode="tel" maxlength="15" placeholder="0812345678"></label>'
+        +'<label>หลักฐานการชำระเงิน (รูปสลิป)<input id="upSlip" type="file" accept="image/*"></label><img id="upPrev" style="display:none;max-width:220px;border-radius:8px;margin:6px 0" alt="สลิป">'
+        +'<div class="row" style="margin-top:10px"><button class="btn" type="submit" id="upGo"'+(r.pending?' disabled':'')+'>ส่งคำขอ</button></div></form></div>'+hist
+        +'<p class="mut" style="font-size:13px">เมื่อผู้ดูแลแพลตฟอร์มอนุมัติ จะมีอีเมลแจ้งวันเริ่มและวันสิ้นสุด แล้วรีเฟรชหน้าเว็บเพื่อใช้เมนูใหม่ • ระบบเตือนต่ออายุทางอีเมลก่อนหมด 1 เดือน, 15, 7 และ 3 วัน • หากหมดอายุ ระบบกลับเป็น Basic ข้อมูลเดิมไม่หาย</p>';
+      var $=function(id){return document.getElementById(id)};
+      $('upCp').onclick=function(){try{navigator.clipboard.writeText('0814184455').then(function(){toast('คัดลอกแล้ว')})}catch(e){toast('0814184455')}};
+      $('upSlip').onchange=function(){var f=this.files[0];if(!f)return;$('upPrev').src=URL.createObjectURL(f);$('upPrev').style.display='block'};
+      $('upF').onsubmit=function(e){e.preventDefault();var f=$('upSlip').files[0],pkg=(document.querySelector('input[name=upk]:checked')||{}).value;
+        if(!pkg){toast('กรุณาเลือกแพ็กเกจ');return}if(!f){toast('กรุณาแนบสลิปการชำระเงิน');return}
+        var b=$('upGo');b.disabled=true;b.textContent='กำลังส่ง…';
+        shrink(f,1400).then(function(d){return window.call('boUpgradeRequest',{packageId:pkg,orgName:$('upOrg').value,email:$('upMail').value,phone:$('upTel').value,slip:d})})
+        .then(function(){toast('ส่งคำขอแล้ว รอผู้ดูแลแพลตฟอร์มตรวจสอบ');window.vUpgrade()})
+        .catch(function(x){b.disabled=false;b.textContent='ส่งคำขอ';toast(x.message)})};
+    })};
+  window.pUpg=function(){
+    window.call('paUpgrades',{}).then(function(r){
+      var main=document.getElementById('main');if(!main)return;var o=document.getElementById('upgBox');if(o)o.remove();
+      var pend=r.list.filter(function(x){return x.status==='PENDING'}),done=r.list.filter(function(x){return x.status!=='PENDING'}).slice(0,10);
+      var box=document.createElement('div');box.id='upgBox';
+      box.innerHTML='<div class="card" style="border-left:4px solid #2563EB"><div class="row"><h3 style="margin:0">📦 คำขอสมัคร/ต่ออายุแพ็กเกจ'+(pend.length?' <span class="pill overdue">รออนุมัติ '+pend.length+'</span>':'')+'</h3><span class="sp"></span><button class="btn sm sec" data-ua="sweep" type="button">🔔 ตรวจวันหมดอายุ/ส่งเตือนตอนนี้</button></div>'
+        +(pend.length?pend.map(function(q){return'<div class="card" data-uid="'+esc(q.id)+'" style="margin:8px 0"><b>'+esc(q.orgName||q.tenantId)+'</b> <span class="mut">('+esc(q.tenantId)+')</span><p style="margin:4px 0">ขอ <b>'+esc(q.packageName)+'</b> 1 ปี · '+(q.price?esc(q.price):'ยังไม่กำหนดราคา')+' · ปัจจุบัน '+esc(q.curPackage)+(q.curExpires?' (ถึง '+esc(q.curExpires)+')':'')+'</p><p class="mut" style="margin:4px 0">'+esc(q.email)+' · โทร '+esc(q.phone)+' · '+esc(fmt(q.createdAt))+'</p><div class="row"><button class="btn sm sec" data-ua="slip" type="button">ดูสลิป</button><button class="btn sm" data-ua="ok" type="button">✅ อนุมัติ</button><button class="btn sm danger" data-ua="no" type="button">❌ ไม่อนุมัติ</button></div><div class="slipbox"></div></div>'}).join(''):'<p class="mut">ไม่มีคำขอที่รออนุมัติ</p>')
+        +(done.length?'<details style="margin-top:8px"><summary>ประวัติล่าสุด</summary>'+done.map(function(q){return'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(fmt(q.createdAt))+' · '+esc(q.orgName||q.tenantId)+' · '+esc(q.packageName)+' · '+(ST[q.status]||esc(q.status))+(q.newExpiresAt?' ถึง '+esc(q.newExpiresAt):'')+'</p>'}).join('')+'</details>':'')+'</div>';
+      var k=main.querySelector('.kpis');if(k)k.insertAdjacentElement('afterend',box);else main.appendChild(box);
+      box.onclick=function(e){var b=e.target.closest('[data-ua]');if(!b)return;var a=b.dataset.ua,c=b.closest('[data-uid]'),id=c&&c.dataset.uid;
+        if(a==='sweep'){b.disabled=true;window.call('paRenewalNow',{}).then(function(x){toast('ส่งเตือน '+x.reminded+' องค์กร · ถอยเป็น Basic '+x.lapsed+' องค์กร');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)});return}
+        if(a==='slip'){b.disabled=true;window.call('paUpgradeSlip',{id:id}).then(function(x){c.querySelector('.slipbox').innerHTML='<img src="'+x.dataUrl+'" style="max-width:100%;max-height:480px;margin-top:8px;border-radius:8px" alt="สลิป">';b.disabled=false}).catch(function(x){b.disabled=false;toast(x.message)});return}
+        if(a==='ok'){if(!confirm('อนุมัติคำขอนี้? ระบบจะตั้งแพ็กเกจ 1 ปีและส่งอีเมลแจ้งลูกค้าทันที'))return;b.disabled=true;window.call('paUpgradeDecide',{id:id,approve:true}).then(function(x){toast('อนุมัติแล้ว สิ้นสุด '+x.newExpiresAt+' · ส่งอีเมล '+x.mailed+' ฉบับ');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)});return}
+        if(a==='no'){var why=prompt('เหตุผลที่ไม่อนุมัติ (ส่งให้ลูกค้าทางอีเมล)');if(why===null)return;b.disabled=true;window.call('paUpgradeDecide',{id:id,approve:false,note:why}).then(function(){toast('แจ้งไม่อนุมัติแล้ว');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}};
+    }).catch(function(){})};
+  if(location.hash==='#upgrades'){var n=0,iv=setInterval(function(){if(window.__platform){clearInterval(iv);setTimeout(function(){try{go('platform')}catch(e){}},1500)}else if(++n>40)clearInterval(iv)},500)}
 })();
