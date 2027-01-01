@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eService — ระบบรับเรื่องและติดตามงานบริการประชาชนผ่าน LINE</title>
+<meta name="description" content="ประชาชนแจ้งเรื่องผ่าน LINE เจ้าหน้าที่รับเรื่อง มอบหมาย ติดตาม และรายงานผลในที่เดียว เลือกแพ็กเกจ Basic, Standard, Premium หรือ Enterprise ตามขนาดหน่วยงาน">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12233F; --ink2:#2B3D5B; --muted:#5B6B82; --paper:#F5F7FA; --white:#fff;
+  --line:#D5DCE6; --line-soft:#E6EBF1; --chat:#06C755; --stamp:#E8A200; --stamp-bg:#FFF4D6;
+  --serif:"Noto Serif Thai","Sarabun",serif; --sans:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.7;font-size:17px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);line-height:1.35;margin:0;font-weight:700}
+p{margin:0}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:8px;font:600 16px var(--sans);text-decoration:none;border:2px solid var(--ink);cursor:pointer;background:var(--ink);color:#fff}
+.btn:hover{background:var(--ink2);border-color:var(--ink2)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--white)}
+.btn.line{background:var(--chat);border-color:var(--chat);color:#04361a}
+.btn.line:hover{background:#05b44b;border-color:#05b44b}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(245,247,250,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px var(--serif)}
+.brand img{width:36px;height:36px;border-radius:8px}
+nav{margin-left:auto;display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;font-weight:500;color:var(--ink2)}
+nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+@media(max-width:760px){nav a:not(.btn){display:none}}
+
+/* hero */
+.hero{padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.hero p.lead{margin-top:20px;font-size:19px;color:var(--ink2);max-width:34em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .note{margin-top:16px;font-size:15px;color:var(--muted)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+
+/* phone */
+.stage{display:flex;justify-content:center}
+.phone{width:320px;max-width:100%;background:#fff;border:2px solid var(--ink);border-radius:32px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.phone-top{background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.phone-top i{width:10px;height:10px;border-radius:50%;background:var(--chat);display:inline-block}
+.chat{background:#E9EEF5;padding:14px 12px;min-height:430px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.55;opacity:0}
+.msg.show{opacity:1}
+.msg.u{align-self:flex-end;background:var(--chat);color:#04361a;border-bottom-right-radius:4px}
+.msg.b{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.stub{align-self:flex-start;max-width:88%;background:var(--stamp-bg);border:1.5px dashed var(--stamp);border-radius:10px;padding:9px 13px;font-size:14px;opacity:0}
+.stub.show{opacity:1}
+.stub b{font:700 16px var(--serif);display:block}
+.status{align-self:center;font-size:13px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--ink);color:#fff;opacity:0}
+.status.show{opacity:1}
+.status.done{background:var(--chat);color:#04361a}
+@media(prefers-reduced-motion:no-preference){.msg,.stub,.status{transition:opacity .35s}}
+
+/* sections */
+section{padding:80px 0}
+section.alt{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{max-width:40em;margin-bottom:40px}
+.sec-head h2{font-size:clamp(26px,3.4vw,36px)}
+.sec-head p{margin-top:12px;color:var(--muted)}
+
+/* steps (a real sequence) */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
+.steps li{list-style:none;padding:24px 22px;border-right:1.5px solid var(--ink)}
+.steps li:last-child{border-right:0}
+.steps .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;margin-bottom:12px}
+.steps h3{font-size:19px;margin-bottom:6px}
+.steps p{font-size:15.5px;color:var(--ink2)}
+ol.steps{margin:0;padding:0}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1.5px solid var(--ink)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1.5px solid var(--ink)}.steps li:last-child{border-bottom:0}}
+
+/* two audiences */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.two h3{font-size:22px;margin-bottom:14px}
+.two ul{margin:0;padding:0;list-style:none}
+.two li{padding:12px 0;border-top:1px solid var(--line)}
+.two li:last-child{border-bottom:1px solid var(--line)}
+.two li b{display:block}
+.two li span{color:var(--muted);font-size:15.5px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+
+/* packages */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{font:600 16px var(--sans);padding:10px 20px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.panel{background:var(--white);border:1.5px solid var(--ink);border-radius:14px;padding:32px;display:grid;grid-template-columns:.9fr 1.1fr;gap:36px}
+.panel h3{font-size:28px}
+.panel .for{margin-top:10px;color:var(--ink2)}
+.price{margin-top:22px;padding:14px 16px;background:var(--stamp-bg);border:1.5px dashed var(--stamp);border-radius:10px}
+.price small{display:block;color:var(--muted);font-size:14px}
+.price strong{font:700 22px var(--serif)}
+.panel .btn{margin-top:20px}
+.inc{margin:0;padding:0;list-style:none;columns:1}
+.inc li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid var(--line-soft);font-size:16px}
+.inc li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2.5px solid var(--chat);border-bottom:2.5px solid var(--chat);transform:rotate(-45deg)}
+.inc li.new{font-weight:600}
+.inc .grp{font-size:14px;color:var(--muted);padding:14px 0 4px;border:0;font-weight:500}
+.inc .grp::before{display:none}
+@media(max-width:860px){.panel{grid-template-columns:1fr;padding:22px}}
+.cmp-wrap{margin-top:40px;overflow-x:auto;border:1.5px solid var(--ink);border-radius:12px;background:var(--white)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15.5px}
+th,td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--line-soft)}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--ink);color:#fff;font-weight:600;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+td.y{color:#0a7a36;font-weight:700}
+td.n{color:#a3adbb}
+tr.grp td{background:var(--paper);font-weight:600;text-align:left;color:var(--ink2)}
+caption{caption-side:bottom;text-align:left;padding:12px 14px;font-size:14px;color:var(--muted)}
+
+/* faq */
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 18px;color:var(--ink2);max-width:46em}
+
+/* contact */
+.contact{background:var(--ink);color:#fff;border-radius:16px;padding:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.contact h2{font-size:clamp(24px,3vw,32px)}
+.contact p{margin-top:10px;color:#C9D3E3}
+.contact .btn{background:var(--chat);border-color:var(--chat);color:#04361a}
+@media(max-width:800px){.contact{grid-template-columns:1fr;padding:28px}}
+footer{padding:28px 0 44px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="36" height="36">eService</a>
+    <nav aria-label="เมนูหลัก">
+      <a href="#how">วิธีทำงาน</a>
+      <a href="#features">ฟีเจอร์</a>
+      <a href="#packages">แพ็กเกจ</a>
+      <a href="#faq">คำถามที่พบบ่อย</a>
+      <a class="btn line" href="https://line.me/R/ti/p/@632mvydc" target="_blank" rel="noopener">คุยกับทีมงาน</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>ประชาชนแจ้งเรื่องผ่าน LINE เจ้าหน้าที่ติดตามงานได้ครบในที่เดียว</h1>
+      <p class="lead">eService ช่วยเทศบาล อบต. และหน่วยงานท้องถิ่นรับเรื่องร้องเรียน คำร้อง และเหตุฉุกเฉิน มอบหมายงานถึงเจ้าหน้าที่ ติดตามเวลาตาม SLA และรายงานผลให้ผู้บริหาร โดยประชาชนไม่ต้องติดตั้งแอปเพิ่ม</p>
+      <div class="cta">
+        <a class="btn" href="#packages">ดูแพ็กเกจ</a>
+        <a class="btn ghost" href="https://line.me/R/ti/p/@632mvydc" target="_blank" rel="noopener">ขอใบเสนอราคาทาง LINE</a>
+      </div>
+      <p class="note">หน่วยงานแต่ละแห่งมี LINE OA ชื่อและโลโก้ของตัวเอง และมีฐานข้อมูลแยกจากหน่วยงานอื่น</p>
+    </div>
+    <div class="stage">
+      <div class="phone" role="img" aria-label="ตัวอย่างการแจ้งไฟทางดับผ่าน LINE จนได้เลขติดตามเรื่องและปิดงาน">
+        <div class="phone-top"><i></i>LINE OA หน่วยงานของคุณ</div>
+        <div class="chat" id="chat">
+          <div class="msg u">ไฟทางหน้าโรงเรียนดับ 3 ดวงค่ะ</div>
+          <div class="msg b">รับเรื่องแล้วค่ะ ขอตำแหน่งและเบอร์โทรติดต่อกลับด้วยนะคะ</div>
+          <div class="msg u">ส่งตำแหน่งแล้ว โทร 08x-xxx-xxxx</div>
+          <div class="stub"><b>เลขติดตามเรื่อง TK70-00128</b>หมวด: ไฟฟ้าสาธารณะ ส่งต่อกองช่างแล้ว</div>
+          <div class="status">กำลังดำเนินการ</div>
+          <div class="msg b">ช่างกำลังดำเนินการ แนบรูปก่อนและหลังซ่อมให้ตรวจสอบได้</div>
+          <div class="status done">เสร็จสิ้น</div>
+          <div class="msg b">ปิดงานแล้วค่ะ ให้คะแนนความพึงพอใจได้ที่ปุ่มด้านล่าง</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>จากข้อความแรกถึงปิดงาน ใช้ 4 ขั้นตอน</h2>
+      <p>ทุกเรื่องมีเลขติดตามและสถานะที่ประชาชนกับเจ้าหน้าที่เห็นตรงกัน</p>
+    </div>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>ประชาชนแจ้งเรื่อง</h3><p>เลือกเมนูใน LINE หรือพิมพ์บอกได้เลย แนบรูป ตำแหน่ง และเสียงได้</p></li>
+      <li><span class="n">2</span><h3>หน่วยงานรับเรื่อง</h3><p>ระบบส่งเรื่องเข้ากองที่เกี่ยวข้อง ผู้ดูแลรับเรื่องและมอบหมายเจ้าหน้าที่</p></li>
+      <li><span class="n">3</span><h3>เจ้าหน้าที่ดำเนินการ</h3><p>อัปเดตสถานะ แนบรูปก่อนและหลัง ส่งให้หัวหน้าอนุมัติก่อนปิดงาน</p></li>
+      <li><span class="n">4</span><h3>แจ้งผลและประเมิน</h3><p>ประชาชนได้รับข้อความใน LINE และให้คะแนนความพึงพอใจหลังปิดงาน</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>ออกแบบให้ทั้งสองฝั่งใช้ได้จริง</h2>
+      <p>ฝั่งประชาชนเรียบง่ายเหมือนคุยแชต ฝั่งหน่วยงานมีเครื่องมือควบคุมงานและวัดผล</p>
+    </div>
+    <div class="two">
+      <div>
+        <h3>สำหรับประชาชน</h3>
+        <ul>
+          <li><b>แจ้งเรื่องผ่าน LINE</b><span>ไม่ต้องติดตั้งแอป ไม่ต้องจำรหัสผ่าน</span></li>
+          <li><b>ติดตามด้วยเลขเรื่อง</b><span>ดูสถานะล่าสุดได้ทุกเมื่อ</span></li>
+          <li><b>รับแจ้งความคืบหน้า</b><span>ข้อความเข้าแชตทุกครั้งที่สถานะเปลี่ยน</span></li>
+          <li><b>ให้คะแนนหลังปิดงาน</b><span>ความเห็นเข้าสู่รายงานผลงานของหน่วยงาน</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>สำหรับหน่วยงาน</h3>
+        <ul>
+          <li><b>แดชบอร์ดภาพรวม</b><span>จำนวนเรื่อง สถานะ ผลงานตามกอง กดดูรายละเอียดได้</span></li>
+          <li><b>ผู้ใช้ กอง และบทบาท</b><span>ผู้ดูแล หัวหน้างาน เจ้าหน้าที่ และผู้บริหาร เชิญผ่านลิงก์</span></li>
+          <li><b>ขั้นตอนงาน 10 สถานะ</b><span>ตั้งแต่ส่งเรื่องจนปิดงาน รวมรอเอกสารและส่งกลับแก้ไข</span></li>
+          <li><b>ปรับให้เป็นของหน่วยงาน</b><span>โลโก้ ชื่อ สี และข้อความของบอท</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="packages">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>เลือกแพ็กเกจตามขนาดและงานของหน่วยงาน</h2>
+      <p>ทุกแพ็กเกจมีระบบพื้นฐานครบ แพ็กเกจที่สูงขึ้นรวมทุกอย่างของแพ็กเกจก่อนหน้า และเปลี่ยนแพ็กเกจภายหลังได้</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="เลือกแพ็กเกจ" id="tabs"></div>
+    <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
+
+    <div class="cmp-wrap">
+      <table id="cmp"><caption>ThaiD ใช้ได้เมื่อหน่วยงานตั้งค่าการเชื่อมต่อกับ DOPA ตามเงื่อนไขของผู้ให้บริการ</caption></table>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:820px">
+    <div class="sec-head"><h2>คำถามที่พบบ่อย</h2></div>
+    <details><summary>หน่วยงานต้องมี LINE OA เองหรือไม่</summary><p>หน่วยงานแต่ละแห่งใช้ LINE OA ของตัวเอง ทีมงานช่วยตั้งค่าเมนู ข้อความต้อนรับ และการเชื่อมต่อกับระบบ จำนวนข้อความที่ส่งได้ขึ้นกับแผนของ LINE OA ตามเงื่อนไขของ LINE</p></details>
+    <details><summary>ข้อมูลของแต่ละหน่วยงานแยกจากกันหรือไม่</summary><p>แยกกัน หน่วยงานแต่ละแห่งมีฐานข้อมูลของตัวเอง ผู้ใช้ของหน่วยงานหนึ่งมองไม่เห็นข้อมูลของอีกหน่วยงาน</p></details>
+    <details><summary>เริ่มจาก Basic แล้วอัปเกรดทีหลังได้ไหม</summary><p>ได้ ฟีเจอร์เปิดตามแพ็กเกจ เมื่อเปลี่ยนแพ็กเกจ ข้อมูลและผู้ใช้เดิมยังอยู่ครบ</p></details>
+    <details><summary>เจ้าหน้าที่ล็อกอินอย่างไร</summary><p>ล็อกอินด้วย LINE, Google หรืออีเมลได้ ผู้ดูแลเชิญเจ้าหน้าที่ด้วยลิงก์ และเป็นผู้อนุมัติสิทธิ์ก่อนใช้งานจริง</p></details>
+    <details><summary>ใครเห็นว่าใครทำอะไรในระบบ</summary><p>แพ็กเกจ Enterprise มี Audit Log บันทึกการทำงานย้อนหลัง ส่วนประวัติของแต่ละเรื่องเห็นได้ในทุกแพ็กเกจ</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>ขอใบเสนอราคาสำหรับหน่วยงานของคุณ</h2>
+        <p>บอกชื่อหน่วยงานและจำนวนเจ้าหน้าที่ที่จะใช้งาน ทีมงานจะแนะนำแพ็กเกจที่เหมาะให้ทาง LINE</p>
+      </div>
+      <div><a class="btn" href="https://line.me/R/ti/p/@632mvydc" target="_blank" rel="noopener">แอด LINE @632mvydc</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>eService — ระบบบริการประชาชนผ่าน LINE</span><span>@PowerBy-TadaGroup</span><a href="staff.html">เข้าสู่ระบบเจ้าหน้าที่</a></div>
+</footer>
+
+<script>
+/* ===== ปรับราคาที่นี่ (ค่าว่าง = ขึ้นว่า "ติดต่อขอใบเสนอราคา") ===== */
+var PRICES={basic:"",standard:"",premium:"",enterprise:""};
+
+var PKG=[
+ {id:"basic",name:"Basic",for:"เริ่มรับเรื่องผ่าน LINE และดูภาพรวมงานในแดชบอร์ด",add:["ปรับแบรนด์ (โลโก้ ชื่อ สี)"]},
+ {id:"standard",name:"Standard",for:"มีขั้นตอนอนุมัติ แจ้งสถานะให้ประชาชน และแก้ข้อความบอทเองได้",add:["ข้อความอัปเดตสถานะถึงประชาชน","ปุ่มอนุมัติและมอบสิทธิ์ให้ผู้ปฏิบัติแทน","แก้ข้อความของบอท","ล็อกอินด้วย ThaiD"]},
+ {id:"premium",name:"Premium",for:"วัดผลงานด้วย SLA และ KPI พร้อมรายงานสำหรับผู้บริหาร",add:["แบบประเมินความพึงพอใจหลังปิดงาน","KPI เป้าหมายปิดงานทันเวลา","SLA และเตือนใกล้เกินกำหนด","Escalation ส่งต่อผู้บังคับบัญชาเมื่อเกินกำหนด","Performance Dashboard ผลงานเจ้าหน้าที่","Executive Summary ส่งเข้า LINE","รายงานและส่งออกข้อมูล"]},
+ {id:"enterprise",name:"Enterprise",for:"คุมงานค้างอย่างใกล้ชิดและตรวจสอบย้อนหลังได้ทุกการแก้ไข",add:["แจ้งเตือนงานค้างถึงเจ้าหน้าที่","แจ้งเตือนงานค้างถึงหัวหน้างาน","Audit Log บันทึกการทำงานย้อนหลัง"]}
+];
+var BASE=["แจ้งเรื่องผ่าน LINE (ข้อความ รูป ตำแหน่ง เสียง)","ขั้นตอนงาน 10 สถานะ","ผู้ใช้ กอง และบทบาท พร้อมลิงก์เชิญ","แดชบอร์ดภาพรวม กดดูรายละเอียดได้"];
+
+var tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function show(i){
+  var p=PKG[i];
+  [].forEach.call(tabs.children,function(b,k){b.setAttribute('aria-selected',k===i?'true':'false');b.tabIndex=k===i?0:-1});
+  var prev=[];for(var k=0;k<i;k++)prev=prev.concat(PKG[k].add);
+  var price=PRICES[p.id];
+  panel.setAttribute('aria-labelledby','tab-'+p.id);
+  panel.innerHTML='<div><h3>'+esc(p.name)+'</h3><p class="for">'+esc(p.for)+'</p>'
+   +'<div class="price"><small>ราคา</small><strong>'+(price?esc(price):'ติดต่อขอใบเสนอราคา')+'</strong></div>'
+   +'<a class="btn" href="https://line.me/R/ti/p/@632mvydc" target="_blank" rel="noopener">สอบถามแพ็กเกจ '+esc(p.name)+'</a></div>'
+   +'<ul class="inc"><li class="grp">มีในทุกแพ็กเกจ</li>'+BASE.map(function(t){return'<li>'+esc(t)+'</li>'}).join('')
+   +(prev.length?'<li class="grp">จากแพ็กเกจก่อนหน้า</li>'+prev.map(function(t){return'<li>'+esc(t)+'</li>'}).join(''):'')
+   +'<li class="grp">เพิ่มใน '+esc(p.name)+'</li>'+p.add.map(function(t){return'<li class="new">'+esc(t)+'</li>'}).join('')+'</ul>';
+}
+PKG.forEach(function(p,i){
+  var b=document.createElement('button');b.className='tab';b.type='button';b.id='tab-'+p.id;b.setAttribute('role','tab');b.textContent=p.name;
+  b.onclick=function(){show(i)};
+  b.onkeydown=function(e){var n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n>=0&&n<PKG.length){show(n);tabs.children[n].focus()}};
+  tabs.appendChild(b);
+});
+show(1);
+
+/* ตารางเปรียบเทียบ */
+var ROWS=[
+ ["พื้นฐาน",null],
+ ["แจ้งเรื่องผ่าน LINE",[1,1,1,1]],["ขั้นตอนงาน 10 สถานะ",[1,1,1,1]],["ผู้ใช้ กอง บทบาท ลิงก์เชิญ",[1,1,1,1]],["แดชบอร์ดภาพรวม",[1,1,1,1]],
+ ["ปรับแต่งและแจ้งสถานะ",null],
+ ["ปรับแบรนด์ (โลโก้ ชื่อ สี)",[1,1,1,1]],["ข้อความอัปเดตสถานะถึงประชาชน",[0,1,1,1]],["ปุ่มอนุมัติและมอบสิทธิ์",[0,1,1,1]],["แก้ข้อความของบอท",[0,1,1,1]],["ล็อกอินด้วย ThaiD",[0,1,1,1]],
+ ["วัดผลและรายงาน",null],
+ ["แบบประเมินความพึงพอใจ",[0,0,1,1]],["KPI",[0,0,1,1]],["SLA และเตือนใกล้เกินกำหนด",[0,0,1,1]],["Escalation",[0,0,1,1]],["Performance Dashboard",[0,0,1,1]],["Executive Summary",[0,0,1,1]],["รายงานและส่งออกข้อมูล",[0,0,1,1]],
+ ["ควบคุมและตรวจสอบ",null],
+ ["แจ้งเตือนงานค้างถึงเจ้าหน้าที่",[0,0,0,1]],["แจ้งเตือนงานค้างถึงหัวหน้างาน",[0,0,0,1]],["Audit Log",[0,0,0,1]]
+];
+var t=document.getElementById('cmp');
+var h='<thead><tr><th scope="col">ฟีเจอร์</th>'+PKG.map(function(p){return'<th scope="col">'+esc(p.name)+'</th>'}).join('')+'</tr></thead><tbody>';
+ROWS.forEach(function(r){
+  if(!r[1])h+='<tr class="grp"><td colspan="5">'+esc(r[0])+'</td></tr>';
+  else h+='<tr><td>'+esc(r[0])+'</td>'+r[1].map(function(v){return v?'<td class="y" aria-label="มี">✓</td>':'<td class="n" aria-label="ไม่มี">–</td>'}).join('')+'</tr>';
+});
+t.insertAdjacentHTML('beforeend',h+'</tbody>');
+
+/* แชตตัวอย่างในหน้าแรก: เล่นครั้งเดียว ถ้าผู้ใช้ปิดแอนิเมชันจะแสดงทั้งหมดทันที */
+(function(){
+  var items=[].slice.call(document.querySelectorAll('#chat > *'));
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){items.forEach(function(e){e.classList.add('show')});return}
+  var i=0;(function next(){if(i>=items.length)return;items[i++].classList.add('show');setTimeout(next,i===4?1400:1100)})();
+})();
+</script>
+</body>
+</html>
