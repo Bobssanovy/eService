@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bd';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-be';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -146,7 +146,7 @@ async function vPlatform(){
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
-  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();
+  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
     if(a==='enter')pEnter(t);else if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
@@ -702,7 +702,7 @@ function showReport(){
   if(location.hash==='#upgrades'){var n=0,iv=setInterval(function(){if(window.__platform){clearInterval(iv);setTimeout(function(){try{go('platform')}catch(e){}},1500)}else if(++n>40)clearInterval(iv)},500)}
 })();
 
-/* 3.11-bd: Super Admin — ผู้ลงทะเบียนทั้งหมด */
+/* 3.11-be: Super Admin — ผู้ลงทะเบียนทั้งหมด */
 (function(){
   var RL={ADMIN:['แอดมินองค์กร','จัดการองค์กรนี้ทั้งหมด อนุมัติเจ้าหน้าที่ ตั้งค่า ขอแพ็กเกจ'],STAFF:['เจ้าหน้าที่','รับ/ดำเนินการคำร้อง ตามสิทธิ์ที่ได้รับ'],USER:['ผู้ใช้ทั่วไป / รออนุมัติ','ยังไม่ได้รับสิทธิ์เป็นเจ้าหน้าที่']};
   window.pUsr=function(){
@@ -724,4 +724,24 @@ function showReport(){
         document.getElementById('usrBody').innerHTML=h;
       }).catch(function(x){loaded=false;document.getElementById('usrBody').textContent=x.message})});
   };
+})();
+
+/* 3.11-be: Super Admin — คำขอสมัครองค์กรใหม่ */
+(function(){
+  var ST={APPROVED:'✅ อนุมัติแล้ว',REJECTED:'⛔ ไม่อนุมัติ'};
+  function fd(s){try{return new Date(s).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}catch(e){return s||''}}
+  window.pSgn=function(){
+    window.call('paSignups',{}).then(function(r){
+      var main=document.getElementById('main');if(!main)return;var o=document.getElementById('sgnBox');if(o)o.remove();
+      var pend=r.list.filter(function(x){return x.status==='PENDING'}),done=r.list.filter(function(x){return x.status!=='PENDING'}).slice(0,10);
+      if(!pend.length&&!done.length)return;
+      var box=document.createElement('div');box.id='sgnBox';
+      box.innerHTML='<div class="card" style="border-left:4px solid #059669"><h3 style="margin:0 0 6px">🏢 คำขอสมัครองค์กรใหม่'+(pend.length?' <span class="pill overdue">รออนุมัติ '+pend.length+'</span>':'')+'</h3>'
+        +(pend.length?pend.map(function(q){return'<div class="card" data-sid="'+esc(q.id)+'" style="margin:8px 0"><b>'+esc(q.orgName)+'</b><p style="margin:4px 0">ผู้สมัคร '+esc(q.name)+' · '+esc(q.email)+' · โทร '+esc(q.phone)+'</p><p class="mut" style="margin:4px 0;font-size:13px">ส่งเมื่อ '+esc(fd(q.createdAt))+' · อนุมัติแล้วสร้างองค์กร Basic ทดลอง 30 วัน และตั้งผู้สมัครเป็นแอดมิน</p><div class="row"><button class="btn sm" data-sa="ok" type="button">✅ อนุมัติ</button><button class="btn sm sec" data-sa="no" type="button">⛔ ไม่อนุมัติ</button></div></div>'}).join(''):'<p class="mut" style="margin:4px 0">ไม่มีคำขอที่รออนุมัติ</p>')
+        +(done.length?'<details style="margin-top:8px"><summary>ประวัติล่าสุด</summary>'+done.map(function(q){return'<p class="mut" style="margin:4px 0;font-size:13px">'+esc(fd(q.createdAt))+' · '+esc(q.orgName)+' · '+esc(q.email)+' · '+(ST[q.status]||esc(q.status))+(q.tenantId?' ('+esc(q.tenantId)+')':'')+'</p>'}).join('')+'</details>':'')+'</div>';
+      var k=main.querySelector('.kpis');if(k)k.insertAdjacentElement('afterend',box);else main.appendChild(box);
+      box.onclick=function(e){var b=e.target.closest('[data-sa]');if(!b)return;var c=b.closest('[data-sid]'),id=c.dataset.sid,a=b.dataset.sa;
+        if(a==='ok'){if(!confirm('อนุมัติและสร้างองค์กรใหม่? ระบบจะตั้งผู้สมัครเป็นแอดมินและส่งอีเมลแจ้ง'))return;b.disabled=true;window.call('paSignupDecide',{id:id,approve:true}).then(function(x){toast('สร้างองค์กร '+x.tenantId+' แล้ว · ทดลองถึง '+x.expiresAt);go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}
+        if(a==='no'){var why=prompt('เหตุผลที่ไม่อนุมัติ (ส่งให้ผู้สมัครทางอีเมล)');if(why===null)return;b.disabled=true;window.call('paSignupDecide',{id:id,approve:false,note:why}).then(function(){toast('แจ้งไม่อนุมัติแล้ว');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}};
+    }).catch(function(){})};
 })();
