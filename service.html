@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#4C71F1; --ink2:#3A5BD9; --muted:#6C757D; --paper:#FFF6EC; --white:#fff; --text:#212529; --org:#ED6238; --sky:#DEEDFF;
-  --line:#F0E3D3; --line-soft:#F6ECE0; --chat:#06C755; --stamp:#FF9D2B; --stamp-bg:#FFEEDB;
+  --ink:#2563EB; --ink2:#1D4ED8; --muted:#6C757D; --paper:#F4F8FF; --white:#fff; --text:#212529; --org:#0F2A5C; --sky:#DBEAFE;
+  --line:#DCE6F5; --line-soft:#E8EFFA; --chat:#06C755; --stamp:#FF9D2B; --stamp-bg:#FFEEDB;
   --serif:"Anuphan",system-ui,sans-serif; --sans:"Anuphan",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -371,30 +371,6 @@ t.insertAdjacentHTML('beforeend',h+'</tbody>');
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce){items.forEach(function(e){e.classList.add('show')});return}
   var i=0;(function next(){if(i>=items.length)return;items[i++].classList.add('show');setTimeout(next,i===4?1400:1100)})();
-})();
-/* ตัวเลือกธีมสี */
-(function(){
-  var KEYS=['--ink','--ink2','--paper','--org','--sky','--line','--line-soft'];
-  var TH=[
-   {id:'cream',n:'ครีมส้ม',c:'#ED6238',v:{}},
-   {id:'ocean',n:'ฟ้าน้ำเงิน',c:'#2563EB',v:{'--ink':'#2563EB','--ink2':'#1D4ED8','--paper':'#F4F8FF','--org':'#0F2A5C','--sky':'#DBEAFE','--line':'#DCE6F5','--line-soft':'#E8EFFA'}},
-   {id:'mint',n:'เขียวมินต์',c:'#0F9D74',v:{'--ink':'#0F9D74','--ink2':'#0B7A5A','--paper':'#F2FAF6','--org':'#0B3B2E','--sky':'#D9F3E8','--line':'#D3E9DE','--line-soft':'#E4F2EA'}},
-   {id:'violet',n:'ม่วงสะอาด',c:'#7C3AED',v:{'--ink':'#7C3AED','--ink2':'#6D28D9','--paper':'#F8F6FF','--org':'#2E1A63','--sky':'#EBE5FF','--line':'#E3DCF7','--line-soft':'#EEE9FA'}}
-  ];
-  var root=document.documentElement,box=document.createElement('div');
-  box.className='themes';box.setAttribute('role','group');box.setAttribute('aria-label','เลือกธีมสี');
-  function apply(id){
-    var th=TH.filter(function(x){return x.id===id})[0]||TH[0];
-    KEYS.forEach(function(k){root.style.removeProperty(k)});
-    Object.keys(th.v).forEach(function(k){root.style.setProperty(k,th.v[k])});
-    [].forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.id===th.id?'true':'false')});
-    try{localStorage.setItem('eservice-theme',th.id)}catch(e){}
-  }
-  box.appendChild(document.createTextNode('ธีม'));
-  TH.forEach(function(x){var b=document.createElement('button');b.type='button';b.dataset.id=x.id;b.title=x.n;b.setAttribute('aria-label',x.n);b.style.background=x.c;b.onclick=function(){apply(x.id)};box.appendChild(b)});
-  document.body.appendChild(box);
-  var q=(location.search.match(/theme=(\w+)/)||[])[1],s='';try{s=localStorage.getItem('eservice-theme')||''}catch(e){}
-  apply(q||s||'cream');
 })();
 </script>
 </body>
