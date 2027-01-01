@@ -8,18 +8,18 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#12233F; --ink2:#2B3D5B; --muted:#5B6B82; --paper:#F5F7FA; --white:#fff;
-  --line:#D5DCE6; --line-soft:#E6EBF1; --chat:#06C755; --stamp:#E8A200; --stamp-bg:#FFF4D6;
-  --serif:"Noto Serif Thai","Sarabun",serif; --sans:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+  --ink:#4C71F1; --ink2:#3A5BD9; --muted:#6C757D; --paper:#FFF6EC; --white:#fff; --text:#212529; --org:#ED6238; --sky:#DEEDFF;
+  --line:#F0E3D3; --line-soft:#F6ECE0; --chat:#06C755; --stamp:#FF9D2B; --stamp-bg:#FFEEDB;
+  --serif:"Anuphan",system-ui,sans-serif; --sans:"Anuphan",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.7;font-size:17px}
+body{margin:0;font-family:var(--sans);color:var(--text);background:var(--paper);line-height:1.7;font-size:17px}
 a{color:inherit}
-h1,h2,h3{font-family:var(--serif);line-height:1.35;margin:0;font-weight:700}
+h1,h2,h3{font-family:var(--serif);line-height:1.35;margin:0;font-weight:700;color:var(--org)}
 p{margin:0}
 :focus-visible{outline:3px solid var(--stamp);outline-offset:2px;border-radius:4px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
@@ -75,15 +75,15 @@ section.alt{background:var(--white);border-top:1px solid var(--line);border-bott
 .sec-head p{margin-top:12px;color:var(--muted)}
 
 /* steps (a real sequence) */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
-.steps li{list-style:none;padding:24px 22px;border-right:1.5px solid var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+.steps li{list-style:none;padding:24px 22px;border-right:1px solid var(--line)}
 .steps li:last-child{border-right:0}
 .steps .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;margin-bottom:12px}
 .steps h3{font-size:19px;margin-bottom:6px}
 .steps p{font-size:15.5px;color:var(--ink2)}
 ol.steps{margin:0;padding:0}
-@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1.5px solid var(--ink)}}
-@media(max-width:560px){.steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1.5px solid var(--ink)}.steps li:last-child{border-bottom:0}}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}}
 
 /* two audiences */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
@@ -97,9 +97,9 @@ ol.steps{margin:0;padding:0}
 
 /* packages */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.tab{font:600 16px var(--sans);padding:10px 20px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tab{font:600 16px var(--sans);padding:10px 20px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .tab[aria-selected=true]{background:var(--ink);color:#fff}
-.panel{background:var(--white);border:1.5px solid var(--ink);border-radius:14px;padding:32px;display:grid;grid-template-columns:.9fr 1.1fr;gap:36px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:32px;display:grid;grid-template-columns:.9fr 1.1fr;gap:36px}
 .panel h3{font-size:28px}
 .panel .for{margin-top:10px;color:var(--ink2)}
 .price{margin-top:22px;padding:14px 16px;background:var(--stamp-bg);border:1.5px dashed var(--stamp);border-radius:10px}
@@ -113,7 +113,7 @@ ol.steps{margin:0;padding:0}
 .inc .grp{font-size:14px;color:var(--muted);padding:14px 0 4px;border:0;font-weight:500}
 .inc .grp::before{display:none}
 @media(max-width:860px){.panel{grid-template-columns:1fr;padding:22px}}
-.cmp-wrap{margin-top:40px;overflow-x:auto;border:1.5px solid var(--ink);border-radius:12px;background:var(--white)}
+.cmp-wrap{margin-top:40px;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--white)}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:15.5px}
 th,td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--line-soft)}
 th:first-child,td:first-child{text-align:left}
@@ -141,6 +141,25 @@ details p{padding:0 0 18px;color:var(--ink2);max-width:46em}
 @media(max-width:800px){.contact{grid-template-columns:1fr;padding:28px}}
 footer{padding:28px 0 44px;color:var(--muted);font-size:14.5px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+/* ธีมสไตล์ Vannila: พื้นครีม การ์ดขาวมุมมน หัวข้อส้ม ปุ่มน้ำเงิน */
+.btn{border-radius:6px}
+.btn.ghost{background:var(--sky);border-color:var(--sky);color:var(--ink)}
+.btn.ghost:hover{background:#cfe3ff;border-color:#cfe3ff}
+.hero .wrap{background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(120,80,30,.08);padding:48px}
+@media(max-width:560px){.hero .wrap{padding:24px}}
+.hero{padding:40px 0 56px}
+.phone{border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 28px rgba(76,113,241,.2)}
+.chat{background:#EEF3FF}
+.sec-head{margin-left:auto;margin-right:auto;text-align:center}
+.steps,.panel,.cmp-wrap{background:#fff;box-shadow:0 2px 14px rgba(120,80,30,.08);border-radius:12px}
+.tab{border:1.5px solid var(--ink);color:var(--ink);background:#fff}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.price{background:#fff;border:1px solid var(--line)}
+.price strong{color:#00AF70}
+.contact h2{color:#fff}
+.steps .n{background:var(--ink)}
+section.alt{border-color:var(--line)}
+thead th{background:var(--ink)}
 </style>
 </head>
 <body>
