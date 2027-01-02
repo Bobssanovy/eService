@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bm';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bn';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -141,7 +141,7 @@ function drawTopo(T){
   var cnt={};PK_O.forEach(function(k){cnt[k]=0});oth.forEach(function(t){cnt[pkOf(t)]++});
   var legend='<div style="display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:10px 12px;color:#fff;font-size:14px">'+PK_O.filter(function(k){return cnt[k]>0||k!=='other'}).map(function(k){var c=PK_C[k];return'<span style="display:inline-flex;align-items:center;gap:7px"><span aria-hidden="true" style="width:22px;height:22px;border-radius:6px;background:'+c[0]+';color:#0B1426;display:inline-flex;align-items:center;justify-content:center;font-size:11px">'+c[1]+'</span>'+c[2]+' · '+cnt[k]+'</span>'}).join('')+'</div>';
   var node=function(t,style){var k=pkOf(t),c=PK_C[k][0],off=t.status!=='active',tag=t.isDefault?'ระบบหลัก':(off?(t.expired?'หมดอายุ':'ระงับ'):'');var col=t.isDefault?'#F75E22':c;
-    return'<button type="button" class="tnode" data-id="'+esc(t.tenantId)+'" title="'+esc(t.name)+(t.isDefault?' — เข้าหลังบ้านระบบหลัก':' — เข้าหลังบ้าน')+'" style="position:absolute;'+style+'background:'+col+';'+(off&&!t.isDefault?'opacity:.6;outline:2px dashed #fff;outline-offset:-4px;':'')+'">'
+    return'<button type="button" class="tnode" data-id="'+esc(t.tenantId)+'" title="'+esc(t.name)+(t.isDefault?' — เข้าหลังบ้านระบบหลัก':' — เข้าหลังบ้าน')+'" style="'+(style?'position:absolute;':'')+style+'background:'+col+';'+(off&&!t.isDefault?'opacity:.6;outline:2px dashed #fff;outline-offset:-4px;':'')+'">'
       +'<span style="display:flex;align-items:center;gap:6px;max-width:100%"><span aria-hidden="true" style="font-size:11px">'+(t.isDefault?'★':PK_C[k][1])+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.name)+'</span></span>'
       +'<small>'+(t.users||0)+' ผู้ใช้'+(tag&&!t.isDefault?' · '+tag:'')+'</small></button>'
       +'<div aria-hidden="true" style="position:absolute;pointer-events:none;'+style.replace(/width:[^;]+;height:[^;]+;/,'').replace(/left:([\d.]+)px;top:([\d.]+)px;/,function(m,l,tp){return'left:'+l+'px;top:'+(parseFloat(tp)+58)+'px;'})+'width:176px;text-align:center;line-height:10px">'+topoDots(t.users||0,col)+'</div>'};
@@ -167,7 +167,7 @@ function pToggle(mode){return'<div class="row" style="margin:8px 0"><button type
 function pToggleBind(){var a=pEl('pvMap'),b=pEl('pvList');if(a)a.onclick=function(){window.__pMode='map';go('platform')};if(b)b.onclick=function(){window.__pMode='list';go('platform')}}
 async function vPlatform(){
   var showDel=!!window.__pDel,r=await call('paTenants',{showDeleted:showDel}),s=r.summary,T=r.tenants,main=pEl('main');
-  if((window.__pMode||'map')==='map'){main.innerHTML='<h2>🏛 แพลตฟอร์ม — ผังลูกค้า</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expired||0,'หมดอายุแล้ว','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'+pToggle('map')+'<div id="topoBox"></div>';
+  if((window.__pMode||'map')==='map'){main.innerHTML='<h2>🏛 แพลตฟอร์ม — ผังลูกค้า</h2>'+pToggle('map')+'<div id="topoBox"></div><div class="grid kpis" style="margin-top:12px">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expired||0,'หมดอายุแล้ว','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>';
     drawTopo(T);pToggleBind();if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();if(window.pLn)window.pLn();return}
   var chip=function(ok,t){return'<span class="pill '+(ok?'ok':'overdue')+'">'+(ok?'✓ ':'✗ ')+t+'</span>'};
   var st={active:['ok','ใช้งาน'],suspended:['overdue','ระงับ'],deleted:['paused','ลบแล้ว']};
