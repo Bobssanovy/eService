@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bl';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bm';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -128,8 +128,47 @@ function pDlg(html){var d=pEl('dlg');pEl('dlgBody').innerHTML='<button class="x"
 function pClose(){var d=pEl('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
 function pCopy(t){try{navigator.clipboard.writeText(t).then(function(){toast('คัดลอกแล้ว')},function(){toast('คัดลอกไม่สำเร็จ')})}catch(e){toast('คัดลอกไม่สำเร็จ')}}
 function pKpi(n,l,c){return'<div class="kpi plain '+(c||'')+'"><b>'+n+'</b><span>'+l+'</span></div>'}
+
+/* ---- 3.11-bm: Super Admin home = customer topology (packages by colour) ---- */
+var PK_C={enterprise:['#2DD4BF','◆','Enterprise'],premium:['#C084FC','▲','Premium'],standard:['#60A5FA','■','Standard'],basic:['#FBBF24','●','Basic'],other:['#94A3B8','◇','อื่นๆ']},PK_O=['enterprise','premium','standard','basic','other'];
+function pkOf(t){var k=String(t.packageId||'').toLowerCase();return PK_C[k]&&k!=='other'?k:'other'}
+function topoClick(t){if(t.isDefault){go('dash');return}if(t.status==='active')pEnter(t);else toast('ลูกค้านี้'+(t.expired?'หมดอายุแล้ว':'ถูกระงับ')+' ไปที่มุมมอง "รายการ" เพื่อเปิดใช้งานก่อน')}
+function topoDots(n,c){var m=Math.min(n,10),h='';for(var i=0;i<m;i++)h+='<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c+';margin:0 2px"></i>';if(n>m)h+='<span style="font-size:12px;color:#AEBBCF;margin-left:3px">+'+(n-m)+'</span>';return h}
+function drawTopo(T){
+  var box=pEl('topoBox');if(!box)return;var byId={};T.forEach(function(t){byId[t.tenantId]=t});
+  var W=box.clientWidth||900,live=T.filter(function(t){return t.status!=='deleted'}),def=live.filter(function(t){return t.isDefault})[0],oth=live.filter(function(t){return!t.isDefault});
+  oth.sort(function(a,b){return PK_O.indexOf(pkOf(a))-PK_O.indexOf(pkOf(b))||String(a.name).localeCompare(String(b.name),'th')});
+  var cnt={};PK_O.forEach(function(k){cnt[k]=0});oth.forEach(function(t){cnt[pkOf(t)]++});
+  var legend='<div style="display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:10px 12px;color:#fff;font-size:14px">'+PK_O.filter(function(k){return cnt[k]>0||k!=='other'}).map(function(k){var c=PK_C[k];return'<span style="display:inline-flex;align-items:center;gap:7px"><span aria-hidden="true" style="width:22px;height:22px;border-radius:6px;background:'+c[0]+';color:#0B1426;display:inline-flex;align-items:center;justify-content:center;font-size:11px">'+c[1]+'</span>'+c[2]+' · '+cnt[k]+'</span>'}).join('')+'</div>';
+  var node=function(t,style){var k=pkOf(t),c=PK_C[k][0],off=t.status!=='active',tag=t.isDefault?'ระบบหลัก':(off?(t.expired?'หมดอายุ':'ระงับ'):'');var col=t.isDefault?'#F75E22':c;
+    return'<button type="button" class="tnode" data-id="'+esc(t.tenantId)+'" title="'+esc(t.name)+(t.isDefault?' — เข้าหลังบ้านระบบหลัก':' — เข้าหลังบ้าน')+'" style="position:absolute;'+style+'background:'+col+';'+(off&&!t.isDefault?'opacity:.6;outline:2px dashed #fff;outline-offset:-4px;':'')+'">'
+      +'<span style="display:flex;align-items:center;gap:6px;max-width:100%"><span aria-hidden="true" style="font-size:11px">'+(t.isDefault?'★':PK_C[k][1])+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.name)+'</span></span>'
+      +'<small>'+(t.users||0)+' ผู้ใช้'+(tag&&!t.isDefault?' · '+tag:'')+'</small></button>'
+      +'<div aria-hidden="true" style="position:absolute;pointer-events:none;'+style.replace(/width:[^;]+;height:[^;]+;/,'').replace(/left:([\d.]+)px;top:([\d.]+)px;/,function(m,l,tp){return'left:'+l+'px;top:'+(parseFloat(tp)+58)+'px;'})+'width:176px;text-align:center;line-height:10px">'+topoDots(t.users||0,col)+'</div>'};
+  var css='<style>#topoBox .tnode{border:0;border-radius:12px;color:#0B1426;font:700 15px/22px Sarabun,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px;cursor:pointer;width:176px;height:52px}#topoBox .tnode small{font:400 12px/16px Sarabun,system-ui,sans-serif}#topoBox .tnode:hover{filter:brightness(1.1);transform:translateY(-1px)}#topoBox .tnode:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(prefers-reduced-motion:no-preference){#topoBox .tnode{transition:transform .15s,filter .15s}}#topoBox .tgrp{margin:0 0 12px;padding:12px;border-radius:14px}#topoBox .tgrp h4{margin:0 0 8px;color:#fff;font-size:16px}#topoBox .tgrp .tnode{position:static;width:100%;margin:0 0 8px}</style>';
+  var head='<div style="text-align:center;color:#fff;padding:14px 12px 0"><div style="font-size:20px;font-weight:700">ผังลูกค้าตามแพ็กเกจ</div><div style="font-size:14px;color:#AEBBCF">ลูกค้า '+oth.length+' องค์กร · ผู้ใช้ '+oth.reduce(function(a,t){return a+(t.users||0)},0)+' คน (ไม่รวมระบบหลัก) · กดที่กล่องเพื่อเข้าหลังบ้าน</div></div>';
+  var html;
+  if(W<720){ /* narrow screens: grouped colour cards, no lines */
+    html=css+head+'<div style="padding:12px">'+PK_O.map(function(k){var g=oth.filter(function(t){return pkOf(t)===k});if(!g.length)return'';var c=PK_C[k];return'<div class="tgrp" style="background:'+c[0]+'22;border:1.5px solid '+c[0]+'"><h4>'+c[1]+' '+c[2]+' · '+g.length+' ลูกค้า</h4>'+g.map(function(t){return node(t,'').replace(/<div aria-hidden[\s\S]*$/,'')}).join('')+'</div>'}).join('')+(def?'<div class="tgrp" style="background:#F75E2222;border:1.5px solid #F75E22"><h4>ระบบหลัก</h4>'+node(def,'').replace(/<div aria-hidden[\s\S]*$/,'')+'</div>':'')+'</div>';
+    box.style.cssText='background:#0F1B2D;border-radius:16px;overflow:hidden';box.innerHTML=html;
+  }else{
+    var H=W>=1100?640:600,cx=W/2,cy=H/2-8,rx=W/2-110,ry=H/2-78,n=oth.length,two=n>14,lines='',nodes='';
+    oth.forEach(function(t,i){var a=(90+360*(i+1)/(n+1))*Math.PI/180,f=two&&i%2?0.64:1,x=cx+rx*f*Math.cos(a),y=cy+ry*f*Math.sin(a);lines+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(0)+'" y2="'+y.toFixed(0)+'" stroke="#90A4AE" stroke-width="1.5" stroke-opacity="0.35"/>';nodes+=node(t,'left:'+(x-88).toFixed(0)+'px;top:'+(y-26).toFixed(0)+'px;width:176px;height:52px;')});
+    if(def){var dx=cx,dy=cy+ry;lines+='<line x1="'+cx+'" y1="'+cy+'" x2="'+dx+'" y2="'+dy.toFixed(0)+'" stroke="#90A4AE" stroke-width="1.5" stroke-opacity="0.35"/>';nodes+=node(def,'left:'+(dx-88)+'px;top:'+(dy-26).toFixed(0)+'px;width:176px;height:52px;')}
+    html=css+'<div style="position:relative;height:'+H+'px"><svg aria-hidden="true" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0">'+lines+'</svg>'
+      +'<div style="position:absolute;left:0;right:0;top:0;">'+head+'</div>'
+      +'<div style="position:absolute;left:'+(cx-46)+'px;top:'+(cy-46)+'px;width:92px;height:92px;border-radius:50%;background:#F8FAFC;box-shadow:0 0 0 5px #0F1B2D,0 0 0 7px #F75E22;display:flex;align-items:center;justify-content:center;text-align:center;color:#0B1426;font:700 16px/20px Sarabun,system-ui,sans-serif">Super<br>Admin</div>'+nodes+'</div>'+legend;
+    box.style.cssText='background:#0F1B2D;border-radius:16px;overflow:hidden';box.innerHTML=html;
+  }
+  box.querySelectorAll('.tnode').forEach(function(b){b.onclick=function(){var t=byId[b.dataset.id];if(t)topoClick(t)}});
+  if(!window.__topoRe){window.__topoRe=1;var tm;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){if(pEl('topoBox')&&window.__topoT)drawTopo(window.__topoT)},150)})}
+  window.__topoT=T}
+function pToggle(mode){return'<div class="row" style="margin:8px 0"><button type="button" class="btn sm'+(mode==='map'?'':' sec')+'" id="pvMap" aria-pressed="'+(mode==='map')+'">🕸 ผังเครือข่าย</button><button type="button" class="btn sm'+(mode==='list'?'':' sec')+'" id="pvList" aria-pressed="'+(mode==='list')+'" style="margin-left:6px">☰ รายการ</button></div>'}
+function pToggleBind(){var a=pEl('pvMap'),b=pEl('pvList');if(a)a.onclick=function(){window.__pMode='map';go('platform')};if(b)b.onclick=function(){window.__pMode='list';go('platform')}}
 async function vPlatform(){
   var showDel=!!window.__pDel,r=await call('paTenants',{showDeleted:showDel}),s=r.summary,T=r.tenants,main=pEl('main');
+  if((window.__pMode||'map')==='map'){main.innerHTML='<h2>🏛 แพลตฟอร์ม — ผังลูกค้า</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expired||0,'หมดอายุแล้ว','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'+pToggle('map')+'<div id="topoBox"></div>';
+    drawTopo(T);pToggleBind();if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();if(window.pLn)window.pLn();return}
   var chip=function(ok,t){return'<span class="pill '+(ok?'ok':'overdue')+'">'+(ok?'✓ ':'✗ ')+t+'</span>'};
   var st={active:['ok','ใช้งาน'],suspended:['overdue','ระงับ'],deleted:['paused','ลบแล้ว']};
   main.innerHTML='<h2>🏛 แพลตฟอร์ม — ลูกค้าทั้งหมด</h2><div class="grid kpis">'+pKpi(s.total,'ลูกค้าทั้งหมด')+pKpi(s.active,'ใช้งานอยู่')+pKpi(s.suspended,'ถูกระงับ','red')+pKpi(s.expired||0,'หมดอายุแล้ว','red')+pKpi(s.expiring,'ใกล้หมดอายุ (ภายใน 30 วัน)','amber')+'</div>'
@@ -144,6 +183,7 @@ async function vPlatform(){
       (t.isDefault?'<button class="btn sm sec" data-a="links">ลิงก์</button>':'<button class="btn sm sec" data-a="edit">แก้ไข</button><button class="btn sm sec" data-a="line">ตั้งค่า LINE</button>'+(t.status==='active'?'<button class="btn sm" data-a="enter">🔓 เข้าหลังบ้าน</button>':'')+'<button class="btn sm sec" data-a="links">ลิงก์</button>'
       +(t.status==='active'?'<button class="btn sm warn" data-a="suspend">ระงับ</button>':'<button class="btn sm" data-a="activate">เปิดใช้งาน</button>')+'<button class="btn sm danger" data-a="del">ลบ</button>'))+'</div></div>'}).join('')
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
+  main.querySelector('h2').insertAdjacentHTML('afterend',pToggle('list'));pToggleBind();
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
   pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();if(window.pLn)window.pLn();
