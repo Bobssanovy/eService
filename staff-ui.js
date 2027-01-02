@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-br';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bs';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -707,14 +707,14 @@ function showReport(){
         +'<h2>📦 แพ็กเกจ</h2><div class="card"><h3 style="margin:0 0 6px">แพ็กเกจปัจจุบัน: '+esc(r.packageName)+'</h3><p class="mut" style="margin:0">'+cur+'</p></div>'
         +(r.pending?'<div class="card" style="border-left:4px solid #e08a00">มีคำขอที่รอตรวจสอบอยู่ ระบบจะแจ้งผลทางอีเมลเมื่อผู้ดูแลแพลตฟอร์มอนุมัติ</div>':'')
         +'<form id="upF"><div class="card" style="--uc:'+uc+'"><h3 style="margin:0 0 8px">เปรียบเทียบแพ็กเกจ — สมัคร / ต่ออายุ (ใช้งานได้ 1 ปี)</h3><div class="upw"><table class="upt"><thead><tr><th class="upl">ฟีเจอร์</th>'+th+'</tr></thead><tbody>'+pr+body+pick+'</tbody></table></div></div>'
-        +'<div class="card" style="background:#F4F8FF"><b>ชำระเงินผ่านพร้อมเพย์</b><div style="font-size:22px;margin:6px 0">081-418-4455 <button type="button" class="btn sm sec" id="upCp">คัดลอกเลข</button></div><span class="mut" style="font-size:13px">โอนตามราคาแพ็กเกจที่เลือก แล้วแนบสลิปด้านล่าง</span></div>'
+        +'<div class="card" style="background:#F4F8FF"><b>ชำระเงินโดยโอนเข้าบัญชีธนาคาร</b><div style="margin:6px 0;line-height:1.7">ธนาคาร TTB (ทหารไทยธนชาต) · บัญชีออมทรัพย์<br>ชื่อบัญชี บจก.เซคคันด์ไซท์<br>สาขาปากเพรียว สระบุรี<br>เลขที่บัญชี <b style="font-size:22px">879-2-05852-4</b> <button type="button" class="btn sm sec" id="upCp">คัดลอกเลข</button></div><span class="mut" style="font-size:13px">โอนตามราคาแพ็กเกจที่เลือก แล้วแนบสลิปด้านล่าง</span></div>'
         +'<div class="card"><h3 style="margin:0 0 6px">ข้อมูลผู้ขอ</h3>'+'<div class="upf"><span class="mut" style="font-size:13px">ชื่อองค์กร</span><div><b>'+esc(r.orgName)+'</b></div><input id="upOrg" type="hidden" value="'+esc(r.orgName)+'"></div>'+fld('upMail','อีเมลติดต่อ',r.email,'email')+fld('upTel','เบอร์โทรติดต่อ',r.phone,'tel')
         +'<label>หลักฐานการชำระเงิน (รูปสลิป)<input id="upSlip" type="file" accept="image/*"></label><img id="upPrev" style="display:none;max-width:220px;border-radius:8px;margin:6px 0" alt="สลิป">'
         +'<div class="row" style="margin-top:10px"><button class="btn" type="submit" id="upGo"'+(r.pending?' disabled':'')+'>ส่งคำขอ</button></div></div></form>'+hist
         +'<p class="mut" style="font-size:13px">เมื่อผู้ดูแลแพลตฟอร์มอนุมัติ จะมีอีเมลแจ้งวันเริ่มและวันสิ้นสุด แล้วรีเฟรชหน้าเว็บเพื่อใช้เมนูใหม่ • ระบบเตือนต่ออายุทางอีเมลก่อนหมด 1 เดือน, 15, 7 และ 3 วัน • หากหมดอายุ ระบบกลับเป็น Basic ข้อมูลเดิมไม่หาย</p>';
       var $=function(id){return document.getElementById(id)};
       main.querySelectorAll('.upe').forEach(function(b){b.onclick=function(){var f=b.closest('.upf'),i=f.querySelector('input');f.querySelector('.upv').style.display='none';b.style.display='none';i.style.display='';i.focus()}});
-      $('upCp').onclick=function(){try{navigator.clipboard.writeText('0814184455').then(function(){toast('คัดลอกแล้ว')})}catch(e){toast('0814184455')}};
+      $('upCp').onclick=function(){try{navigator.clipboard.writeText('8792058524').then(function(){toast('คัดลอกแล้ว')})}catch(e){toast('879-2-05852-4')}};
       $('upSlip').onchange=function(){var f=this.files[0];if(!f)return;$('upPrev').src=URL.createObjectURL(f);$('upPrev').style.display='block'};
       $('upF').onsubmit=function(e){e.preventDefault();var f=$('upSlip').files[0],pkg=(document.querySelector('input[name=upk]:checked')||{}).value;
         if(!pkg){toast('กรุณาเลือกแพ็กเกจ');return}if(!f){toast('กรุณาแนบสลิปการชำระเงิน');return}
