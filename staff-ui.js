@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bq';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-br';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -117,7 +117,7 @@ window.buildNav=function(){_nav();if(!ME)return;
   if(ME.role==='ADMIN'&&window.__tenant&&window.__tenant!=='default'){nav.push(['upgrade','📦','แพ็กเกจ']);nav.push(['line','🔗','เชื่อมต่อ LINE'])}if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){var lk=window.__isLocked&&window.__isLocked('nav',x[0]);return'<button data-v="'+x[0]+'"'+(lk?' class="lk" title="สำหรับแพ็กเกจ Enterprise เท่านั้น"':'')+'><i>'+x[1]+'</i>'+x[2]+(lk?' <span class="crown">👑</span>':'')+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();if(!r||!r.me||r.me.role!=='ADMIN')return;var d=r.daysLeft,lap=r.lapsedFrom;if(!lap&&(d==null||d>30))return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
-  var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px';
+  var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px;text-align:center';
   b.textContent=lap?'⚠️ แพ็กเกจ '+lap+' หมดอายุแล้ว ระบบกลับเป็น Basic (ข้อมูลเดิมยังอยู่ ต่ออายุแล้วกลับมาดูได้ทันที)':'⚠️ แพ็กเกจขององค์กรนี้จะหมดอายุ'+(d<=0?'วันนี้':'ในอีก '+d+' วัน (วันที่ '+r.expiresAt+')');
   if(r.tenant&&r.tenant!=='default'){var a=document.createElement('a');a.href='#';a.textContent=' 📦 ต่ออายุ/อัปเกรด';a.style.cssText='font-weight:600;margin-left:6px';a.onclick=function(e){e.preventDefault();go('upgrade')};b.appendChild(a)}
   else b.textContent+=' กรุณาติดต่อผู้ดูแลระบบเพื่อต่ออายุ';
