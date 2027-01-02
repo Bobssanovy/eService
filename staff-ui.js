@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bn';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bp';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -223,10 +223,9 @@ function pLine(t){
   +'<form id="pL" autocomplete="off"><label>Channel access token (Messaging API) '+(t.lineTokenSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="lineToken" type="password" autocomplete="new-password" placeholder="ยาวประมาณ 170 ตัวอักษร">'
   +'<label style="margin-top:8px">LINE Login channel ID '+(t.loginChannelSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="loginChannelId" inputmode="numeric" placeholder="ตัวเลข 10 หลัก">'
   +'<label style="margin-top:8px">LIFF ID '+(t.liffId?'<span class="pill ok">'+esc(t.liffId)+'</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="liffId" placeholder="1234567890-AbCdEfGh">'
-  +'<label style="margin-top:8px">ThaiD Client ID '+(t.thaidSet?'<span class="pill ok">ตั้งแล้ว</span>':'<span class="pill overdue">ยังไม่ตั้ง</span>')+'</label><input name="thaidClientId" autocomplete="off" placeholder="จากกรมการปกครอง (DOPA)"><label style="margin-top:8px">ThaiD Client Secret</label><input name="thaidClientSecret" type="password" autocomplete="new-password">'
   +'<div class="row" style="margin-top:12px"><button class="btn" id="pLs" type="submit">บันทึก</button><button class="btn sec" type="button" id="pLc">ปิด</button></div></form>');
   pEl('pLc').onclick=pClose;
-  pEl('pL').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,o={tenantId:t.tenantId,lineToken:f.elements.lineToken.value.trim(),loginChannelId:f.elements.loginChannelId.value.trim(),liffId:f.elements.liffId.value.trim(),thaidClientId:f.elements.thaidClientId.value.trim(),thaidClientSecret:f.elements.thaidClientSecret.value.trim()},b=pEl('pLs');
+  pEl('pL').onsubmit=async function(ev){ev.preventDefault();var f=ev.target,o={tenantId:t.tenantId,lineToken:f.elements.lineToken.value.trim(),loginChannelId:f.elements.loginChannelId.value.trim(),liffId:f.elements.liffId.value.trim()},b=pEl('pLs');
     b.disabled=true;try{var r=await call('paSetSecrets',o);pClose();toast('บันทึกแล้ว: '+r.saved.join(', '));go('platform')}catch(x){toast(x.message);b.disabled=false}};
 }
 function pLinks(t){var rows=[['Webhook URL (ตั้งใน LINE Developers → Messaging API)',t.webhookUrl],['ลิงก์เข้าระบบเจ้าหน้าที่ (ล็อกอิน)',t.loginUrl],['ลิงก์หลังบ้าน',t.staffUrl]];
