@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bk';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bl';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -93,7 +93,7 @@ document.addEventListener('fullscreenchange',fsSync);document.addEventListener('
 function logout(){
   var web=!!(window.__fbUser||window.__sess),back=function(){location.replace(window.__sup?'staff.html':'./')};
   try{sessionStorage.removeItem('relog');sessionStorage.removeItem('eservice.sess'+(TENANT?'.'+TENANT:''))}catch(e){}
-  if(web){var done=false,go1=function(){if(!done){done=true;back()}};try{var p=firebase.auth().signOut();if(p&&p.then)p.then(go1,go1);else go1()}catch(e){go1()}setTimeout(go1,1500);return}
+  if(web){var done=false,go1=function(){if(!done){done=true;back()}};var ld=function(u){return new Promise(function(o,e){var x=document.createElement('script');x.src=u;x.onload=o;x.onerror=e;document.head.appendChild(x)})};var ens=(window.firebase&&firebase.apps&&firebase.apps.length)?Promise.resolve():ld('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js').then(function(){return ld('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js')}).then(function(){if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyDSG6uFKTgtewsqoZELr0eSX7HtBxR9pzM",authDomain:"eservice-tadagroup.firebaseapp.com",projectId:"eservice-tadagroup",appId:"1:312542240471:web:7ef7f4089a34a5d1b0da92"})});ens.then(function(){return new Promise(function(r){var f=firebase.auth().onAuthStateChanged(function(){f();r()})})}).then(function(){return firebase.auth().signOut()}).then(go1,go1);setTimeout(go1,6000);return}
   try{firebase.auth().signOut()}catch(e){}
   try{if(window.liff&&!window.__call&&liff.isLoggedIn&&liff.isLoggedIn())liff.logout()}catch(e){}
   var n=document.getElementById('nav');if(n){n.hidden=true;n.style.display='none'}var a=document.getElementById('acct');if(a)a.remove();
