@@ -59,7 +59,7 @@ function applyBrand(b){
 var TENANT=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
 var _call=window.call;
 window.__uiReady=true;window.call=async function(action,payload){payload=payload||{};if(TENANT&&!payload.tenant)payload.tenant=TENANT;var r;try{r=await _call(action,payload)}catch(e){if(e&&/MFA_REQUIRED/.test(String(e.message||''))){location.replace('index.html'+(TENANT?'?t='+encodeURIComponent(TENANT):''));return new Promise(function(){})}throw e}if(action==='boMe'&&r){window.__platform=!!r.platform;window.__tenant=r.tenant||'';window.__features=r.features||{};window.__lapsed=r.lapsedFrom||'';if(r.me&&r.platform){r.me.name='Super_Admin';r.me.roleName='Super Admin'}try{if(r.roleNames&&typeof ROLE!=='undefined')Object.assign(ROLE,r.roleNames)}catch(e){}try{expBanner(r)}catch(e){}try{var ft=document.getElementById('appfoot');if(ft&&r.version)ft.innerHTML='เวอร์ชัน '+String(r.version).replace(/^eService-/,'')+'<br>@PowerBy-TadaGroup'}catch(e){}if(r.brand)applyBrand(r.brand);try{initAcct(r.me)}catch(e){console.error('initAcct',e.message)}}return r};
-var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-be';
+var ADMIN_OA='@632mvydc',REG_OA='@204rngww',UI_VERSION='3.11-bf';
 function openUrl(u){try{if(window.liff&&liff.isInClient&&liff.openWindow){liff.openWindow({url:u,external:true});return}}catch(e){}window.open(u,'_blank','noopener')}
 function avIn(me){var p=me.photoUrl||window.__pic||'',i=esc((me.name||'?').trim().charAt(0));if(!p)return i;return'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" data-i="'+i+'" onerror="this.replaceWith(document.createTextNode(this.dataset.i))">'}
 function initAcct(me){
@@ -114,7 +114,7 @@ window.buildNav=function(){_nav();if(!ME)return;
   nav=nav.filter(function(x){return x[0]!=='depts'&&!(ME.role==='ADMIN'&&x[0]==='users')});
   var F=window.__features||{};
   if((ME.role==='HEAD'||ME.role==='ADMIN'||(ME.role==='STAFF'&&ME.delegated>0))){var dl=nav.findIndex(function(x){return x[0]==='users'||x[0]==='depts'||x[0]==='settings'||x[0]==='audit'});if(dl<0)dl=nav.length;nav.splice(dl,0,['deleg','🤝',ME.role==='STAFF'?'สิทธิ์ที่ได้รับ':ME.role==='ADMIN'?'การมอบสิทธิ์':'มอบสิทธิ์'])}
-  if(ME.role==='ADMIN'&&window.__tenant&&window.__tenant!=='default')nav.push(['upgrade','📦','แพ็กเกจ']);if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
+  if(ME.role==='ADMIN'&&window.__tenant&&window.__tenant!=='default'){nav.push(['upgrade','📦','แพ็กเกจ']);nav.push(['line','🔗','เชื่อมต่อ LINE'])}if(window.__platform)nav.push(['platform','🏛','แพลตฟอร์ม']);
   var n=document.getElementById('nav');n.innerHTML=nav.map(function(x){var lk=window.__isLocked&&window.__isLocked('nav',x[0]);return'<button data-v="'+x[0]+'"'+(lk?' class="lk" title="สำหรับแพ็กเกจ Enterprise เท่านั้น"':'')+'><i>'+x[1]+'</i>'+x[2]+(lk?' <span class="crown">👑</span>':'')+'</button>'}).join('')+'<button data-v="contact" class="navc"><i>💬</i>ติดต่อ Admin</button>'};
 function expBanner(r){var o=document.getElementById('expBanner');if(o)o.remove();if(!r||!r.me||r.me.role!=='ADMIN')return;var d=r.daysLeft,lap=r.lapsedFrom;if(!lap&&(d==null||d>30))return;var m=document.getElementById('main');if(!m||!m.parentNode)return;
   var b=document.createElement('div');b.id='expBanner';b.style.cssText='margin:8px 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:14px';
@@ -146,7 +146,7 @@ async function vPlatform(){
   +'<p class="mut" style="font-size:13px">การลบคือซ่อนองค์กรและหยุดให้บริการ (ข้อมูลในชีตยังอยู่ กู้คืนได้) • ค่า LINE token ไม่ถูกแสดงซ้ำหลังบันทึก</p>';
   var byId=function(id){return T.filter(function(x){return x.tenantId===id})[0]};
   pEl('pDel').onchange=function(){window.__pDel=this.checked;go('platform')};
-  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();
+  pEl('pAdd').onclick=function(){pForm(null)};pEl('pPk').onclick=pPkgs;if(window.pUpg)window.pUpg();if(window.pUsr)window.pUsr();if(window.pSgn)window.pSgn();if(window.pLn)window.pLn();
   main.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var id=b.closest('[data-t]').dataset.t,t=byId(id),a=b.dataset.a;
     if(a==='enter')pEnter(t);else if(a==='edit')pForm(t);else if(a==='line')pLine(t);else if(a==='links')pLinks(t);
     else if(a==='suspend'||a==='activate'||a==='restore')pStatus(t,a==='suspend'?'suspended':'active');else if(a==='del')pDelete(t)}});
@@ -234,7 +234,7 @@ function showExec(){return window.call('boSettings').then(function(r){
   m.querySelector('#xsend').onclick=function(){window.call('boSaveExec',body()).then(function(){return window.call('boSendExecNow')}).then(function(x){toast('ส่งแล้ว '+x.sent+' คน')}).catch(function(e){toast(e.message)})}})}
 window.go=function(v,params){
   if(v==='contact'){contactAdmin();return}
-  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(ME&&ME.role==='ADMIN'){X.depts=showDepts;X.roles=vRoles;X.kpi=showKpi;X.esc=showEsc;X.exec=showExec}if(window.__platform)X.platform=vPlatform;if(v==='upgrade'&&ME&&ME.role==='ADMIN'&&window.vUpgrade)X.upgrade=window.vUpgrade;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
+  var X={brand:showBrand,perf:vPerf,report:vReport,deleg:vDeleg};if(ME&&ME.role==='ADMIN'){X.depts=showDepts;X.roles=vRoles;X.kpi=showKpi;X.esc=showEsc;X.exec=showExec}if(window.__platform)X.platform=vPlatform;if(v==='upgrade'&&ME&&ME.role==='ADMIN'&&window.vUpgrade)X.upgrade=window.vUpgrade;if(v==='line'&&ME&&ME.role==='ADMIN'&&window.vLine)X.line=window.vLine;if(v==='msgs'&&ME&&ME.role==='ADMIN')X.msgs=showMsgs;
   if(v==='settings'&&ME&&ME.role==='ADMIN')X.settings=function(){return vSettings().then(function(){addTabs('settings');if((window.__features||{}).sla===false){var m=document.getElementById('main');if(m)m.insertAdjacentHTML('afterbegin','<div class="card" style="border-left:4px solid #e08a00">แพ็กเกจขององค์กรนี้ไม่รวมระบบ SLA จึงบันทึกค่า SLA และวันหยุดไม่ได้ กรุณาติดต่อผู้ดูแลระบบเพื่ออัปเกรดเป็น Premium ขึ้นไป</div>')}})};
   if(!X[v])return _go(v,params);
   view=v;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v||((v==='brand'||v==='msgs'||v==='depts'||v==='roles'||v==='kpi'||v==='esc'||v==='exec')&&b.dataset.v==='settings'))});
@@ -702,7 +702,7 @@ function showReport(){
   if(location.hash==='#upgrades'){var n=0,iv=setInterval(function(){if(window.__platform){clearInterval(iv);setTimeout(function(){try{go('platform')}catch(e){}},1500)}else if(++n>40)clearInterval(iv)},500)}
 })();
 
-/* 3.11-be: Super Admin — ผู้ลงทะเบียนทั้งหมด */
+/* 3.11-bf: Super Admin — ผู้ลงทะเบียนทั้งหมด */
 (function(){
   var RL={ADMIN:['แอดมินองค์กร','จัดการองค์กรนี้ทั้งหมด อนุมัติเจ้าหน้าที่ ตั้งค่า ขอแพ็กเกจ'],STAFF:['เจ้าหน้าที่','รับ/ดำเนินการคำร้อง ตามสิทธิ์ที่ได้รับ'],USER:['ผู้ใช้ทั่วไป / รออนุมัติ','ยังไม่ได้รับสิทธิ์เป็นเจ้าหน้าที่']};
   window.pUsr=function(){
@@ -726,7 +726,7 @@ function showReport(){
   };
 })();
 
-/* 3.11-be: Super Admin — คำขอสมัครองค์กรใหม่ */
+/* 3.11-bf: Super Admin — คำขอสมัครองค์กรใหม่ */
 (function(){
   var ST={APPROVED:'✅ อนุมัติแล้ว',REJECTED:'⛔ ไม่อนุมัติ'};
   function fd(s){try{return new Date(s).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}catch(e){return s||''}}
@@ -743,5 +743,41 @@ function showReport(){
       box.onclick=function(e){var b=e.target.closest('[data-sa]');if(!b)return;var c=b.closest('[data-sid]'),id=c.dataset.sid,a=b.dataset.sa;
         if(a==='ok'){if(!confirm('อนุมัติและสร้างองค์กรใหม่? ระบบจะตั้งผู้สมัครเป็นแอดมินและส่งอีเมลแจ้ง'))return;b.disabled=true;window.call('paSignupDecide',{id:id,approve:true}).then(function(x){toast('สร้างองค์กร '+x.tenantId+' แล้ว · ทดลองถึง '+x.expiresAt);go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}
         if(a==='no'){var why=prompt('เหตุผลที่ไม่อนุมัติ (ส่งให้ผู้สมัครทางอีเมล)');if(why===null)return;b.disabled=true;window.call('paSignupDecide',{id:id,approve:false,note:why}).then(function(){toast('แจ้งไม่อนุมัติแล้ว');go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})}};
+    }).catch(function(){})};
+})();
+
+/* 3.11-bf: เชื่อมต่อ LINE OA (ทีมงานสร้างให้) */
+(function(){
+  var SN={NONE:['','ยังไม่ได้ขอ'],REQUESTED:['near','รอทีมงาน'],IN_PROGRESS:['near','กำลังดำเนินการ'],DONE:['ok','พร้อมใช้งาน']};
+  window.vLine=function(){
+    var main=document.getElementById('main');
+    return window.call('boLineInfo',{}).then(function(r){
+      var st=SN[r.status]||SN.NONE;
+      var steps=r.steps.map(function(s){return'<li style="margin:6px 0">'+(s.done?'✅':'⬜')+' '+esc(s.label)+'</li>'}).join('');
+      main.innerHTML='<h2>🔗 เชื่อมต่อ LINE</h2><div class="card"><div class="row"><b>'+esc(r.org)+'</b><span class="pill '+st[0]+'">'+st[1]+'</span></div>'
+        +'<p class="mut" style="margin:8px 0">LINE OA ใช้ให้ประชาชนแจ้งเรื่องและรับแจ้งเตือนผ่าน LINE ทีมงานจะสร้างและตั้งค่าให้ครบ (ข้อความตอบกลับ ริชเมนู การเชื่อมต่อระบบ) ท่านไม่ต้องตั้งค่าเอง ระหว่างนี้เจ้าหน้าที่ยังใช้งานผ่านเว็บได้ตามปกติ</p>'
+        +'<ul style="list-style:none;padding:0;margin:8px 0">'+steps+'</ul>'
+        +(r.status==='NONE'?'<button class="btn" id="lnReq" type="button">ขอให้ทีมงานสร้าง LINE OA</button>':'')
+        +(r.status==='REQUESTED'||r.status==='IN_PROGRESS'?'<p class="mut">ส่งคำขอแล้ว ทีมงานจะแจ้งทางอีเมลเมื่อเสร็จ</p>':'')
+        +(r.oaId?'<p style="margin:10px 0">LINE OA: <b>'+esc(r.oaId)+'</b> <a class="btn sm sec" href="'+esc(r.addUrl)+'" target="_blank" rel="noopener">➕ เพิ่มเพื่อน</a></p>':'')
+        +(r.note?'<p class="mut" style="font-size:13px">หมายเหตุจากทีมงาน: '+esc(r.note)+'</p>':'')+'</div>';
+      var b=document.getElementById('lnReq');
+      if(b)b.onclick=function(){if(!confirm('ส่งคำขอให้ทีมงานสร้าง LINE OA ขององค์กรนี้?'))return;b.disabled=true;window.call('boLineRequest',{}).then(function(){toast('ส่งคำขอแล้ว');window.vLine()}).catch(function(x){b.disabled=false;toast(x.message)})};
+    });
+  };
+  window.pLn=function(){
+    window.call('paLineQueue',{}).then(function(r){
+      var main=document.getElementById('main');if(!main)return;var o=document.getElementById('lnBox');if(o)o.remove();
+      var act=r.list.filter(function(x){return x.status==='REQUESTED'||x.status==='IN_PROGRESS'}),rest=r.list.filter(function(x){return x.status==='NONE'||x.status==='DONE'});
+      var ck=function(c){return(c.token?'✅':'⬜')+' token '+(c.login?'✅':'⬜')+' Login '+(c.liff?'✅':'⬜')+' LIFF'};
+      var row=function(q){return'<div class="card" data-lt="'+esc(q.tenantId)+'" style="margin:8px 0"><b>'+esc(q.name)+'</b> <span class="mut">('+esc(q.tenantId)+')</span> <span class="pill '+(SN[q.status]||SN.NONE)[0]+'">'+(SN[q.status]||SN.NONE)[1]+'</span><p class="mut" style="margin:4px 0;font-size:13px">'+ck(q.checks)+' · Webhook: <code>'+esc(q.webhookUrl)+'</code></p>'
+        +'<div class="row"><select data-f="st"><option value="REQUESTED"'+(q.status==='REQUESTED'?' selected':'')+'>รอทีมงาน</option><option value="IN_PROGRESS"'+(q.status==='IN_PROGRESS'?' selected':'')+'>กำลังดำเนินการ</option><option value="DONE"'+(q.status==='DONE'?' selected':'')+'>พร้อมใช้งาน (แจ้งอีเมลลูกค้า)</option><option value="NONE"'+(q.status==='NONE'?' selected':'')+'>ยังไม่ขอ</option></select><input data-f="oa" placeholder="@OA ID" value="'+esc(q.oaId)+'" style="max-width:150px"><input data-f="note" placeholder="หมายเหตุถึงลูกค้า" value="'+esc(q.note)+'"><button class="btn sm" data-ls="1" type="button">บันทึก</button></div></div>'};
+      var box=document.createElement('div');box.id='lnBox';
+      box.innerHTML='<div class="card" style="border-left:4px solid #0EA5E9"><h3 style="margin:0 0 6px">🔗 คิวสร้าง LINE OA'+(r.pending?' <span class="pill overdue">รอทีมงาน '+r.pending+'</span>':'')+'</h3>'
+        +(act.length?act.map(row).join(''):'<p class="mut" style="margin:4px 0">ไม่มีองค์กรที่รอสร้าง OA</p>')
+        +(rest.length?'<details style="margin-top:8px"><summary>องค์กรอื่น ('+rest.length+')</summary>'+rest.map(row).join('')+'</details>':'')+'</div>';
+      var k=main.querySelector('.kpis');if(k)k.insertAdjacentElement('afterend',box);else main.appendChild(box);
+      box.onclick=function(e){var b=e.target.closest('[data-ls]');if(!b)return;var c=b.closest('[data-lt]'),q=function(f){return c.querySelector('[data-f='+f+']').value};
+        b.disabled=true;window.call('paLineSet',{tenantId:c.dataset.lt,status:q('st'),oaId:q('oa'),note:q('note')}).then(function(x){toast('บันทึกแล้ว'+(x.mailed?' · แจ้งอีเมลลูกค้า '+x.mailed+' ฉบับ':''));go('platform')}).catch(function(x){b.disabled=false;toast(x.message)})};
     }).catch(function(){})};
 })();
